@@ -1,0 +1,815 @@
+"""
+weekly_report.py — One-command weekly FPL workflow.
+
+Bundles the whole week's pipeline into a single entry point, reusing the
+already-existing functions in inference.py / squad_analysis.py /
+transfer_planner.py / chip_planner.py / wildcard_optimizer.py / utils.py
+(no duplicated logic).
+
+ALUR:
+  1. Fetch live data + predict all players (inference.run_prediction), saving
+     predictions_gw<GW>.csv and top picks per position.
+  2. INTERACTIVE prompt (right after next_gw is detected):
+       a) free transfers available now?  (only question — no chip question)
+     The wildcard/freehit interactive branches were REMOVED: run those scenarios
+     manually via wildcard_optimizer.py or chip_planner.py (run_free_hit) instead.
+  2b. Multi-GW forecast is ALWAYS regenerated fresh from the latest data
+      (multi_gw_forecast.generate_forecast) — never a cached/stale forecast
+      file. One snapshot drives squad analysis, transfer plan AND chip timing,
+      so a single report can never mix different-age prediction bases.
+  3. Always the normal flow: squad_analysis + transfer_planner + chip_planner.
+  4. AUTO CHIP CALLOUT at the very top (terminal + HTML): after chip_planner
+     evaluates, if the GW being predicted equals the best GW of a still-available
+     chip (Bench Boost / Triple Captain / Free Hit / Wildcard), show a prominent
+     "⭐ REKOMENDASI CHIP ... SEKARANG" note; otherwise a short "no chip this GW,
+     next best is ..." line. The full chip-timing table stays below as detail.
+     This is a recommendation only — the decision stays with the user.
+  5. --squad-override is threaded into every squad-based step.
+
+OUTPUT:
+  a) Short terminal ringkasan (top 5 overall, squad rating + pts, main
+     recommendation, chip timing when relevant). No 651-player dump.
+  b) Single-page offline mobile-friendly HTML dashboard (data/processed/
+     weekly_report_gw<GW>.html) with clear sections, then copied to the
+     phone's internal storage (reusing inference's storage logic).
+
+Usage:
+    python3 src/weekly_report.py --team-id 8089312 [--squad-override path] [--horizon 4]
+"""
+
+import os
+import sys
+import json
+import argparse
+
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, os.path.dirname(__file__))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
+from inference import (_project_root, FPL_API, fetch_json, run_prediction,
+                       copy_to_storage as sync_gw_to_storage)
+from utils import load_bootstrap, detect_next_gw, copy_to_storage
+from squad_analysis import analyze_squad
+from transfer_planner import run_plan
+from chip_planner import run_chip_planner, run_free_hit
+from wildcard_optimizer import run_wildcard
+import multi_gw_forecast  # fetch_all_summaries / load_team_strengths
+import check_team_mismatches as teamck
+import verify_feature_parity as parity
+from dashboard_style import DASHBOARD_CSS, svg_pitch, svg_plan_bars, svg_chip_bars
+
+POS_SHORT = {1: "GKP", 2: "DEF", 3: "MID", 4: "FWD"}
+POS_FULL = {1: "Goalkeeper", 2: "Defender", 3: "Midfielder", 4: "Forward"}
+
+# Chip planner: internal chip key -> (display name, best-eval key, gain metric)
+CHIP_DISPLAY = {"bench_boost": "Bench Boost", "triple_captain": "Triple Captain",
+                "free_hit": "Free Hit", "wildcard": "Wildcard"}
+CHIP_BEST_KEY = {"bench_boost": "bench_best", "triple_captain": "tc_best",
+                 "free_hit": "fh_best", "wildcard": "wc_best"}
+CHIP_METRIC = {"bench_boost": "bench_pts", "triple_captain": "captain_pts",
+               "free_hit": "gain", "wildcard": "gain"}
+
+
+def _fmt_gw(g):
+    """Normalize a GW key ('gw3' or 3) to int for display."""
+    if g is None:
+        return ""
+    s = str(g)
+    if s.startswith("gw"):
+        s = s[2:]
+    try:
+        return int(s)
+    except ValueError:
+        return g
+
+
+# ---------------------------------------------------------------------------
+# Pre-flight guardrails
+# ---------------------------------------------------------------------------
+
+def _preflight(bootstrap, fixtures_df, next_gw, summaries):
+    """
+    Run the feature-parity regression + team-label audit BEFORE anything is
+    recommended. Any indication of train/serve skew (the bug class that has
+    already hit FOUR times: team field, opp_strength=0, team_changed,
+    position/GKP encoding) aborts the run with a clear error.
+    """
+    print("\n=== PRE-FLIGHT CHECKS (fail-fast guardrails) ===")
+
+    # 1. Feature parity — ALL players (~650), REAL data, shared summaries.
+    print("\n[1/2] Feature parity (feature_engine / inference / multi_gw_forecast)...")
+    ok_p, fails_p, notes_p = parity.run_parity(
+        bootstrap=bootstrap, fixtures_df=fixtures_df, summaries=summaries,
+        strength=None, target_gw=next_gw, fast=True, verbose=False)
+    if not ok_p:
+        print("FEATURE PARITY: FAILED — refusing to recommend on a skew.",
+              file=sys.stderr)
+        for msg in fails_p:
+            print("  - " + msg, file=sys.stderr)
+        print("\n(Abort: parity must pass before any transfer/wildcard/chip "
+              "recommendation is produced.)", file=sys.stderr)
+        sys.exit(1)
+    for n in notes_p:
+        if "VALUE parity" in n or "Cohort" in n:
+            print("  " + n)
+
+    # 2. Team labels in every persisted inference output MUST match the live API.
+    print("\n[2/2] Team-label audit (all predictions/forecast CSVs vs bootstrap)...")
+    bootstrap_teams = teamck.bootstrap_teams_from_bootstrap(bootstrap)
+    ok_t, hard_t, _ = teamck.run_team_check(bootstrap_teams=bootstrap_teams,
+                                            verbose=False)
+    for m in hard_t[:10]:
+        print(f"  MISMATCH {m['name']:<18} csv={m['csv_team']:<16} "
+              f"!= bootstrap={m['bootstrap_team']}  ({m['file']})")
+    if not ok_t:
+        print(f"TEAM-LABEL AUDIT: FAILED ({len(hard_t)} mismatches in "
+              "inference outputs) — see above.", file=sys.stderr)
+        sys.exit(1)
+    print("  OK.")
+
+
+def _check_fresh_predictions(save_path, bootstrap):
+    """Re-check the freshly written predictions CSV before recommending."""
+    if save_path is None:
+        return
+    bootstrap_teams = teamck.bootstrap_teams_from_bootstrap(bootstrap)
+    bad = teamck.check_csv(save_path, bootstrap_teams, "predictions_fresh")
+    if bad:
+        for m in bad[:10]:
+            print(f"  MISMATCH {m['name']:<18} csv={m['csv_team']:<16} "
+                  f"!= bootstrap={m['bootstrap_team']}", file=sys.stderr)
+        print(f"FRESH predictions team labels wrong ({len(bad)}) — aborting.",
+              file=sys.stderr)
+        sys.exit(1)
+
+
+# ---------------------------------------------------------------------------
+# Interactive prompt
+# ---------------------------------------------------------------------------
+
+def ask_free_transfers():
+    """Ask how many free transfers the user has right now."""
+    while True:
+        raw = input("Berapa free transfer yang kamu punya sekarang? ").strip()
+        try:
+            v = int(raw)
+            if v < 0:
+                raise ValueError
+            return v
+        except ValueError:
+            print("  (jawab dengan angka >= 0, misal: 1)")
+
+
+def _chip_callout(chip, next_gw):
+    """
+    AUTO recommendation callout for the GW being predicted (next_gw), based on
+    the still-available chips evaluated by chip_planner. Report-only: the
+    decision whether to actually play the chip stays with the user.
+
+    Returns a dict:
+      {"type": "recommend"|"next"|"none", "chip": str|None, "gw": int|None,
+       "gain": float|None, "text": str}
+    - "recommend": next_gw IS the best GW of an available chip.
+    - "next":      no available chip is best this GW; shows the next-best one.
+    - "none":      no usable evaluation data at all.
+    """
+    if not chip or "avail" not in chip or not chip.get("avail"):
+        return {"type": "none", "text": "Tidak ada chip yang direkomendasikan "
+                "untuk GW ini (tidak ada chip tersisa / evaluasi gagal)."}
+    ev = chip.get("evals") or {}
+    best_of = {}   # chip_key -> (best_gw_int, gain_float)
+    for c in chip["avail"]:
+        b = ev.get(CHIP_BEST_KEY.get(c))
+        m = CHIP_METRIC.get(c)
+        if b is None or b.get("gw") is None or pd.isna(b.get(m)):
+            continue
+        best_of[c] = (int(_fmt_gw(b["gw"])), float(b[m]))
+    if not best_of:
+        return {"type": "none", "text": "Tidak ada chip yang direkomendasikan "
+                "untuk GW ini (belum ada perkiraan gain untuk chip tersisa)."}
+    now = GW = _fmt_gw(next_gw)
+    hits = {c: g for c, (g, _) in best_of.items() if g == now}
+    if hits:
+        pick = max(hits, key=lambda c: best_of[c][1])
+        gw, gain = best_of[pick]
+        text = (f"⭐ REKOMENDASI CHIP: Model menyarankan pakai "
+                f"{CHIP_DISPLAY[pick]} SEKARANG (GW{gw}) — estimasi gain "
+                f"+{gain:.2f} poin. Ini rekomendasi, keputusan pakai/tidak "
+                "tetap di tangan kamu.")
+        return {"type": "recommend", "chip": CHIP_DISPLAY[pick], "gw": gw,
+                "gain": gain, "text": text}
+    pick = max(best_of, key=lambda c: best_of[c][1])
+    gw, gain = best_of[pick]
+    text = (f"Tidak ada chip yang direkomendasikan untuk GW ini. Chip terbaik "
+            f"berikutnya: {CHIP_DISPLAY[pick]} di GW{gw} (+{gain:.2f} poin).")
+    return {"type": "next", "chip": CHIP_DISPLAY[pick], "gw": gw,
+            "gain": gain, "text": text}
+
+
+# ---------------------------------------------------------------------------
+# Data prep helpers
+# ---------------------------------------------------------------------------
+
+def _norm_preds(out):
+    """Predictions come out already sorted with numeric 'position'."""
+    return out
+
+
+def _squad_markup(sqa):
+    """Build (xi_rows, bench_rows) lists of dicts for the dashboard."""
+    xi = []
+    for _, r in sqa["starting"].iterrows():
+        xi.append({
+            "pos": r["position"], "name": r["name"], "pred": (None if pd.isna(r["pred"]) else round(float(r["pred"]), 2)),
+            "flag": "[C]" if r["is_captain"] else ("[VC]" if r["is_vice_captain"] else "")})
+    bench = []
+    for _, r in sqa["bench"].iterrows():
+        bench.append({
+            "pos": r["position"], "name": r["name"], "pred": (None if pd.isna(r["pred"]) else round(float(r["pred"]), 2))})
+    return xi, bench
+
+
+def _top_by_pos(out, top_n=10):
+    """Return ordered dict pos_int -> list of {name, team, pred} (top_n per pos)."""
+    res = {}
+    for pos in [1, 2, 3, 4]:
+        sub = out[out["position"] == pos].head(top_n)
+        res[pos] = [{"name": r["name"], "team": r["team"],
+                     "pred": round(float(r["predicted_points"]), 2)} for _, r in sub.iterrows()]
+    return res
+
+
+# ---------------------------------------------------------------------------
+# Terminal ringkasan
+# ---------------------------------------------------------------------------
+
+def _print_ringkasan(next_gw, current_gw, out, branch_result):
+    gw = next_gw
+    summary = branch_result["summary"]
+
+    callout = summary.get("chip_callout")
+    if callout and callout.get("text"):
+        print("\n" + "=" * 72)
+        print(callout["text"])
+        print("=" * 72 + "\n")
+
+    print("=" * 72)
+    print(f"WEEKLY REPORT — GW{gw}  (current/locked: GW{current_gw})")
+    print("=" * 72)
+
+    print("\n--- TOP 5 OVERALL (GW{}) ---".format(gw))
+    for _, r in out.head(5).iterrows():
+        print(f"  {r['name']:<18}{r['team']:<12}{r['predicted_points']:>7.2f}")
+
+    if summary.get("squad_rating") is not None:
+        print("\n--- SQUAD RATING (GW{}) ---".format(current_gw))
+        print(f"  Rating: {summary['squad_rating']}/100"
+              f"  |  XI pts (captain x2): {summary['squad_xi_pts']:.2f}"
+              f"  |  XI base: {summary['squad_xi_base']:.2f}")
+        print(f"  Squad value: {summary['budget']:.1f}m")
+
+    print("\n--- REKOMENDASI ---")
+    for line in summary.get("recommendation", ["(no recommendation)"]):
+        print("  " + line)
+
+    if summary.get("chip_timing"):
+        print("\n--- CHIP TIMING (best GW / est gain) ---")
+        for name, gws, gain in summary["chip_timing"]:
+            gw_s = f"GW{_fmt_gw(gws)}" if gws is not None else "-"
+            gain_s = f"{gain:.2f}" if isinstance(gain, (int, float, np.floating)) else "-"
+            print(f"  {name:<16} {gw_s:<6}  est +{gain_s} pts")
+
+    print("\n--- MILLSTONES / NOTES ---")
+    for line in summary.get("notes", []):
+        print("  " + line)
+    print("=" * 72)
+
+
+# ---------------------------------------------------------------------------
+# Branch runners — each returns a dict with .summary used by both print & html
+# ---------------------------------------------------------------------------
+
+def _run_tidak(next_gw, current_gw, team_id, horizon, ft, squad_override, bootstrap, out,
+               fc=None):
+    print("\n## SQUAD ANALYSIS ##")
+    # ONE forecast basis: the squad analysis consumes the FRESH forecast's
+    # next-GW column (not the single-GW serve), so transfer plan, chip timing
+    # and squad analysis all read the same snapshot.
+    fc_df, fc_path = fc
+    squad_preds = pd.DataFrame({
+        "element_id": fc_df["element_id"],
+        "name": fc_df["name"],
+        "position": fc_df["position"],
+        "team": fc_df["team"],
+        "price_m": fc_df["value"] / 10.0,
+        "predicted_points": fc_df[f"gw{next_gw}"],
+    })
+    sqa = analyze_squad(team_id, current_gw, bootstrap,
+                        os.path.join(_project_root(), "data", "processed"),
+                        squad_override=squad_override, preds_df=squad_preds)
+    rating = sqa["rating"]
+    xi_pts = sqa["starting_total"]
+    xi_base = sqa["base_starting_total"]
+    budget = sqa["value_total"] + sqa["bank"]
+    xi_rows, bench_rows = _squad_markup(sqa)
+
+    print("\n## TRANSFER PLAN (MILP, horizon {}) ##".format(horizon))
+    pl = run_plan(team_id, ft, horizon, 1, next_gw, squad_override,
+                  forecast_override=fc)
+    rec_lines = []
+
+    def _lineup_rows(plan_dict):
+        """Dashboard-format (xi, bench) rows from a standalone plan dict."""
+        opt_xi = []
+        for r in plan_dict.get("xi_list", []):
+            opt_xi.append({
+                "pos": r["pos"], "name": r["name"],
+                "pred": (None if pd.isna(r["pred"])
+                         else round(float(r["pred"]), 2)),
+                "flag": "[C]" if r["captain"]
+                else ("[VC]" if r["vice_captain"] else "")})
+        opt_bench = [{"pos": r["pos"], "name": r["name"],
+                      "pred": (None if pd.isna(r["pred"])
+                               else round(float(r["pred"]), 2))}
+                     for r in plan_dict.get("bench_list", [])]
+        return opt_xi, opt_bench
+
+    if pl["status"] not in ("Optimal", "Feasible"):
+        rec_lines.append(f"Solver: {pl['status']} — batas waktu habis tanpa "
+                         f"solusi layak (horizon {horizon} terlalu besar untuk "
+                         f"time limit {pl['time_limit_used']}s).")
+        rec_lines.append("Saran: pakai horizon lebih pendek (4-6), atau naikkan "
+                         "--time-limit untuk horizon besar.")
+
+        # Standalone fallback: MILP ga punya solusi -> lineup optimal tetap
+        # dihitung ulang DARI SQUAD SAAT INI (tanpa transfer), jadi laporan
+        # selalu punya STARTING XI + BENCH + captain + VC.
+        from lineup_optimizer import optimize_lineup_for_gw
+        gw_col = f"gw{next_gw}"
+        pos_by_id = dict(zip(pl["squad"]["element_id"], pl["squad"]["pos_num"]))
+        nm_by_id = dict(zip(pl["squad"]["element_id"], pl["squad"]["name"]))
+        pr_by_id = dict(zip(pl["squad"]["element_id"], pl["squad"]["price_m"]))
+        lopt = optimize_lineup_for_gw(pl["squad_ids"], pl["fc_map"], gw_col,
+                                      squad_pos_by_id=pos_by_id,
+                                      squad_name_by_id=nm_by_id,
+                                      squad_price_by_id=pr_by_id)
+        if lopt.get("formation"):
+            xi_rows, bench_rows = _lineup_rows(lopt)
+            rec_lines.append(
+                f"LINEUP FALLBACK GW{_fmt_gw(next_gw)} ({lopt['formation']}): "
+                f"XI {lopt['base_total']:.2f} → captain x2 "
+                f"{lopt['capt_total']:.2f}. Captain: {lopt['captain']} "
+                f"({lopt['captain_pts']:.2f}); VC: {lopt['vice_captain']} "
+                f"({lopt['vice_captain_pts']:.2f}).")
+            rec_lines.append(lopt["reason"])
+        rec_lines.append("⚠️ Lineup di bawah dihitung ulang dari squad SAAT INI "
+                         "(tanpa transfer) karena transfer plan GAGAL solve — "
+                         "BUKAN hasil setelah transfer.")
+    else:
+        gw_map = {r["gw"]: r for r in pl["results"]}
+        for r in pl["results"]:
+            ins = ", ".join(n for _, n in r["transfers_in"])
+            outs = ", ".join(n for _, n in r["transfers_out"])
+            if ins or outs:
+                ft_txt = f"{r['ft_available']:.0f}"
+                hit_txt = f"-{r['hit_cost']:.0f}" if r["hit_cost"] else "0"
+                rec_lines.append(f"GW{_fmt_gw(r['gw'])}  OUT: {outs or '-'}  IN: {ins or '-'}"
+                                 f"  (captain {r['captain']})  "
+                                 f"[{r['n_transfers']:.0f} tr / FT {ft_txt} / hit {hit_txt}]")
+        total = sum(r["xi_capt"] for r in pl["results"])
+        base = sum(pl["baseline_capt"].values())
+        hit_total = sum(r["hit_cost"] for r in pl["results"])
+        gross = total - base
+        net = gross - hit_total
+        rec_lines.append(f"Plan total XI (x2): {total:.2f} vs baseline {base:.2f} "
+                         f"(gross {gross:+.2f}; hits -{hit_total:.0f} "
+                         f"-> net {net:+.2f} pts, {pl['status']})")
+        rec_lines.append("Budget memakai harga jual per pemain yang AKURAT "
+                         "(FPL membayar setengah kenaikan harga sejak dibeli). "
+                         "Sisanya hanya selisih karena pergerakan harga antara "
+                         "laporan dibuat dan eksekusi transfer di app.")
+        if pl["status"] == "Feasible":
+            rec_lines.append(f"STATUS SOLVER: FEASIBLE — belum terbukti optimal "
+                             f"global (gap terbuka, {pl['solve_time']:.0f}s / "
+                             f"limit {pl['time_limit_used']}s).")
+            if pl.get("pool_top_n") == 25:
+                rec_lines.append(f"(AUTO mitigasi horizon>=10: pool dipersempit "
+                                 f"ke top-25 per posisi.)")
+            # The solution HAS a per-GW XI; the dashboard XI below is from the
+            # CURRENT squad (pre-transfer). State that explicitly.
+            rec_lines.append("ℹ️ Lineup di bawah adalah squad SAAT INI (sebelum "
+                             "transfer); hasil XI setelan transfer ada di baris "
+                             "TRANSFER PLAN di atas. Jalankan ulang laporan "
+                             "setelah eksekusi transfer untuk lineup hasilnya.")
+        elif pl["status"] == "Optimal":
+            rec_lines.append("STATUS SOLVER: OPTIMAL — terbukti optimal global.")
+
+    print("\n## CHIP TIMING ##")
+    chip = run_chip_planner(team_id, ft, horizon,
+                            1, next_gw, squad_override, print_out=True,
+                            forecast_override=fc)
+
+    chip_timing = []
+    if chip:
+        ev = chip.get("evals", {})
+        # best per chip with its defining metric (matches chip_planner output)
+        spec = [("Bench Boost", ev.get("bench_best"), "bench_pts"),
+                ("Triple Captain", ev.get("tc_best"), "captain_pts"),
+                ("Free Hit", ev.get("fh_best"), "gain"),
+                ("Wildcard", ev.get("wc_best"), "gain")]
+        for n, b, metric in spec:
+            if b is None or pd.isna(b.get(metric)):
+                chip_timing.append((n, None, None))
+                continue
+            chip_timing.append((n, b["gw"], b[metric]))
+
+    chip_notes = ["Chip timing = each evaluated independently (max 1 active/GW).",
+                      "Re-run after the deadline passes if lineups change."]
+    if chip and chip.get("plan_status") == "Feasible":
+        chip_notes.insert(0, "⚠️ Chip timing dihitung dari TRANSFER PLAN FEASIBLE "
+                             "(belum terbukti optimal global — gap terbuka). "
+                             "Angka chip berbasis solusi terbaik yang ditemukan "
+                             "solver, bukan jaminan optimal.")
+
+    return {
+        "type": "tidak",
+        "summary": {
+            "squad_rating": rating, "squad_xi_pts": xi_pts, "squad_xi_base": xi_base,
+            "budget": budget, "recommendation": rec_lines, "chip_timing": chip_timing,
+            "chip_callout": _chip_callout(chip, next_gw),
+            "notes": chip_notes,
+        },
+        "squad": {"xi": xi_rows, "bench": bench_rows, "value": budget},
+        "plan": pl, "chip": chip,
+        "next_gw": next_gw, "current_gw": current_gw, "team_id": team_id,
+    }
+
+
+def _run_wildcard(next_gw, current_gw, team_id, horizon, squad_override, out):
+    print("\n## WILDCARD OPTIMIZER (multi-GW rebuild, {} gameweeks) ##".format(horizon))
+    wc = run_wildcard(team_id, None, squad_override=squad_override,
+                      horizon=horizon)
+    if wc is None or wc["status"] not in ("Optimal", "Feasible"):
+        return {"type": "wildcard", "summary": {"recommendation": ["Wildcard solver failed."],
+                                                "chip_timing": [], "notes": [],
+                                                "squad_rating": None, "squad_xi_pts": None,
+                                                "squad_xi_base": None,
+                                                "budget": (wc or {}).get("budget")}}
+    results = wc["results"]
+    total_xi_capt = sum(r["xi_capt"] for r in results)
+    total_baseline = sum(wc["baseline_capt"].get(r["gw"], 0) for r in results)
+    diff = total_xi_capt - total_baseline
+
+    # Build recommendation lines
+    rec_lines = []
+    for r in results:
+        gw_label = _fmt_gw(r["gw"])
+        xi_names = [item["name"] for item in r["xi_list"]]
+        cap_name = r["captain"]
+        rec_lines.append(f"GW{gw_label}  XI ({r['formation']}): "
+                         f"{r['xi_capt']:.2f} pts | Captain: {cap_name}")
+    rec_lines.append(f"Optimized total XI (captain x2): {total_xi_capt:.2f} vs "
+                     f"baseline {total_baseline:.2f} ({diff:+.2f} pts)")
+
+    # Squad (rebuild, fixed across all GWs — show GW1 XI for dashboard)
+    first = results[0]
+    xi_rows = [{"pos": item["pos"], "name": item["name"],
+                "pred": round(float(item["pred"]), 2),
+                "flag": "[C]" if item["captain"] else ""}
+               for item in first.get("xi_list", [])]
+    bench_rows = [{"pos": item["pos"], "name": item["name"],
+                   "pred": round(float(item["pred"]), 2)}
+                  for item in first.get("bench_list", [])]
+
+    return {
+        "type": "wildcard",
+        "summary": {
+            "squad_rating": None, "squad_xi_pts": total_xi_capt,
+            "squad_xi_base": total_xi_capt, "budget": wc["budget"],
+            "recommendation": rec_lines, "chip_timing": [],
+            "notes": [f"Wildcard rebuild: {horizon} gameweeks "
+                      f"({wc['horizon_cols'][0]}..{wc['horizon_cols'][-1]}).",
+                      "Squad dipilih berdasarkan total prediksi horison; "
+                      "XI + captain dioptimasi per-GW.",
+                      "Skip di transfer_planner/chip_planner because wildcard is live now."],
+        },
+        "squad": {"xi": xi_rows, "bench": bench_rows, "value": wc["budget"]},
+        "plan": None, "chip": None, "next_gw": next_gw, "current_gw": current_gw,
+        "team_id": team_id, "wildcard": wc,
+    }
+
+
+def _run_freehit(next_gw, current_gw, team_id, horizon, ft, squad_override, bootstrap):
+    print("\n## FREE HIT (one-off full rebuild, GW{} only) ##".format(next_gw))
+    fh = run_free_hit(team_id, next_gw, bootstrap, current_gw,
+                      ft, horizon, squad_override=squad_override)
+    if fh is None or fh["status"] not in ("Optimal", "Feasible"):
+        return {"type": "freehit",
+                "summary": {"recommendation": ["Free Hit solver failed."],
+                            "chip_timing": [], "notes": [],
+                            "squad_rating": None, "squad_xi_pts": None,
+                            "squad_xi_base": None, "budget": (fh or {}).get("budget")}}
+    fc = fh["forecast"]
+    name_by_id = dict(zip(fc["element_id"], fc["name"]))
+    cap_id = fh["captain_id"]
+    rec_lines = []
+    for eid in fh["xi_ids"]:
+        nm = name_by_id.get(eid, str(eid))
+        tag = " [C]" if eid == cap_id else ""
+        rec_lines.append(f"{nm}{tag}")
+    rec_lines.append(f"Free Hit XI total (captain x2): {fh['xi_capt_total']:.2f}")
+    return {
+        "type": "freehit",
+        "summary": {
+            "squad_rating": None, "squad_xi_pts": fh["xi_capt_total"],
+            "squad_xi_base": fh["xi_base_total"], "budget": fh["budget"],
+            "recommendation": rec_lines, "chip_timing": [],
+            "notes": ["Free Hit = one-off rebuild for GW{}; squad for following week "
+                      "is unchanged.".format(next_gw)],
+        },
+        "squad": None, "plan": None, "chip": None,
+        "freehit": fh, "next_gw": next_gw, "current_gw": current_gw, "team_id": team_id,
+    }
+
+
+def branch_ft(label):
+    raise RuntimeError("branch_ft removed — use ft parameter instead.")
+
+
+# ---------------------------------------------------------------------------
+# HTML dashboard
+# ---------------------------------------------------------------------------
+
+def _esc(v):
+    if v is None or (isinstance(v, float) and pd.isna(v)):
+        return ""
+    s = str(v).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    return s.replace('"', "&quot;").replace("'", "&#39;")
+
+
+def _table_html(fields, rows, max_rows=None):
+    """fields: list of (key, header). rows: list of dicts."""
+    head = "".join(f"<th>{h}</th>" for _, h in fields)
+    body = []
+    for r in rows[:max_rows] if max_rows else rows:
+        td = "".join(f"<td>{_esc(r.get(k)) if r.get(k) is not None else '-'}</td>"
+                     for k, _ in fields)
+        body.append(f"<tr>{td}</tr>")
+    return f"<table><thead><tr>{head}</tr></thead><tbody>{''.join(body)}</tbody></table>"
+
+
+def _slot(name, title, html):
+    return f"<section class='card'><h2>{title}</h2>{html}</section>"
+
+
+def generate_weekly_dashboard(branch, out, processed_dir):
+    gw = branch["next_gw"]
+    sm = branch["summary"]
+    type_ = branch["type"]
+    team_id = branch.get("team_id")
+    POS_PILL = {1: "GK", 2: "DEF", 3: "MID", 4: "FWD"}
+    POS_NUM = {"GKP": 1, "DEF": 2, "MID": 3, "FWD": 4}
+
+    def _pnum(v):
+        """Position may arrive as int (1-4) or short string ("GKP"/...)."""
+        if isinstance(v, (int, np.integer)):
+            return int(v)
+        return POS_NUM.get(str(v).upper(), 0)
+
+    # ---- Squad: metric strip + pitch visual + bench ----
+    squad_html = ""
+    if branch.get("squad") and branch["squad"].get("xi"):
+        sq = branch["squad"]
+        pitch_rows = []
+        for r in sq["xi"]:
+            flag = r.get("flag") or ""
+            pitch_rows.append({
+                "name": r.get("name", ""), "pos": _pnum(r.get("pos")),
+                "pts": r.get("pred"),
+                "cap": "VC" not in flag and "C" in flag,
+                "vc": "VC" in flag})
+        bench_html = ""
+        if sq.get("bench"):
+            cards = []
+            for r in sq["bench"]:
+                lbl = POS_PILL.get(_pnum(r.get("pos")), "?")
+                pts_txt = "-" if r.get("pred") is None else f'{r["pred"]:.2f}'
+                cards.append(f'<div class="bcard"><span class="pill {lbl}">{lbl}</span>'
+                             f'<b>{_esc(r.get("name", ""))}</b>'
+                             f'<span class="pts">{pts_txt}</span></div>')
+            bench_html = ('<h3 class="bench-head">Bench</h3>'
+                          '<div class="pbench">' + "".join(cards) + "</div>")
+        metric = ""
+        if sm.get("squad_rating") is not None or sm.get("budget") is not None:
+            stats = []
+            if sm.get("squad_rating") is not None:
+                stats.append(f'<div class="stat">Rating <b>{sm["squad_rating"]}/100</b></div>')
+            if sm.get("squad_xi_pts") is not None:
+                stats.append(f'<div class="stat">XI pts (captain ×2) '
+                             f'<b>{sm["squad_xi_pts"]:.2f}</b></div>')
+            if sm.get("budget") is not None:
+                stats.append(f'<div class="stat">Squad value <b>{sm["budget"]:.1f}m</b></div>')
+            metric = '<div class="metric">' + "".join(stats) + "</div>"
+        squad_html = _slot("squad", "Ringkasan Squad",
+                           metric + '<div class="pitch-wrap">' + svg_pitch(pitch_rows)
+                           + "</div>" + bench_html)
+    elif sm.get("squad_xi_pts") is not None or sm.get("budget") is not None:
+        stats = []
+        if sm.get("squad_xi_pts") is not None:
+            stats.append(f'<div class="stat">Optimized XI pts (captain ×2) '
+                         f'<b>{sm["squad_xi_pts"]:.2f}</b></div>')
+        if sm.get("budget") is not None:
+            stats.append(f'<div class="stat">Squad value <b>{sm["budget"]:.1f}m</b></div>')
+        squad_html = _slot("squad", "Ringkasan Squad",
+                           '<div class="metric">' + "".join(stats) + "</div>")
+
+    # ---- Top picks per position: responsive grid of cards ----
+    by_pos = _top_by_pos(out, 10)
+    top_cards = []
+    for pos in [1, 2, 3, 4]:
+        rows = [{"rank": i + 1, **r} for i, r in enumerate(by_pos.get(pos, []))]
+        top_cards.append(_slot(f"pos{pos}", f"Top 10 {POS_FULL[pos]}",
+                               _table_html([("rank", "#"), ("name", "Player"),
+                                            ("team", "Team"), ("pred", "Pred pts")], rows)))
+    top_html = '<div class="grid">' + "".join(top_cards) + "</div>"
+
+    # ---- Recommendation: list + SVG before/after bar chart per GW ----
+    rec_html = "<ul>" + "".join(f"<li>{_esc(l)}</li>" for l in sm["recommendation"]) + "</ul>"
+    plan = branch.get("plan")
+    if plan and plan.get("results") and plan.get("baseline_capt"):
+        base_map = plan["baseline_capt"]
+        bar_rows = [{"gw": f"GW{_fmt_gw(r['gw'])}",
+                     "before": float(base_map.get(r["gw"], 0) or 0),
+                     "after": float(r["xi_capt"])}
+                    for r in plan["results"]]
+        rec_html += ('<div class="legend">'
+                     '<span><i style="background:var(--bar-before)"></i>XI sebelum</span>'
+                     '<span><i style="background:var(--bar-after)"></i>XI sesudah (plan)</span>'
+                     "</div>" + svg_plan_bars(bar_rows))
+    if type_ == "tidak":
+        plan_gws = [r["gw"] for r in plan["results"]] if (plan and plan.get("results")) else [gw]
+        first_g, last_g = _fmt_gw(min(plan_gws, key=lambda g: _fmt_gw(g))), \
+                          _fmt_gw(max(plan_gws, key=lambda g: _fmt_gw(g)))
+        rec_title = f"Rekomendasi Transfer (plan {first_g}..{last_g})"
+    else:
+        rec_title = f"Rekomendasi — {type_.upper()} GW{gw}"
+    rec_slot = _slot("recommendation", rec_title, rec_html)
+
+    # ---- Chip timing: SVG gain bar chart (sorted) + summary table ----
+    chip_html = ""
+    if sm["chip_timing"]:
+        chips = []
+        rows = []
+        for c, g, gain in sm["chip_timing"]:
+            gain_f = gain if isinstance(gain, (int, float, np.floating)) else None
+            gw_s = f"GW{_fmt_gw(g)}" if g is not None else "-"
+            gain_s = f"{gain_f:.2f}" if gain_f is not None else "-"
+            chips.append({"name": c, "gw": gw_s if g is not None else None, "gain": gain_f})
+            rows.append({"chip": c, "best_gw": gw_s, "gain": gain_s})
+        display = (sorted([ch for ch in chips if ch["gain"] is not None],
+                          key=lambda ch: ch["gain"], reverse=True)
+                   + [ch for ch in chips if ch["gain"] is None])
+        chip_html = _slot(
+            "chip", "Chip Timing (best GW / est gain)",
+            '<div class="legend"><span><i style="background:var(--accent)"></i>'
+            'est gain (pts)</span></div>' + svg_chip_bars(display)
+            + _table_html([("chip", "Chip"), ("best_gw", "Best GW"),
+                           ("gain", "Est gain pts")], rows))
+
+    # ---- Notes & limitations ----
+    notes_html = "<ul>" + "".join(f"<li>{_esc(l)}</li>" for l in sm["notes"]) + "</ul>"
+    notes_html += ("<p>Detail lengkap opdatering & metode — baca "
+                   "<code>README.md</code>.</p>")
+    notes_slot = _slot("notes", "Catatan & Limitation", notes_html)
+
+    # ---- Auto chip callout (top of page, recommendation only) ----
+    callout_html = ""
+    cc = sm.get("chip_callout")
+    if cc and cc.get("text"):
+        kind = "recommend" if cc.get("type") == "recommend" else "next"
+        sub = ("Ini rekomendasi, keputusan pakai/tidak tetap di tangan kamu."
+               if cc.get("type") == "recommend"
+               else "Evaluasi chip otomatis — detail chip timing di bawah.")
+        callout_html = (f'<section class="card chip-callout {kind}">'
+                        f'{_esc(cc["text"])}'
+                        f'<span class="sub">{sub}</span></section>')
+
+    body = (callout_html
+            + f"<header><h1>FPL Weekly Report — Gameweek {gw}</h1>"
+            f"<div class='sub'>Team {team_id} &middot; chip: <b>{type_}</b> &middot; "
+            "Generated offline from local model</div></header>")
+
+    head = ("<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'>"
+            "<meta name='viewport' content='width=device-width, initial-scale=1'>"
+            "<title>FPL Weekly Report </title><style>" + DASHBOARD_CSS
+            + "</style></head><body>")
+    html = (head + body
+            + squad_html + "<div id='positions'>" + top_html + "</div>"
+            + rec_slot + chip_html + notes_slot
+            + "</body></html>")
+    html = html.replace("<title>FPL Weekly Report </title>",
+                        f"<title>FPL Weekly Report GW{gw}</title>")
+
+    path = os.path.join(processed_dir, f"weekly_report_gw{gw}.html")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(html)
+    print(f"\nWeekly HTML dashboard: {path}")
+    return path
+
+
+def copy_report_to_storage(path):
+    """Route the weekly report into the 'weekly report' storage folder."""
+    return copy_to_storage(path) is not None
+
+
+# ---------------------------------------------------------------------------
+# Main
+# ---------------------------------------------------------------------------
+
+def main():
+    parser = argparse.ArgumentParser(description="One-command weekly FPL report.")
+    parser.add_argument("--team-id", type=int, default=8089312)
+    parser.add_argument("--squad-override", default=None, metavar="PATH",
+                        help="Use a manual squad JSON instead of the FPL API.")
+    parser.add_argument("--horizon", type=int, default=4,
+                        help="Gameweeks ahead used by transfer/chip/freehit (default 4).")
+    parser.add_argument("--gw", type=int, default=None, metavar="N",
+                        help="Force next_gw instead of auto-detecting from the "
+                             "API (useful for re-reporting a locked GW, e.g. "
+                             "--gw 4 replays the GW4 dashboard with "
+                             "forecast_gw4_to_gw19).")
+    args = parser.parse_args()
+
+    print("=== WEEKLY REPORT (one-command FPL pipeline) ===\n")
+
+    # 1. Pull live data
+    bootstrap = load_bootstrap()
+    next_gw = args.gw if args.gw else detect_next_gw(bootstrap)
+    current_gw = max(next_gw - 1, 1)
+    if next_gw is None:
+        print("ERROR: could not detect next gameweek from API.")
+        sys.exit(1)
+    print(f"Detected next_gw: GW{next_gw}  (current/locked: GW{current_gw})")
+
+    # 2. Fetch fixtures + per-player histories ONCE (shared below).
+    fixtures_raw = fetch_json(f"{FPL_API}/fixtures/")
+    fixtures_df = pd.DataFrame(
+        [f for f in fixtures_raw if f.get("event") == next_gw])
+    processed_dir = os.path.join(_project_root(), "data", "processed")
+    pids = [e["id"] for e in bootstrap["elements"]
+            if e.get("team") and not e.get("removed")]
+    print(f"Fetching element-summary for {len(pids)} players "
+          "(shared by pre-flight + prediction)...")
+    summaries = multi_gw_forecast.fetch_all_summaries(pids)
+
+    # 3. PRE-FLIGHT guardrails: parity + team audit. Fail-fast BEFORE any
+    #    recommendation is produced.
+    _preflight(bootstrap, fixtures_df, next_gw, summaries)
+
+    # 4. Interactive prompt (user-provided, NOT auto-detected).
+    #    Only free transfers — no chip question (chip = normal flow + auto callout).
+    ft = ask_free_transfers()
+    print(f"  -> free transfers: {ft}\n")
+
+    # 5. Run inference (live prediction) — reuses the shared summaries
+    out, save_path = run_prediction(bootstrap, fixtures_raw, next_gw,
+                                    models_dir=os.path.join(_project_root(), "models"),
+                                    top=50, save=True, processed_dir=processed_dir,
+                                    verbose=False, summary_cache=summaries)
+
+    # 5b. REGENERATE the multi-GW forecast FRESH from the latest data (never
+    #     reuse a cached forecast file). Same summaries snapshot -> transfer
+    #     plan, chip timing and squad analysis all share ONE prediction basis.
+    fc_df, fc_path = multi_gw_forecast.generate_forecast(
+        bootstrap, fixtures_raw, next_gw, args.horizon,
+        models_dir=os.path.join(_project_root(), "models"),
+        summaries=summaries)
+
+    # 5c. Guard: the single-GW serve (out) and the fresh multi-GW forecast
+    #     must agree on next_gw — otherwise the report would mix two bases.
+    seq = fc_df.set_index("element_id")[f"gw{next_gw}"]
+    merged = out.merge(seq.rename("fc_pred"), on="element_id")
+    basis_diff = float((merged["predicted_points"] - merged["fc_pred"]).abs().max())
+    basis_note = "1 basis forecast konsisten ✓" if basis_diff < 1e-6 \
+        else "⚠️ BASIS BEDA — single-GW vs multi-GW forecast BERBEDA!"
+    print(f"Basis-cek: max |single-GW − multi-GW| = {basis_diff:.3e} ({basis_note})")
+
+    # 6. Guardrail on the FRESH output before it drives any recommendation.
+    _check_fresh_predictions(save_path, bootstrap)
+
+    # 7. Normal flow: squad + transfer plan + chip timing (with auto callout).
+    branch = _run_tidak(next_gw, current_gw, args.team_id, args.horizon, ft,
+                        args.squad_override, bootstrap, out,
+                        fc=(fc_df, fc_path))
+
+    # 8. Terminal ringkasan + HTML
+    _print_ringkasan(next_gw, current_gw, out, branch)
+    html_path = generate_weekly_dashboard(branch, out, processed_dir)
+    # Sync every freshly generated file into its storage folder
+    sync_gw_to_storage(next_gw, processed_dir)  # predictions/top picks/dashboard
+    copy_report_to_storage(html_path)           # weekly report
+
+
+if __name__ == "__main__":
+    main()
