@@ -1,0 +1,8 @@
+horizon,status,solve_s,obj_total,obj_per_gw,n_transfers,pool_size,time_limit_used,fc
+4,Optimal,19.1,236.61,59.15,4,175,120,forecast_gw4_to_gw19.csv
+6,Optimal,36.9,355.38,59.23,7,175,120,forecast_gw4_to_gw19.csv
+8,Feasible,119.8,474.21,59.28,10,175,120,forecast_gw4_to_gw19.csv
+10,Feasible,300.2,594.36,59.44,12,115,300,forecast_gw4_to_gw19.csv
+12,Feasible,300.1,719.09,59.92,12,115,300,forecast_gw4_to_gw19.csv
+14,Feasible,300.2,835.9,59.71,15,115,300,forecast_gw4_to_gw19.csv
+16,Feasible,299.8,951.04,59.44,17,115,300,forecast_gw4_to_gw19.csv

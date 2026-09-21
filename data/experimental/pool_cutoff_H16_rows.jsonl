@@ -1,0 +1,9 @@
+{"top_n": 15, "pool_size": 75, "status": "Feasible", "solve_s": 304.2, "obj": 959.6151162230722, "obj_per_gw": 59.98, "n_results": 16, "best_incumbent": 959.61512, "best_incumbent_time_s": 112.09, "nodes": 400}
+{"top_n": 15, "pool_size": 75, "status": "Feasible", "solve_s": 300.4, "obj": 956.8629590857737, "obj_per_gw": 59.8, "n_results": 16, "best_incumbent": 956.86296, "best_incumbent_time_s": 108.1, "nodes": 1100}
+{"top_n": 15, "pool_size": 75, "status": "Feasible", "solve_s": 300.1, "obj": 960.9385868388131, "obj_per_gw": 60.06, "n_results": 16, "best_incumbent": 945.13705, "best_incumbent_time_s": 58.09, "nodes": 2000}
+{"top_n": 20, "pool_size": 95, "status": "Feasible", "solve_s": 300.2, "obj": 953.091091682796, "obj_per_gw": 59.57, "n_results": 16, "best_incumbent": 953.09109, "best_incumbent_time_s": 113.93, "nodes": 1500}
+{"top_n": 20, "pool_size": 95, "status": "Feasible", "solve_s": 300.4, "obj": 960.277734139358, "obj_per_gw": 60.02, "n_results": 16, "best_incumbent": 942.98888, "best_incumbent_time_s": 72.32, "nodes": 1700}
+{"top_n": 20, "pool_size": 95, "status": "Feasible", "solve_s": 299.9, "obj": 962.2582856067992, "obj_per_gw": 60.14, "n_results": 16, "best_incumbent": 950.40032, "best_incumbent_time_s": 12.6, "nodes": 2700}
+{"top_n": 25, "pool_size": 115, "status": "Feasible", "solve_s": 300.1, "obj": 961.8696808572715, "obj_per_gw": 60.12, "n_results": 16, "best_incumbent": 961.86968, "best_incumbent_time_s": 254.15, "nodes": 1300}
+{"top_n": 25, "pool_size": 115, "status": "Feasible", "solve_s": 305.9, "obj": 905.1140135794436, "obj_per_gw": 56.57, "n_results": 16, "best_incumbent": 905.11401, "best_incumbent_time_s": 270.14, "nodes": 600}
+{"top_n": 25, "pool_size": 115, "status": "Feasible", "solve_s": 300.3, "obj": 955.5612269984936, "obj_per_gw": 59.72, "n_results": 16, "best_incumbent": 924.39965, "best_incumbent_time_s": 48.62, "nodes": 1400}

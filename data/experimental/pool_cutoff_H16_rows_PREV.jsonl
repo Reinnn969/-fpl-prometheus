@@ -1,0 +1,6 @@
+{"top_n": 15, "pool_size": 75, "status": "Feasible", "solve_s": 300.0, "obj": 965.4305517718658, "obj_per_gw": 60.34, "n_results": 16, "best_incumbent": 965.43055, "best_incumbent_time_s": 242.85, "nodes": 1800}
+{"top_n": 20, "pool_size": 95, "status": "Feasible", "solve_s": 300.0, "obj": 959.8491782138412, "obj_per_gw": 59.99, "n_results": 16, "best_incumbent": 959.84918, "best_incumbent_time_s": 102.29, "nodes": 1200}
+{"top_n": 25, "pool_size": 115, "status": "Feasible", "solve_s": 300.5, "obj": 942.7007592906259, "obj_per_gw": 58.92, "n_results": 16, "best_incumbent": 942.70076, "best_incumbent_time_s": 149.48, "nodes": 1300}
+{"top_n": 30, "pool_size": 135, "status": "Feasible", "solve_s": 299.9, "obj": 958.2144521746819, "obj_per_gw": 59.89, "n_results": 16, "best_incumbent": 958.21445, "best_incumbent_time_s": 29.38, "nodes": 700}
+{"top_n": 35, "pool_size": 155, "status": "Feasible", "solve_s": 300.2, "obj": 944.1550522100507, "obj_per_gw": 59.01, "n_results": 16, "best_incumbent": 944.15505, "best_incumbent_time_s": 275.1, "nodes": 1000}
+{"top_n": 40, "pool_size": 175, "status": "Feasible", "solve_s": 300.0, "obj": 941.9160414141564, "obj_per_gw": 58.87, "n_results": 16, "best_incumbent": 913.23604, "best_incumbent_time_s": 157.44, "nodes": 900}

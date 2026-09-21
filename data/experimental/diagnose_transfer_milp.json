@@ -1,0 +1,80 @@
+{
+  "meta": {
+    "time_limit": 120,
+    "horizons": [
+      8
+    ],
+    "team_id": 8089312,
+    "gw": 4
+  },
+  "rows": [
+    {
+      "label": "",
+      "horizon": 8,
+      "top_n": 40,
+      "pool_size": 175,
+      "n_binaries": 7016,
+      "status": "Optimal",
+      "obj": 474.06736854403806,
+      "wall_s": 120.6,
+      "cbc_final": "Stopped on time limit",
+      "first_incumbent": 471.05771,
+      "first_incumbent_time_s": 6.32,
+      "best_incumbent": 471.74854,
+      "best_incumbent_time_s": 8.68,
+      "n_incumbents": 2,
+      "nodes": 1700
+    },
+    {
+      "label": "",
+      "horizon": 8,
+      "top_n": 40,
+      "pool_size": 175,
+      "n_binaries": 7016,
+      "status": "Optimal",
+      "obj": 474.06736854403806,
+      "wall_s": 120.0,
+      "cbc_final": "Stopped on time limit",
+      "first_incumbent": 471.05771,
+      "first_incumbent_time_s": 6.75,
+      "best_incumbent": 471.74854,
+      "best_incumbent_time_s": 9.83,
+      "n_incumbents": 2,
+      "nodes": 1700
+    },
+    {
+      "label": "",
+      "horizon": 12,
+      "top_n": 40,
+      "pool_size": 175,
+      "n_binaries": 10524,
+      "status": "Optimal",
+      "obj": 706.2286445741919,
+      "wall_s": 119.4,
+      "cbc_final": "Stopped on time limit",
+      "first_incumbent": 705.68546,
+      "first_incumbent_time_s": 73.19,
+      "best_incumbent": 705.84641,
+      "best_incumbent_time_s": 83.15,
+      "n_incumbents": 2,
+      "nodes": 400
+    },
+    {
+      "label": "",
+      "horizon": 16,
+      "top_n": 25,
+      "pool_size": 115,
+      "n_binaries": 9232,
+      "status": "Optimal",
+      "obj": 918.1083025795679,
+      "wall_s": 119.4,
+      "cbc_final": "Stopped on time limit",
+      "first_incumbent": 918.1083,
+      "first_incumbent_time_s": 86.47,
+      "best_incumbent": 918.1083,
+      "best_incumbent_time_s": 86.47,
+      "n_incumbents": 1,
+      "nodes": 600
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+horizon,top_n,cbc_final,first_incumbent,first_incumbent_time_s,best_incumbent,best_incumbent_time_s,n_incumbents,nodes
+4,40,Optimal solution found,233.35062,3.66,235.96801,14.65,3.0,400
+6,40,Optimal solution found,351.26277,2.42,355.24131,4.87,4.0,700
+8,40,Stopped on time limit,464.47247,5.86,472.98528,75.49,4.0,1600
+10,40,Stopped on time limit,579.36232,5.45,580.27995,12.44,2.0,600
+12,15,Stopped on time limit,714.83081,3.73,714.83081,3.73,1.0,1400
+12,25,Stopped on time limit,659.81694,46.87,706.81889,88.96,3.0,800
+12,40,Stopped on time limit,715.05462,6.03,715.05462,6.03,1.0,400
+14,40,Stopped on time limit,796.68868,72.43,796.68868,72.43,1.0,400
+16,15,Stopped on time limit,930.43203,45.97,930.43203,45.97,1.0,700
+16,25,Stopped on time limit,934.93999,63.55,934.96008,74.19,2.0,500
+16,40,Stopped on time limit,,,,,,200

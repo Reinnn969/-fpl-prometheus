@@ -1,0 +1,46 @@
+{
+  "note": "S3: drop 6 near-zero-fitting features (goals/CS/assists rolling 3&5) from the final feature set. 39 -> 33",
+  "dropped": [
+    "rolling_3_avg_goals_scored",
+    "rolling_5_avg_goals_scored",
+    "rolling_3_avg_clean_sheets",
+    "rolling_5_avg_clean_sheets",
+    "rolling_3_avg_assists",
+    "rolling_5_avg_assists"
+  ],
+  "test": [
+    "2025-26"
+  ],
+  "n_test": 11198,
+  "lgbm_trees": 108,
+  "results": {
+    "prod39": {
+      "mae": 2.032188408035334,
+      "rmse": 2.8582828098695865,
+      "rho": 0.3227236786883498,
+      "gk": 0.3405405405405405,
+      "def_": 0.17837837837837836,
+      "mid": 0.21891891891891896,
+      "fwd": 0.2702702702702703
+    },
+    "s3": {
+      "mae": 2.0308408306087533,
+      "rmse": 2.86074910607596,
+      "rho": 0.32023294970580646,
+      "gk": 0.3675675675675676,
+      "def_": 0.1864864864864865,
+      "mid": 0.19729729729729728,
+      "fwd": 0.2594594594594595
+    },
+    "delta": {
+      "mae": -0.0013475774265807594,
+      "rmse": 0.0024662962063732863,
+      "rho": -0.002490728982543322,
+      "gk": 0.027027027027027084,
+      "def_": 0.008108108108108136,
+      "mid": -0.02162162162162168,
+      "fwd": -0.010810810810810811
+    }
+  },
+  "verdict": "NOT ADOPTED"
+}

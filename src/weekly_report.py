@@ -724,6 +724,226 @@ def copy_report_to_storage(path):
 
 
 # ---------------------------------------------------------------------------
+# JSON export — dump MURNI dari hasil TER-SOLVE di memori (NO re-solve,
+# NO API, NO solver spawn). Setiap run weekly SELALU menulis artefak
+# data/processed/fpl_export_gw{N}.json (indent 2) berisi SEMUA informasi
+# relevan utk analisis manual di luar sistem.
+# ---------------------------------------------------------------------------
+
+POS_PILL_EXP = {1: "GKP", 2: "DEF", 3: "MID", 4: "FWD"}
+
+
+def write_export_json(branch, out, fc_df, fixtures_raw, bootstrap,
+                      next_gw, horizon, team_id, ft, processed_dir):
+    """Tulis data/processed/fpl_export_gw{next_gw}.json (indent=2).
+
+    SEMUA data dibaca dari objek yang SUDAH ada di memori hasil solve
+    (branch/squad/plan/summary + fc_df multi-GW + fixtures_raw + bootstrap).
+    TIDAK menjalankan solver/perkiraan lagi. Dijamin deterministik & cepat.
+    """
+    import json as _json
+
+    def _team_short(tid):
+        for t in bootstrap.get("teams") or []:
+            if t.get("id") == tid:
+                return t.get("short_name") or t.get("name") or f"t{tid}"
+        return f"t{tid}"
+
+    def _pnum(v):
+        if isinstance(v, (int, float)) and not isinstance(v, bool):
+            return int(v)
+        return {1: 1, 2: 2, 3: 3, 4: 4}.get(str(v).upper(),
+              {1: 1, 2: 2, 3: 3, 4: 4}.get(v))  # string pendek → int posisi
+
+    def _posname(v):
+        return POS_PILL_EXP.get(_pnum(v), str(v))
+
+    # ---- squad 15 pemain: harga beli (value) + pred per-GW utk horizon ----
+    # XI + bench rows sdh SOLVED (branch["squad"]); harga + team dari FC_DF
+    # lookup; name/position/value semuanya dijamin ada di bootstrap.
+    name_by_id = dict(zip(fc_df["element_id"], fc_df["name"]))
+    team_by_id = {e["id"]: e["team"] for e in bootstrap.get("elements") or []}
+    team_name_by_id = {t["id"]: t["name"] for t in bootstrap.get("teams") or []}
+    pos_by_id = {e["id"]: e["element_type"] for e in bootstrap.get("elements") or []}
+    price_by_id = {e["id"]: e["now_cost"] for e in bootstrap.get("elements") or []}
+    gw_cols = [f"gw{g}" for g in range(next_gw, next_gw + horizon)]
+    gw_cols = [c for c in gw_cols if c in fc_df.columns]
+
+    def _player(eid):
+        return {
+            "element_id": int(eid),
+            "name": name_by_id.get(eid, "?"),
+            "team": _team_short(team_by_id.get(eid)),
+            "position": _posname(pos_by_id.get(eid)),
+            "price_m": (price_by_id.get(eid) or 0) / 100.0,
+            "predicted_points_per_gw": {
+                c: (float(fc_df[fc_df["element_id"] == eid][c].iloc[0])
+                    if (fc_df[fc_df["element_id"] == eid]).shape[0] else None)
+                for c in gw_cols},
+        }
+
+    # ---- squad SOLVED: XI/bench = 11 starter + 4 bench dari the SOLVED
+    #     squad_ids resmi (chip solver: squad_ids = list(squad['element_id']),
+    #     11 pertama = XI by lineup order, 4 sisanya = bench).  Detail player
+    #     diambil dari fc_df multi-GW solved rows (element_id/name/team/pos/
+    #     price + per-GW pred).  DETERMINISTIK: selalu 15 row dari objek
+    #     solved, TIDAK bergantung pd struktur dict "xi"/"bench" yg kosong.
+    squad_rows = []
+    _solved_ids = (branch.get("squad_ids")
+                   or branch.get("squad", {}).get("squad_ids")) or []
+    if not _solved_ids and isinstance(branch.get("squad"), dict):
+        _nm2eid = dict(zip(fc_df["name"], fc_df["element_id"]))
+        _nm_ids = [r.get("name") for r in
+                   (branch["squad"].get("xi") or [])
+                   + (branch["squad"].get("bench") or [])
+                   if r.get("name") not in (None, "")]
+        _solved_ids = [_nm2eid[n] for n in _nm_ids if n in _nm2eid]
+    for i, eid in enumerate(_solved_ids or []):
+        if eid in (None, ""):
+            continue
+        row = _player(int(eid))
+        row["squad_role"] = "starter" if i < 11 else "bench"
+        row["captain"] = False
+        row["vice_captain"] = False
+        squad_rows.append(row)
+    if not squad_rows:
+        for src, role in (("xi", "starter"), ("bench", "bench")):
+            for r in (branch.get("squad") or {}).get(src) or []:
+                eid = r.get("element_id")
+                if eid in (None, ""):
+                    continue
+                row = _player(eid)
+                row["squad_role"] = role
+                row["captain"] = "C" in (r.get("flag") or "")
+                row["vice_captain"] = "VC" in (r.get("flag") or "")
+                squad_rows.append(row)
+
+    # ---- transfer plan SOLVED (per GW: out/in + hit + captain) ----
+    plan_rows = []
+    for r in ((branch.get("plan") or {}).get("results") or []):
+        plan_rows.append({
+            "gw": r.get("gw"),
+            "transfers_out": [n for _, n in (r.get("transfers_out") or [])],
+            "transfers_in": [n for _, n in (r.get("transfers_in") or [])],
+            "hit_cost": r.get("hit_cost"),
+            "n_transfers": r.get("n_transfers"),
+            "ft_used": r.get("ft_available"),
+            "captain": r.get("captain")})
+
+    # ---- chip timing SOLVED (BB/TC/FH/WC: best GW + est gain) ----
+    chip_rows = [{"chip": c, "best_gw": g, "est_gain": float(v) if v else None}
+                 for c, g, v in (branch.get("summary") or {}).get("chip_timing")
+                 or []]
+
+    # ---- fixtures 3-4 GW utk tiap pemain squad: lawan, home/away, diff ----
+    def _fixtures_for(eid, tid):
+        if tid is None:
+            return []
+        out_fx = []
+        for f in fixtures_raw:
+            ev = f.get("event")
+            if ev is None or not (next_gw <= ev < next_gw + horizon):
+                continue
+            if f.get("team_h") == tid:
+                opp, home = f.get("team_a"), True
+                diff = f.get("team_h_difficulty")
+            elif f.get("team_a") == tid:
+                opp, home = f.get("team_h"), False
+                diff = f.get("team_a_difficulty")
+            else:
+                continue
+            out_fx.append({"gw": ev, "opponent": _team_short(opp),
+                           "home_away": "home" if home else "away",
+                           "fixture_difficulty": diff})
+        return out_fx
+
+    squad_fixtures = []
+    for row in squad_rows:
+        eid = row["element_id"]
+        squad_fixtures.append({
+            "name": row["name"],
+            "fixtures": _fixtures_for(eid, team_by_id.get(eid))})
+
+    # ---- all_players: SELURUH pool FPL (600+) dari objek yg SUDAH di memori
+    #     (fc_df multi-GW solved = seluruh pemain + per-GW pred; bootstrap =
+    #     status/web_name/team full/pos/price).  SAMA basis forecast dgn
+    #     squad (fc_df gw-cols PERSIS yg dipakai solver by lineup order).
+    #     DETERMINISTIK & DETERMINIS: TIDAK fetch/solve ulang — reuse pool
+    #     yg sdh di-load.  owned = element_id ada di squad SOLVED user.
+    elem_rows = []
+    _sq_eids = set(int(x) for x in
+                   (branch.get("squad_ids")
+                    or branch.get("squad", {}).get("squad_ids") or [])
+                   if x not in (None, ""))
+    _teams_by_id = {t["id"]: t for t in (bootstrap.get("teams") or [])}
+    # bootstrap elements: id→(web_name, status, element_type, team, now_cost)
+    _bels = (bootstrap.get("elements") or [])
+    _bel_by_id = {e["id"]: e for e in _bels if e.get("id") is not None}
+    _et_by_id = {i//4+1: i for i in range(1, 5)} if False else                 {1: "GKP", 2: "DEF", 3: "MID", 4: "FWD"}
+    _gw_pool = [f"gw{g}" for g in range(next_gw, next_gw + horizon)
+                if f"gw{g}" in fc_df.columns]
+    def _status_tag(st):
+        return {"a": "fit", "i": "injured", "d": "doubtful",
+                "u": "unavailable"}.get((st or "a")[:1], "fit")
+    _nm_pool = set(fc_df["name"].dropna())
+    for ri, row in fc_df.iterrows():
+        eid = row.get("element_id")
+        if eid in (None, ""):
+            continue
+        eid = int(eid)
+        bel = _bel_by_id.get(eid) or {}
+        tid = int(row.get("team_id") if pd.notna(row.get("team_id"))
+                  else bel.get("team") or 0)
+        team = _teams_by_id.get(tid) or {}
+        preds = [float(row[g]) for g in _gw_pool
+                 if row.get(g) is not None and pd.notna(row.get(g))]
+        pos_id = int(bel.get("element_type")
+                     if pd.notna(bel.get("element_type"))
+                     else row.get("pos_num") or 0)
+        rowdoc = {
+            "id": eid,
+            "name": (str(row.get("name")) if pd.notna(row.get("name"))
+                     else bel.get("web_name") or ""),
+            "team": team.get("name") or str(row.get("team_name") or ""),
+            "team_short": team.get("short_name")
+                          or str(row.get("team_short") or ""),
+            "position": _et_by_id.get(int(pos_id), ""),
+            "price_m": float(bel.get("now_cost", 0)) / 10.0,
+            "status": _status_tag(bel.get("status")),
+            "selected_by_pct": float(bel.get("selected_by_percent") or 0),
+            "owned": eid in _sq_eids,
+            "predicted_points_per_gw": {
+                f"gw{g}": (float(row[g]) if pd.notna(row.get(g)) else None)
+                for g in range(next_gw, next_gw + horizon)
+                if f"gw{g}" in fc_df.columns},
+        }
+        elem_rows.append(rowdoc)
+    elem_rows.sort(key=lambda r: (r["predicted_points_per_gw"].get(
+        f"gw{next_gw}", 0) or 0), reverse=True)
+
+    # ---- komposisi dokumen export terakhir (semua dari memori solved) ----
+    export_doc = {
+        "meta": {
+            "next_gw": next_gw,
+            "horizon": horizon,
+            "team_id": team_id,
+            "free_transfers": ft,
+        },
+        "squad": squad_rows,
+        "squad_fixtures": squad_fixtures,
+        "transfer_plan": plan_rows,
+        "chip_timing": chip_rows,
+        "all_players": elem_rows,
+    }
+
+    path = os.path.join(processed_dir, f"fpl_export_gw{next_gw}.json")
+    with open(path, "w", encoding="utf-8") as fh:
+        _json.dump(export_doc, fh, indent=2, ensure_ascii=False)
+    print(f"\nFPL export JSON: {path}")
+    return path
+
+
+# ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
 
@@ -802,6 +1022,10 @@ def main():
     branch = _run_tidak(next_gw, current_gw, args.team_id, args.horizon, ft,
                         args.squad_override, bootstrap, out,
                         fc=(fc_df, fc_path))
+
+    # 7b. JSON export — dump MURNI hasil ter-solve dari memori (no re-solve).
+    write_export_json(branch, out, fc_df, fixtures_raw, bootstrap,
+                      next_gw, args.horizon, args.team_id, ft, processed_dir)
 
     # 8. Terminal ringkasan + HTML
     _print_ringkasan(next_gw, current_gw, out, branch)

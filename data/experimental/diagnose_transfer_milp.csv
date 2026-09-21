@@ -1,0 +1,5 @@
+label,horizon,top_n,pool_size,n_binaries,status,obj,wall_s,cbc_final,first_incumbent,first_incumbent_time_s,best_incumbent,best_incumbent_time_s,n_incumbents,nodes
+,8,40,175,7016,Optimal,474.06736854403806,120.6,Stopped on time limit,471.05771,6.32,471.74854,8.68,2,1700
+,8,40,175,7016,Optimal,474.06736854403806,120.0,Stopped on time limit,471.05771,6.75,471.74854,9.83,2,1700
+,12,40,175,10524,Optimal,706.2286445741919,119.4,Stopped on time limit,705.68546,73.19,705.84641,83.15,2,400
+,16,25,115,9232,Optimal,918.1083025795679,119.4,Stopped on time limit,918.1083,86.47,918.1083,86.47,1,600

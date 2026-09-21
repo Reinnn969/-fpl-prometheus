@@ -1,0 +1,79 @@
+[
+  {
+    "horizon": 4,
+    "status": "Optimal",
+    "solve_s": 19.1,
+    "obj_total": 236.61,
+    "obj_per_gw": 59.15,
+    "n_transfers": 4,
+    "pool_size": 175,
+    "time_limit_used": 120,
+    "fc": "forecast_gw4_to_gw19.csv"
+  },
+  {
+    "horizon": 6,
+    "status": "Optimal",
+    "solve_s": 36.9,
+    "obj_total": 355.38,
+    "obj_per_gw": 59.23,
+    "n_transfers": 7,
+    "pool_size": 175,
+    "time_limit_used": 120,
+    "fc": "forecast_gw4_to_gw19.csv"
+  },
+  {
+    "horizon": 8,
+    "status": "Feasible",
+    "solve_s": 119.8,
+    "obj_total": 474.21,
+    "obj_per_gw": 59.28,
+    "n_transfers": 10,
+    "pool_size": 175,
+    "time_limit_used": 120,
+    "fc": "forecast_gw4_to_gw19.csv"
+  },
+  {
+    "horizon": 10,
+    "status": "Feasible",
+    "solve_s": 300.2,
+    "obj_total": 594.36,
+    "obj_per_gw": 59.44,
+    "n_transfers": 12,
+    "pool_size": 115,
+    "time_limit_used": 300,
+    "fc": "forecast_gw4_to_gw19.csv"
+  },
+  {
+    "horizon": 12,
+    "status": "Feasible",
+    "solve_s": 300.1,
+    "obj_total": 719.09,
+    "obj_per_gw": 59.92,
+    "n_transfers": 12,
+    "pool_size": 115,
+    "time_limit_used": 300,
+    "fc": "forecast_gw4_to_gw19.csv"
+  },
+  {
+    "horizon": 14,
+    "status": "Feasible",
+    "solve_s": 300.2,
+    "obj_total": 835.9,
+    "obj_per_gw": 59.71,
+    "n_transfers": 15,
+    "pool_size": 115,
+    "time_limit_used": 300,
+    "fc": "forecast_gw4_to_gw19.csv"
+  },
+  {
+    "horizon": 16,
+    "status": "Feasible",
+    "solve_s": 299.8,
+    "obj_total": 951.04,
+    "obj_per_gw": 59.44,
+    "n_transfers": 17,
+    "pool_size": 115,
+    "time_limit_used": 300,
+    "fc": "forecast_gw4_to_gw19.csv"
+  }
+]

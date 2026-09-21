@@ -1,0 +1,50 @@
+{
+  "horizon": 16,
+  "top_n": 25,
+  "budget": 100.20000000000002,
+  "base_300s_obj": 957.2650775513044,
+  "rows": [
+    {
+      "time_limit_s": 300,
+      "status": "Feasible",
+      "wall_s": 301.0,
+      "obj": 957.2650775513044,
+      "n_first_incumbent": 957.26508,
+      "first_incumbent_time_s": 293.65,
+      "best_incumbent": 957.26508,
+      "best_incumbent_time_s": 293.65,
+      "nodes": 1900,
+      "n_gw_results": 16,
+      "delta_pts": 0.0,
+      "delta_pct": 0.0
+    },
+    {
+      "time_limit_s": 600,
+      "status": "Feasible",
+      "wall_s": 601.2,
+      "obj": 960.7744141442274,
+      "n_first_incumbent": 957.26508,
+      "first_incumbent_time_s": 303.54,
+      "best_incumbent": 957.26508,
+      "best_incumbent_time_s": 303.54,
+      "nodes": 2500,
+      "n_gw_results": 16,
+      "delta_pts": 3.5093365929229776,
+      "delta_pct": 0.3666002944450771
+    },
+    {
+      "time_limit_s": 900,
+      "status": "Feasible",
+      "wall_s": 901.5,
+      "obj": 965.4750509260037,
+      "n_first_incumbent": 957.26508,
+      "first_incumbent_time_s": 347.47,
+      "best_incumbent": 957.26508,
+      "best_incumbent_time_s": 347.47,
+      "nodes": 3600,
+      "n_gw_results": 16,
+      "delta_pts": 8.209973374699302,
+      "delta_pct": 0.8576488965523021
+    }
+  ]
+}
