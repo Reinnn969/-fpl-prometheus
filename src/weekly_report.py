@@ -85,6 +85,91 @@ def _fmt_gw(g):
 
 
 # ---------------------------------------------------------------------------
+# Ownership / differential layer (informasi tambahan — BUKAN optimasi baru)
+# ---------------------------------------------------------------------------
+
+# Ownership tier thresholds (FPL selected_by_percent). Differentials matter
+# for OVERALL RANK, not raw points: a captain the whole template owns is low
+# risk but low upside; a true differential can jump you far up the ranks.
+OWNERSHIP_TIERS = [
+    ("> 40", "template", 40.0),    # owned by >40% of managers
+    ("15-40", "popular", 15.0),    # 15-40%
+    ("5-15", "differential", 5.0), # 5-15%
+    ("< 5", "punt", 0.0),          # <5%
+]
+_TIER_RANK = {"template": 4, "popular": 3, "differential": 2, "punt": 1}
+
+
+def _ownership_tier(pct):
+    """Classify an ownership % into template/popular/differential/punt."""
+    if pct is None or (isinstance(pct, float) and pd.isna(pct)):
+        return "unknown"
+    p = float(pct)
+    if p > 40.0:
+        return "template"
+    if p >= 15.0:
+        return "popular"
+    if p >= 5.0:
+        return "differential"
+    return "punt"
+
+
+def _ownership_by_id(bootstrap):
+    """Map element_id -> selected_by_percent (%) from the live bootstrap."""
+    return {e["id"]: float(e.get("selected_by_percent") or 0)
+            for e in (bootstrap.get("elements") or [])
+            if e.get("id") is not None}
+
+
+def _differential_alts(eid, fc_df, own_by_id, next_gw, owned_eids,
+                       pos=None, price=None, pred=None,
+                       radius=0.10, price_band=1.0, n=2):
+    """
+    Cari pemain 'differential setara' utk sebuah transfer-in (PURE INFO):
+    posisi SAMA, harga dalam ±price_band (juta), prediksi GW{next_gw} dalam
+    radius ±radius terhadap pemain tsb, TAPI tier ownership STRICTLY lebih
+    rendah (lebih jarang dimiliki). Tidak menyentuh solver/objective — hanya
+    opsi tambahan utk user yang mau ambil risiko demi overall rank.
+    """
+    try:
+        base = fc_df[fc_df["element_id"] == eid].iloc[0]
+    except (IndexError, KeyError):
+        return []
+    base_pos = pos if pos is not None else base["position"]
+    base_price = price if price is not None else float(base.get("value", 0)) / 10.0
+    base_pred = pred if pred is not None else float(base.get(f"gw{next_gw}") or 0)
+    if base_pred is None or base_pred <= 0:
+        return []
+    own = own_by_id.get(eid, 0.0)
+    in_tier = _ownership_tier(own)
+    in_rank = _TIER_RANK.get(in_tier, 0)
+    col = f"gw{next_gw}"
+    cands = []
+    for _, r in fc_df.iterrows():
+        ceid = r["element_id"]
+        if ceid == eid or ceid in owned_eids:
+            continue
+        if r.get("position") != base_pos:
+            continue
+        cprice = float(r.get("value", 0)) / 10.0
+        if abs(cprice - base_price) > price_band:
+            continue
+        cpred = float(r.get(col) or 0)
+        if cpred < base_pred * (1 - radius) or cpred > base_pred * (1 + radius):
+            continue
+        cpct = own_by_id.get(ceid, 0.0)
+        ctier = _ownership_tier(cpct)
+        if _TIER_RANK.get(ctier, 0) >= in_rank:
+            continue
+        cands.append({"element_id": int(ceid), "name": r["name"],
+                      "team": r.get("team", "?"), "price_m": cprice,
+                      "predicted_points": cpred, "ownership_pct": cpct,
+                      "ownership_tier": ctier})
+    cands.sort(key=lambda d: d["predicted_points"], reverse=True)
+    return cands[:n]
+
+
+# ---------------------------------------------------------------------------
 # Pre-flight guardrails
 # ---------------------------------------------------------------------------
 
@@ -216,17 +301,31 @@ def _norm_preds(out):
     return out
 
 
-def _squad_markup(sqa):
-    """Build (xi_rows, bench_rows) lists of dicts for the dashboard."""
+def _squad_markup(sqa, own_by_id=None):
+    """Build (xi_rows, bench_rows) lists of dicts for the dashboard.
+    When own_by_id (element_id -> ownership %) is given, each row carries
+    ownership_pct + ownership_tier so the report can flag differential picks.
+    """
+    own_by_id = own_by_id or {}
     xi = []
     for _, r in sqa["starting"].iterrows():
+        eid = r.get("element_id")
+        opct = own_by_id.get(int(eid), 0.0) if eid not in (None, "") else 0.0
         xi.append({
             "pos": r["position"], "name": r["name"], "pred": (None if pd.isna(r["pred"]) else round(float(r["pred"]), 2)),
-            "flag": "[C]" if r["is_captain"] else ("[VC]" if r["is_vice_captain"] else "")})
+            "flag": "[C]" if r["is_captain"] else ("[VC]" if r["is_vice_captain"] else ""),
+            "ownership_pct": round(opct, 1),
+            "ownership_tier": _ownership_tier(opct),
+            "element_id": None if eid in (None, "") else int(eid)})
     bench = []
     for _, r in sqa["bench"].iterrows():
+        eid = r.get("element_id")
+        opct = own_by_id.get(int(eid), 0.0) if eid not in (None, "") else 0.0
         bench.append({
-            "pos": r["position"], "name": r["name"], "pred": (None if pd.isna(r["pred"]) else round(float(r["pred"]), 2))})
+            "pos": r["position"], "name": r["name"], "pred": (None if pd.isna(r["pred"]) else round(float(r["pred"]), 2)),
+            "ownership_pct": round(opct, 1),
+            "ownership_tier": _ownership_tier(opct),
+            "element_id": None if eid in (None, "") else int(eid)})
     return xi, bench
 
 
@@ -312,7 +411,9 @@ def _run_tidak(next_gw, current_gw, team_id, horizon, ft, squad_override, bootst
     xi_pts = sqa["starting_total"]
     xi_base = sqa["base_starting_total"]
     budget = sqa["value_total"] + sqa["bank"]
-    xi_rows, bench_rows = _squad_markup(sqa)
+    own_by_id = _ownership_by_id(bootstrap)
+    xi_rows, bench_rows = _squad_markup(sqa, own_by_id)
+    squad_eids = set(sqa["squad"]["element_id"].astype(int))
 
     print("\n## TRANSFER PLAN (MILP, horizon {}) ##".format(horizon))
     pl = run_plan(team_id, ft, horizon, 1, next_gw, squad_override,
@@ -368,6 +469,8 @@ def _run_tidak(next_gw, current_gw, team_id, horizon, ft, squad_override, bootst
                          "BUKAN hasil setelah transfer.")
     else:
         gw_map = {r["gw"]: r for r in pl["results"]}
+        # Differential layer: per-GW captain ownership note + 1-2 'setara'
+        # alternatif yg kurang dimiliki utk tiap transfer-in. PURE INFO.
         for r in pl["results"]:
             ins = ", ".join(n for _, n in r["transfers_in"])
             outs = ", ".join(n for _, n in r["transfers_out"])
@@ -377,6 +480,24 @@ def _run_tidak(next_gw, current_gw, team_id, horizon, ft, squad_override, bootst
                 rec_lines.append(f"GW{_fmt_gw(r['gw'])}  OUT: {outs or '-'}  IN: {ins or '-'}"
                                  f"  (captain {r['captain']})  "
                                  f"[{r['n_transfers']:.0f} tr / FT {ft_txt} / hit {hit_txt}]")
+            cap_id = r.get("captain_id")
+            cap_pct = own_by_id.get(cap_id)
+            if cap_pct is not None:
+                cap_tier = _ownership_tier(cap_pct)
+                rec_lines.append(f"  • Captain GW{_fmt_gw(r['gw'])}: "
+                                 f"{r['captain']} — {cap_tier} "
+                                 f"({cap_pct:.1f}% manager lain pegang dia)")
+            for tx_in, nm in (r.get("transfers_in") or []):
+                alts = _differential_alts(tx_in, fc_df, own_by_id, next_gw,
+                                          squad_eids)
+                if not alts:
+                    continue
+                alt_s = "; ".join(
+                    f"{a['name']} ({a['team']}, {a['price_m']:.1f}m "
+                    f"{a['predicted_points']:.2f}pts, {a['ownership_tier']} "
+                    f"{a['ownership_pct']:.1f}%)" for a in alts)
+                rec_lines.append(f"  ⚡ Alternatif differential utk IN {nm}: "
+                                 f"{alt_s}")
         total = sum(r["xi_capt"] for r in pl["results"])
         base = sum(pl["baseline_capt"].values())
         hit_total = sum(r["hit_cost"] for r in pl["results"])
@@ -588,16 +709,20 @@ def generate_weekly_dashboard(branch, out, processed_dir):
                 "name": r.get("name", ""), "pos": _pnum(r.get("pos")),
                 "pts": r.get("pred"),
                 "cap": "VC" not in flag and "C" in flag,
-                "vc": "VC" in flag})
+                "vc": "VC" in flag,
+                "ownership_pct": r.get("ownership_pct"),
+                "ownership_tier": r.get("ownership_tier")})
         bench_html = ""
         if sq.get("bench"):
             cards = []
             for r in sq["bench"]:
                 lbl = POS_PILL.get(_pnum(r.get("pos")), "?")
                 pts_txt = "-" if r.get("pred") is None else f'{r["pred"]:.2f}'
+                tier = r.get("ownership_tier")
+                tier_txt = f'<span class="pill tier">{_esc(tier)}</span>' if tier else ""
                 cards.append(f'<div class="bcard"><span class="pill {lbl}">{lbl}</span>'
                              f'<b>{_esc(r.get("name", ""))}</b>'
-                             f'<span class="pts">{pts_txt}</span></div>')
+                             f'<span class="pts">{pts_txt}</span>{tier_txt}</div>')
             bench_html = ('<h3 class="bench-head">Bench</h3>'
                           '<div class="pbench">' + "".join(cards) + "</div>")
         metric = ""
@@ -766,16 +891,20 @@ def write_export_json(branch, out, fc_df, fixtures_raw, bootstrap,
     team_name_by_id = {t["id"]: t["name"] for t in bootstrap.get("teams") or []}
     pos_by_id = {e["id"]: e["element_type"] for e in bootstrap.get("elements") or []}
     price_by_id = {e["id"]: e["now_cost"] for e in bootstrap.get("elements") or []}
+    own_by_id = _ownership_by_id(bootstrap)
     gw_cols = [f"gw{g}" for g in range(next_gw, next_gw + horizon)]
     gw_cols = [c for c in gw_cols if c in fc_df.columns]
 
     def _player(eid):
+        opct = own_by_id.get(int(eid), 0.0)
         return {
             "element_id": int(eid),
             "name": name_by_id.get(eid, "?"),
             "team": _team_short(team_by_id.get(eid)),
             "position": _posname(pos_by_id.get(eid)),
             "price_m": (price_by_id.get(eid) or 0) / 100.0,
+            "ownership_pct": round(opct, 1),
+            "ownership_tier": _ownership_tier(opct),
             "predicted_points_per_gw": {
                 c: (float(fc_df[fc_df["element_id"] == eid][c].iloc[0])
                     if (fc_df[fc_df["element_id"] == eid]).shape[0] else None)
@@ -819,8 +948,27 @@ def write_export_json(branch, out, fc_df, fixtures_raw, bootstrap,
                 squad_rows.append(row)
 
     # ---- transfer plan SOLVED (per GW: out/in + hit + captain) ----
+    # Differential layer: tiap transfer-in diberi 1-2 'alternatif setara' yg
+    # kurang dimiliki (info tambahan utk rank, PURE INFO — bukan optimasi).
+    _squad_eids_export = set(int(x) for x in _solved_ids if x not in (None, ""))
+    if not _squad_eids_export and squad_rows:
+        _squad_eids_export = {int(r["element_id"]) for r in squad_rows}
     plan_rows = []
     for r in ((branch.get("plan") or {}).get("results") or []):
+        cap_id = r.get("captain_id")
+        cap_pct = own_by_id.get(cap_id)
+        diffs = []
+        for tid, _ in (r.get("transfers_in") or []):
+            alts = _differential_alts(tid, fc_df, own_by_id, next_gw,
+                                      _squad_eids_export)
+            for a in alts:
+                diffs.append({"for_player": a["name"],
+                              "element_id": a["element_id"],
+                              "name": a["name"], "team": a["team"],
+                              "position": "?", "price_m": a["price_m"],
+                              "predicted_points": a["predicted_points"],
+                              "ownership_pct": round(a["ownership_pct"], 1),
+                              "ownership_tier": a["ownership_tier"]})
         plan_rows.append({
             "gw": r.get("gw"),
             "transfers_out": [n for _, n in (r.get("transfers_out") or [])],
@@ -828,7 +976,11 @@ def write_export_json(branch, out, fc_df, fixtures_raw, bootstrap,
             "hit_cost": r.get("hit_cost"),
             "n_transfers": r.get("n_transfers"),
             "ft_used": r.get("ft_available"),
-            "captain": r.get("captain")})
+            "captain": r.get("captain"),
+            "captain_ownership_pct": (round(cap_pct, 1)
+                                      if cap_pct is not None else None),
+            "captain_ownership_tier": _ownership_tier(cap_pct),
+            "differential_alternatives": diffs})
 
     # ---- chip timing SOLVED (BB/TC/FH/WC: best GW + est gain) ----
     chip_rows = [{"chip": c, "best_gw": g, "est_gain": float(v) if v else None}
@@ -911,6 +1063,8 @@ def write_export_json(branch, out, fc_df, fixtures_raw, bootstrap,
             "price_m": float(bel.get("now_cost", 0)) / 10.0,
             "status": _status_tag(bel.get("status")),
             "selected_by_pct": float(bel.get("selected_by_percent") or 0),
+            "ownership_pct": float(bel.get("selected_by_percent") or 0),
+            "ownership_tier": _ownership_tier(bel.get("selected_by_percent") or 0),
             "owned": eid in _sq_eids,
             "predicted_points_per_gw": {
                 f"gw{g}": (float(row[g]) if pd.notna(row.get(g)) else None)
@@ -1024,8 +1178,10 @@ def main():
                         fc=(fc_df, fc_path))
 
     # 7b. JSON export — dump MURNI hasil ter-solve dari memori (no re-solve).
-    write_export_json(branch, out, fc_df, fixtures_raw, bootstrap,
-                      next_gw, args.horizon, args.team_id, ft, processed_dir)
+    export_path = write_export_json(branch, out, fc_df, fixtures_raw, bootstrap,
+                                    next_gw, args.horizon, args.team_id, ft,
+                                    processed_dir)
+    copy_to_storage(export_path)  # JSON export ke folder json/
 
     # 8. Terminal ringkasan + HTML
     _print_ringkasan(next_gw, current_gw, out, branch)

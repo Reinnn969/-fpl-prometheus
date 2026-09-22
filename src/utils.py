@@ -74,6 +74,7 @@ _CATEGORY_RULES = [
     (re.compile(r"^predictions_gw\d+\.csv$", re.I), "predictions"),
     (re.compile(r"^top_picks_gw\d+\.csv$", re.I), "top picks"),
     (re.compile(r"^weekly_report_gw\d+\.html$", re.I), "weekly report"),
+    (re.compile(r"^fpl_export_gw\d+\.json$", re.I), "json"),
     (re.compile(r"^fpl-predictor_backup_.*\.zip$", re.I), "zip"),
 ]
 # Files that deliberately stay at the fpl root (not per-gameweek output).
@@ -127,6 +128,7 @@ def copy_to_storage(local_path, category=None, move=False):
       - predictions_gwN.csv -> "predictions"
       - top_picks_gwN.csv   -> "top picks"
       - weekly_report_gwN.html -> "weekly report"
+      - fpl_export_gwN.json    -> "json"
       - fpl-predictor_backup_*.zip -> "zip" (use move=True to cut, not copy)
       - README.md           -> stays at the fpl root
       - anything else       -> folder derived from the filename (created

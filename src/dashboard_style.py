@@ -212,6 +212,10 @@ td.num, th.num { text-align: right; }
 .pill.A { background: var(--away-bg); color: var(--away-text); }
 .pill.setp { background: var(--setp); }
 .pill.risk { background: var(--risk); }
+.pill.tier {
+  background: var(--card-2); border: 1px solid var(--border);
+  color: var(--muted); font-weight: 700; font-size: 10px;
+}
 
 .badge-c {
   display: inline-block; min-width: 20px; text-align: center;
@@ -335,6 +339,22 @@ def svg_pitch(players, width=680):
                 s.append(f'<circle cx="{bc:.1f}" cy="{by:.1f}" r="10" fill="{bfill}"/>')
                 s.append(f'<text x="{bc:.1f}" y="{by + 3.5}" text-anchor="middle" font-size="10" '
                          f'font-weight="800" fill="var(--pill-text)">{badge}</text>')
+            # ownership tier tag bottom-left (differential layer)
+            tier = pl.get("ownership_tier")
+            if tier:
+                opct = pl.get("ownership_pct")
+                tier_lbl = tier.upper()[:4]
+                tcol = {"template": "var(--pbox-border)",
+                        "popular": "var(--mid)", "differential": "var(--cap)",
+                        "punt": "var(--fwd)"}.get(tier, "var(--pbox-border)")
+                ttxt = tier_lbl
+                if opct is not None:
+                    ttxt = f"{tier_lbl} {float(opct):.0f}%"
+                s.append(f'<rect x="{x + 6:.1f}" y="{y + box_h - 22:.1f}" width="52" '
+                         f'height="15" rx="7.5" fill="none" stroke="{tcol}" stroke-width="1"/>')
+                s.append(f'<text x="{x + 32:.1f}" y="{y + box_h - 10.5:.1f}" '
+                         f'text-anchor="middle" font-size="8.5" font-weight="700" '
+                         f'fill="{tcol}">{_x(ttxt)}</text>')
         s.append(f'<text x="{pad}" y="{y - 4}" font-size="11" font-weight="700" '
                  f'fill="var(--pill-text)" opacity="0.85">{_x(label)}</text>')
         yrow += 1
