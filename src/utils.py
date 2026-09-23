@@ -489,6 +489,16 @@ def fetch_squad(team_id, current_gw, bootstrap, pred_by_id=None,
     entry = fetch_json(f"{FPL_API}/entry/{team_id}/")
     picks_data = fetch_json(f"{FPL_API}/entry/{team_id}/event/{current_gw}/picks/")
 
+    # Anti-Free-Hit guard: when `current_gw` was a Free Hit, event/{current_gw}
+    # /picks/ returns the temporary Free Hit lineup. FPL reverts the real squad
+    # automatically after that deadline, so walk back event-by-event until we
+    # find an event whose active_chip is NOT "freehit". That event's lineup is
+    # the squad the team actually owns going forward (wildcard stays valid).
+    while picks_data.get("active_chip") == "freehit" and current_gw > 1:
+        current_gw -= 1
+        picks_data = fetch_json(
+            f"{FPL_API}/entry/{team_id}/event/{current_gw}/picks/")
+
     entry_history = picks_data.get("entry_history", {}) or {}
     bank = entry_history.get("bank", 0) / 10.0
     event_transfers_cost = entry_history.get("event_transfers_cost", 0)

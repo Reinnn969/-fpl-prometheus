@@ -7,80 +7,80 @@
   },
   "squad": [
     {
-      "element_id": 384,
-      "name": "Donnarumma",
-      "team": "MCI",
+      "element_id": 1,
+      "name": "Raya",
+      "team": "ARS",
       "position": "GKP",
-      "price_m": 0.55,
-      "ownership_pct": 7.6,
+      "price_m": 0.61,
+      "ownership_pct": 42.2,
+      "ownership_tier": "template",
+      "predicted_points_per_gw": {
+        "gw6": 3.5669174287329475,
+        "gw7": 3.8322952475518894,
+        "gw8": 3.5919823627086505,
+        "gw9": 3.2115648527177223,
+        "gw10": 4.578216159645801,
+        "gw11": 3.9990800104472655
+      },
+      "squad_role": "starter",
+      "captain": false,
+      "vice_captain": false
+    },
+    {
+      "element_id": 115,
+      "name": "De Cuyper",
+      "team": "BHA",
+      "position": "DEF",
+      "price_m": 0.49,
+      "ownership_pct": 27.3,
+      "ownership_tier": "popular",
+      "predicted_points_per_gw": {
+        "gw6": 4.1829751237587995,
+        "gw7": 4.478364004103601,
+        "gw8": 3.415714751864355,
+        "gw9": 3.1741245772006508,
+        "gw10": 4.226865363032422,
+        "gw11": 4.636254931646052
+      },
+      "squad_role": "starter",
+      "captain": false,
+      "vice_captain": false
+    },
+    {
+      "element_id": 277,
+      "name": "Egan",
+      "team": "HUL",
+      "position": "DEF",
+      "price_m": 0.41,
+      "ownership_pct": 7.1,
       "ownership_tier": "differential",
       "predicted_points_per_gw": {
-        "gw6": 3.0028875480466812,
-        "gw7": 3.909593261381888,
-        "gw8": 3.2604432851052296,
-        "gw9": 3.077150148136604,
-        "gw10": 3.4220226670341036,
-        "gw11": 3.287439454307971
+        "gw6": 3.134727431237773,
+        "gw7": 2.927088875816227,
+        "gw8": 2.8313987231886357,
+        "gw9": 3.698907934311854,
+        "gw10": 1.9469598816794513,
+        "gw11": 2.82974336245997
       },
       "squad_role": "starter",
       "captain": false,
       "vice_captain": false
     },
     {
-      "element_id": 233,
-      "name": "Mykolenko",
-      "team": "EVE",
+      "element_id": 87,
+      "name": "Ajer",
+      "team": "BRE",
       "position": "DEF",
-      "price_m": 0.46,
-      "ownership_pct": 4.2,
+      "price_m": 0.45,
+      "ownership_pct": 3.9,
       "ownership_tier": "punt",
       "predicted_points_per_gw": {
-        "gw6": 3.7715981423643425,
-        "gw7": 2.9651421004974665,
-        "gw8": 2.029473374256969,
-        "gw9": 3.2136776064457093,
-        "gw10": 3.8981381300729776,
-        "gw11": 2.8835112850920113
-      },
-      "squad_role": "starter",
-      "captain": false,
-      "vice_captain": false
-    },
-    {
-      "element_id": 472,
-      "name": "Murillo",
-      "team": "NFO",
-      "position": "DEF",
-      "price_m": 0.55,
-      "ownership_pct": 2.1,
-      "ownership_tier": "punt",
-      "predicted_points_per_gw": {
-        "gw6": 2.961586027088323,
-        "gw7": 2.6581404935969286,
-        "gw8": 4.224491266045411,
-        "gw9": 3.172018565824336,
-        "gw10": 2.679618464322168,
-        "gw11": 2.9297401040764206
-      },
-      "squad_role": "starter",
-      "captain": false,
-      "vice_captain": false
-    },
-    {
-      "element_id": 330,
-      "name": "Bogle",
-      "team": "LEE",
-      "position": "DEF",
-      "price_m": 0.46,
-      "ownership_pct": 6.8,
-      "ownership_tier": "differential",
-      "predicted_points_per_gw": {
-        "gw6": 2.606883916015051,
-        "gw7": 3.53500653731799,
-        "gw8": 3.984946198221435,
-        "gw9": 3.2079364730605793,
-        "gw10": 4.0136417409259035,
-        "gw11": 2.9672059693563426
+        "gw6": 2.7501177951688374,
+        "gw7": 2.9925610128407403,
+        "gw8": 3.8512201564233965,
+        "gw9": 3.316584770471532,
+        "gw10": 2.6037675098924185,
+        "gw11": 3.3048201048340244
       },
       "squad_role": "starter",
       "captain": false,
@@ -92,7 +92,7 @@
       "team": "MUN",
       "position": "MID",
       "price_m": 1.19,
-      "ownership_pct": 38.8,
+      "ownership_pct": 38.7,
       "ownership_tier": "popular",
       "predicted_points_per_gw": {
         "gw6": 6.574537148999743,
@@ -127,60 +127,40 @@
       "vice_captain": false
     },
     {
-      "element_id": 236,
-      "name": "Dewsbury-Hall",
-      "team": "EVE",
+      "element_id": 124,
+      "name": "Groß",
+      "team": "BHA",
       "position": "MID",
-      "price_m": 0.66,
-      "ownership_pct": 6.0,
-      "ownership_tier": "differential",
-      "predicted_points_per_gw": {
-        "gw6": 5.052720972046542,
-        "gw7": 4.344136952681042,
-        "gw8": 3.4450166566159277,
-        "gw9": 4.23704699342259,
-        "gw10": 5.050582013190605,
-        "gw11": 4.23017276640312
-      },
-      "squad_role": "starter",
-      "captain": false,
-      "vice_captain": false
-    },
-    {
-      "element_id": 480,
-      "name": "Gibbs-White",
-      "team": "NFO",
-      "position": "MID",
-      "price_m": 0.8,
-      "ownership_pct": 15.7,
+      "price_m": 0.58,
+      "ownership_pct": 27.7,
       "ownership_tier": "popular",
       "predicted_points_per_gw": {
-        "gw6": 4.575083201358989,
-        "gw7": 3.9668547237845377,
-        "gw8": 5.604776126341699,
-        "gw9": 4.54552556241115,
-        "gw10": 3.997935520536553,
-        "gw11": 4.570232860466348
+        "gw6": 4.744282425486589,
+        "gw7": 5.094358456165715,
+        "gw8": 4.014692387282581,
+        "gw9": 3.8060625711878764,
+        "gw10": 4.854956368459322,
+        "gw11": 4.994673742982266
       },
       "squad_role": "starter",
       "captain": false,
       "vice_captain": false
     },
     {
-      "element_id": 68,
-      "name": "Tavernier",
-      "team": "BOU",
+      "element_id": 368,
+      "name": "Szoboszlai",
+      "team": "LIV",
       "position": "MID",
-      "price_m": 0.61,
-      "ownership_pct": 6.7,
-      "ownership_tier": "differential",
+      "price_m": 0.7,
+      "ownership_pct": 33.1,
+      "ownership_tier": "popular",
       "predicted_points_per_gw": {
-        "gw6": 3.4170942475282744,
-        "gw7": 4.182993671042413,
-        "gw8": 3.4754534252649334,
-        "gw9": 3.933686380032305,
-        "gw10": 4.566389652937399,
-        "gw11": 4.158446334682748
+        "gw6": 3.896053626706156,
+        "gw7": 4.311829651191479,
+        "gw8": 4.391955896629928,
+        "gw9": 3.6245175517992028,
+        "gw10": 4.332752429132079,
+        "gw11": 4.612653159552817
       },
       "squad_role": "starter",
       "captain": false,
@@ -192,7 +172,7 @@
       "team": "MCI",
       "position": "FWD",
       "price_m": 1.56,
-      "ownership_pct": 73.6,
+      "ownership_pct": 73.7,
       "ownership_tier": "template",
       "predicted_points_per_gw": {
         "gw6": 6.478228894500008,
@@ -207,100 +187,120 @@
       "vice_captain": false
     },
     {
-      "element_id": 249,
-      "name": "Barry",
-      "team": "EVE",
+      "element_id": 464,
+      "name": "Wissa",
+      "team": "NEW",
       "position": "FWD",
-      "price_m": 0.56,
-      "ownership_pct": 8.1,
-      "ownership_tier": "differential",
+      "price_m": 0.62,
+      "ownership_pct": 18.7,
+      "ownership_tier": "popular",
       "predicted_points_per_gw": {
-        "gw6": 5.283169215104074,
-        "gw7": 4.535812058142525,
-        "gw8": 3.398023994439799,
-        "gw9": 4.674734619485143,
-        "gw10": 5.1141310184112605,
-        "gw11": 4.410188809018603
+        "gw6": 3.7540890376939,
+        "gw7": 3.487909156086081,
+        "gw8": 3.075318725658776,
+        "gw9": 3.6989173782483693,
+        "gw10": 3.3004306664587193,
+        "gw11": 2.668455797569206
       },
       "squad_role": "starter",
       "captain": false,
       "vice_captain": false
     },
     {
-      "element_id": 251,
-      "name": "Lecomte",
-      "team": "FUL",
+      "element_id": 165,
+      "name": "João Pedro",
+      "team": "CHE",
+      "position": "FWD",
+      "price_m": 0.77,
+      "ownership_pct": 65.8,
+      "ownership_tier": "template",
+      "predicted_points_per_gw": {
+        "gw6": 2.9529721506368545,
+        "gw7": 3.8480189626528505,
+        "gw8": 4.265127403942863,
+        "gw9": 3.981337060392932,
+        "gw10": 4.129246078532638,
+        "gw11": 4.1449374208656895
+      },
+      "squad_role": "starter",
+      "captain": false,
+      "vice_captain": false
+    },
+    {
+      "element_id": 302,
+      "name": "Button",
+      "team": "IPS",
       "position": "GKP",
       "price_m": 0.4,
-      "ownership_pct": 1.1,
+      "ownership_pct": 0.6,
       "ownership_tier": "punt",
       "predicted_points_per_gw": {
-        "gw6": 2.2313350854236402,
-        "gw7": 2.4593506479953593,
-        "gw8": 2.2241806676829046,
-        "gw9": 1.7145130647206641,
-        "gw10": 1.9834267261263578,
-        "gw11": 1.517444012573413
+        "gw6": 2.0412090189177667,
+        "gw7": 1.5154302082467104,
+        "gw8": 2.1737116645397094,
+        "gw9": 2.2278062184598357,
+        "gw10": 1.907639787501977,
+        "gw11": 1.922618568758286
       },
       "squad_role": "bench",
       "captain": false,
       "vice_captain": false
     },
     {
-      "element_id": 305,
-      "name": "Davis",
-      "team": "IPS",
+      "element_id": 233,
+      "name": "Mykolenko",
+      "team": "EVE",
       "position": "DEF",
-      "price_m": 0.4,
-      "ownership_pct": 6.9,
+      "price_m": 0.46,
+      "ownership_pct": 4.2,
+      "ownership_tier": "punt",
+      "predicted_points_per_gw": {
+        "gw6": 3.7715981423643425,
+        "gw7": 2.9651421004974665,
+        "gw8": 2.029473374256969,
+        "gw9": 3.2136776064457093,
+        "gw10": 3.8981381300729776,
+        "gw11": 2.8835112850920113
+      },
+      "squad_role": "bench",
+      "captain": false,
+      "vice_captain": false
+    },
+    {
+      "element_id": 31,
+      "name": "Konsa",
+      "team": "ARS",
+      "position": "DEF",
+      "price_m": 0.46,
+      "ownership_pct": 19.4,
+      "ownership_tier": "popular",
+      "predicted_points_per_gw": {
+        "gw6": 2.5982252941823623,
+        "gw7": 2.508484502877215,
+        "gw8": 2.6605154097915644,
+        "gw9": 2.0006436742750564,
+        "gw10": 3.121076645215226,
+        "gw11": 2.522583243247342
+      },
+      "squad_role": "bench",
+      "captain": false,
+      "vice_captain": false
+    },
+    {
+      "element_id": 290,
+      "name": "Slater",
+      "team": "HUL",
+      "position": "MID",
+      "price_m": 0.45,
+      "ownership_pct": 5.3,
       "ownership_tier": "differential",
       "predicted_points_per_gw": {
-        "gw6": 3.5390848383266422,
-        "gw7": 2.467354048392079,
-        "gw8": 3.6457845042926387,
-        "gw9": 3.8221618316379105,
-        "gw10": 3.2776976293864495,
-        "gw11": 2.992961729900662
-      },
-      "squad_role": "bench",
-      "captain": false,
-      "vice_captain": false
-    },
-    {
-      "element_id": 282,
-      "name": "Giles",
-      "team": "HUL",
-      "position": "DEF",
-      "price_m": 0.4,
-      "ownership_pct": 2.9,
-      "ownership_tier": "punt",
-      "predicted_points_per_gw": {
-        "gw6": 3.1202430648497597,
-        "gw7": 2.924442958678259,
-        "gw8": 2.8731588734345226,
-        "gw9": 3.6841401887703764,
-        "gw10": 1.882772032432988,
-        "gw11": 2.92857433919632
-      },
-      "squad_role": "bench",
-      "captain": false,
-      "vice_captain": false
-    },
-    {
-      "element_id": 194,
-      "name": "Thomas-Asante",
-      "team": "COV",
-      "position": "FWD",
-      "price_m": 0.5,
-      "ownership_pct": 0.8,
-      "ownership_tier": "punt",
-      "predicted_points_per_gw": {
-        "gw6": 1.9937992632969674,
-        "gw7": 1.9186641639799378,
-        "gw8": 2.0264675772179785,
-        "gw9": 2.2777756387768244,
-        "gw10": 1.8366210596191,
-        "gw11": 2.224650627988088
+        "gw6": 3.053054544412579,
+        "gw7": 2.690953455552411,
+        "gw8": 2.782002112036124,
+        "gw9": 3.480975655651317,
+        "gw10": 1.7231971445236054,
+        "gw11": 2.8117908231073114
       },
       "squad_role": "bench",
       "captain": false,
@@ -309,166 +309,166 @@
   ],
   "squad_fixtures": [
     {
-      "name": "Donnarumma",
+      "name": "Raya",
       "fixtures": [
         {
           "gw": 6,
-          "opponent": "LIV",
-          "home_away": "away",
-          "fixture_difficulty": 4
+          "opponent": "LEE",
+          "home_away": "home",
+          "fixture_difficulty": 2
         },
         {
           "gw": 7,
-          "opponent": "IPS",
-          "home_away": "home",
-          "fixture_difficulty": 2
-        },
-        {
-          "gw": 8,
-          "opponent": "AVL",
-          "home_away": "away",
-          "fixture_difficulty": 4
-        },
-        {
-          "gw": 9,
-          "opponent": "BHA",
-          "home_away": "home",
-          "fixture_difficulty": 2
-        },
-        {
-          "gw": 10,
           "opponent": "NFO",
           "home_away": "away",
           "fixture_difficulty": 3
         },
         {
-          "gw": 11,
-          "opponent": "FUL",
-          "home_away": "home",
-          "fixture_difficulty": 2
-        }
-      ]
-    },
-    {
-      "name": "Mykolenko",
-      "fixtures": [
-        {
-          "gw": 6,
-          "opponent": "HUL",
-          "home_away": "away",
-          "fixture_difficulty": 2
-        },
-        {
-          "gw": 7,
-          "opponent": "CHE",
-          "home_away": "home",
-          "fixture_difficulty": 4
-        },
-        {
           "gw": 8,
-          "opponent": "ARS",
-          "home_away": "away",
-          "fixture_difficulty": 5
+          "opponent": "EVE",
+          "home_away": "home",
+          "fixture_difficulty": 3
         },
         {
           "gw": 9,
+          "opponent": "LIV",
+          "home_away": "away",
+          "fixture_difficulty": 4
+        },
+        {
+          "gw": 10,
+          "opponent": "HUL",
+          "home_away": "home",
+          "fixture_difficulty": 2
+        },
+        {
+          "gw": 11,
           "opponent": "NEW",
           "home_away": "away",
           "fixture_difficulty": 3
-        },
-        {
-          "gw": 10,
-          "opponent": "COV",
-          "home_away": "home",
-          "fixture_difficulty": 2
-        },
-        {
-          "gw": 11,
-          "opponent": "BRE",
-          "home_away": "away",
-          "fixture_difficulty": 3
         }
       ]
     },
     {
-      "name": "Murillo",
+      "name": "De Cuyper",
       "fixtures": [
         {
           "gw": 6,
-          "opponent": "CRY",
-          "home_away": "away",
-          "fixture_difficulty": 3
-        },
-        {
-          "gw": 7,
-          "opponent": "ARS",
-          "home_away": "home",
-          "fixture_difficulty": 4
-        },
-        {
-          "gw": 8,
-          "opponent": "IPS",
-          "home_away": "away",
-          "fixture_difficulty": 2
-        },
-        {
-          "gw": 9,
-          "opponent": "BRE",
-          "home_away": "away",
-          "fixture_difficulty": 3
-        },
-        {
-          "gw": 10,
-          "opponent": "MCI",
-          "home_away": "home",
-          "fixture_difficulty": 4
-        },
-        {
-          "gw": 11,
-          "opponent": "BOU",
-          "home_away": "away",
-          "fixture_difficulty": 3
-        }
-      ]
-    },
-    {
-      "name": "Bogle",
-      "fixtures": [
-        {
-          "gw": 6,
-          "opponent": "ARS",
-          "home_away": "away",
-          "fixture_difficulty": 5
-        },
-        {
-          "gw": 7,
-          "opponent": "MUN",
-          "home_away": "home",
-          "fixture_difficulty": 4
-        },
-        {
-          "gw": 8,
           "opponent": "SUN",
           "home_away": "away",
           "fixture_difficulty": 3
         },
         {
-          "gw": 9,
-          "opponent": "BOU",
-          "home_away": "away",
+          "gw": 7,
+          "opponent": "CRY",
+          "home_away": "home",
           "fixture_difficulty": 3
         },
         {
+          "gw": 8,
+          "opponent": "LIV",
+          "home_away": "away",
+          "fixture_difficulty": 4
+        },
+        {
+          "gw": 9,
+          "opponent": "MCI",
+          "home_away": "away",
+          "fixture_difficulty": 5
+        },
+        {
           "gw": 10,
-          "opponent": "TOT",
+          "opponent": "BRE",
           "home_away": "home",
           "fixture_difficulty": 3
         },
         {
           "gw": 11,
-          "opponent": "CHE",
+          "opponent": "HUL",
+          "home_away": "away",
+          "fixture_difficulty": 2
+        }
+      ]
+    },
+    {
+      "name": "Egan",
+      "fixtures": [
+        {
+          "gw": 6,
+          "opponent": "EVE",
+          "home_away": "home",
+          "fixture_difficulty": 3
+        },
+        {
+          "gw": 7,
+          "opponent": "FUL",
+          "home_away": "away",
+          "fixture_difficulty": 3
+        },
+        {
+          "gw": 8,
+          "opponent": "BRE",
+          "home_away": "home",
+          "fixture_difficulty": 3
+        },
+        {
+          "gw": 9,
+          "opponent": "IPS",
+          "home_away": "home",
+          "fixture_difficulty": 2
+        },
+        {
+          "gw": 10,
+          "opponent": "ARS",
+          "home_away": "away",
+          "fixture_difficulty": 5
+        },
+        {
+          "gw": 11,
+          "opponent": "BHA",
+          "home_away": "home",
+          "fixture_difficulty": 2
+        }
+      ]
+    },
+    {
+      "name": "Ajer",
+      "fixtures": [
+        {
+          "gw": 6,
+          "opponent": "AVL",
           "home_away": "away",
           "fixture_difficulty": 4
+        },
+        {
+          "gw": 7,
+          "opponent": "LIV",
+          "home_away": "home",
+          "fixture_difficulty": 4
+        },
+        {
+          "gw": 8,
+          "opponent": "HUL",
+          "home_away": "away",
+          "fixture_difficulty": 2
+        },
+        {
+          "gw": 9,
+          "opponent": "NFO",
+          "home_away": "home",
+          "fixture_difficulty": 3
+        },
+        {
+          "gw": 10,
+          "opponent": "BHA",
+          "home_away": "away",
+          "fixture_difficulty": 3
+        },
+        {
+          "gw": 11,
+          "opponent": "EVE",
+          "home_away": "home",
+          "fixture_difficulty": 3
         }
       ]
     },
@@ -555,125 +555,84 @@
       ]
     },
     {
-      "name": "Dewsbury-Hall",
+      "name": "Groß",
       "fixtures": [
         {
           "gw": 6,
-          "opponent": "HUL",
+          "opponent": "SUN",
           "home_away": "away",
-          "fixture_difficulty": 2
+          "fixture_difficulty": 3
         },
         {
           "gw": 7,
-          "opponent": "CHE",
+          "opponent": "CRY",
           "home_away": "home",
-          "fixture_difficulty": 4
+          "fixture_difficulty": 3
         },
         {
           "gw": 8,
-          "opponent": "ARS",
+          "opponent": "LIV",
+          "home_away": "away",
+          "fixture_difficulty": 4
+        },
+        {
+          "gw": 9,
+          "opponent": "MCI",
           "home_away": "away",
           "fixture_difficulty": 5
         },
         {
-          "gw": 9,
-          "opponent": "NEW",
-          "home_away": "away",
-          "fixture_difficulty": 3
-        },
-        {
           "gw": 10,
-          "opponent": "COV",
+          "opponent": "BRE",
           "home_away": "home",
-          "fixture_difficulty": 2
+          "fixture_difficulty": 3
         },
         {
           "gw": 11,
-          "opponent": "BRE",
+          "opponent": "HUL",
           "home_away": "away",
-          "fixture_difficulty": 3
+          "fixture_difficulty": 2
         }
       ]
     },
     {
-      "name": "Gibbs-White",
+      "name": "Szoboszlai",
       "fixtures": [
         {
           "gw": 6,
-          "opponent": "CRY",
-          "home_away": "away",
-          "fixture_difficulty": 3
-        },
-        {
-          "gw": 7,
-          "opponent": "ARS",
-          "home_away": "home",
-          "fixture_difficulty": 4
-        },
-        {
-          "gw": 8,
-          "opponent": "IPS",
-          "home_away": "away",
-          "fixture_difficulty": 2
-        },
-        {
-          "gw": 9,
-          "opponent": "BRE",
-          "home_away": "away",
-          "fixture_difficulty": 3
-        },
-        {
-          "gw": 10,
           "opponent": "MCI",
           "home_away": "home",
           "fixture_difficulty": 4
         },
         {
-          "gw": 11,
-          "opponent": "BOU",
+          "gw": 7,
+          "opponent": "BRE",
           "home_away": "away",
           "fixture_difficulty": 3
-        }
-      ]
-    },
-    {
-      "name": "Tavernier",
-      "fixtures": [
-        {
-          "gw": 6,
-          "opponent": "CHE",
-          "home_away": "away",
-          "fixture_difficulty": 4
-        },
-        {
-          "gw": 7,
-          "opponent": "SUN",
-          "home_away": "home",
-          "fixture_difficulty": 2
         },
         {
           "gw": 8,
-          "opponent": "MUN",
-          "home_away": "away",
-          "fixture_difficulty": 4
+          "opponent": "BHA",
+          "home_away": "home",
+          "fixture_difficulty": 2
         },
         {
           "gw": 9,
-          "opponent": "LEE",
+          "opponent": "ARS",
           "home_away": "home",
-          "fixture_difficulty": 2
+          "fixture_difficulty": 4
         },
         {
           "gw": 10,
-          "opponent": "IPS",
+          "opponent": "CRY",
           "home_away": "away",
-          "fixture_difficulty": 2
+          "fixture_difficulty": 3
         },
         {
           "gw": 11,
-          "opponent": "NFO",
+          "opponent": "MUN",
           "home_away": "home",
-          "fixture_difficulty": 3
+          "fixture_difficulty": 4
         }
       ]
     },
@@ -719,89 +678,89 @@
       ]
     },
     {
-      "name": "Barry",
+      "name": "Wissa",
       "fixtures": [
         {
           "gw": 6,
-          "opponent": "HUL",
-          "home_away": "away",
-          "fixture_difficulty": 2
-        },
-        {
-          "gw": 7,
-          "opponent": "CHE",
-          "home_away": "home",
-          "fixture_difficulty": 4
-        },
-        {
-          "gw": 8,
-          "opponent": "ARS",
-          "home_away": "away",
-          "fixture_difficulty": 5
-        },
-        {
-          "gw": 9,
-          "opponent": "NEW",
-          "home_away": "away",
-          "fixture_difficulty": 3
-        },
-        {
-          "gw": 10,
-          "opponent": "COV",
-          "home_away": "home",
-          "fixture_difficulty": 2
-        },
-        {
-          "gw": 11,
-          "opponent": "BRE",
-          "home_away": "away",
-          "fixture_difficulty": 3
-        }
-      ]
-    },
-    {
-      "name": "Lecomte",
-      "fixtures": [
-        {
-          "gw": 6,
-          "opponent": "IPS",
-          "home_away": "away",
-          "fixture_difficulty": 2
-        },
-        {
-          "gw": 7,
-          "opponent": "HUL",
-          "home_away": "home",
-          "fixture_difficulty": 2
-        },
-        {
-          "gw": 8,
           "opponent": "COV",
           "home_away": "away",
           "fixture_difficulty": 2
         },
         {
-          "gw": 9,
+          "gw": 7,
           "opponent": "AVL",
+          "home_away": "home",
+          "fixture_difficulty": 3
+        },
+        {
+          "gw": 8,
+          "opponent": "CRY",
           "home_away": "away",
-          "fixture_difficulty": 4
+          "fixture_difficulty": 3
+        },
+        {
+          "gw": 9,
+          "opponent": "EVE",
+          "home_away": "home",
+          "fixture_difficulty": 3
         },
         {
           "gw": 10,
-          "opponent": "NEW",
-          "home_away": "home",
-          "fixture_difficulty": 2
+          "opponent": "FUL",
+          "home_away": "away",
+          "fixture_difficulty": 3
         },
         {
           "gw": 11,
-          "opponent": "MCI",
-          "home_away": "away",
-          "fixture_difficulty": 5
+          "opponent": "ARS",
+          "home_away": "home",
+          "fixture_difficulty": 4
         }
       ]
     },
     {
-      "name": "Davis",
+      "name": "João Pedro",
+      "fixtures": [
+        {
+          "gw": 6,
+          "opponent": "BOU",
+          "home_away": "home",
+          "fixture_difficulty": 3
+        },
+        {
+          "gw": 7,
+          "opponent": "EVE",
+          "home_away": "away",
+          "fixture_difficulty": 3
+        },
+        {
+          "gw": 8,
+          "opponent": "TOT",
+          "home_away": "home",
+          "fixture_difficulty": 3
+        },
+        {
+          "gw": 9,
+          "opponent": "MUN",
+          "home_away": "home",
+          "fixture_difficulty": 4
+        },
+        {
+          "gw": 10,
+          "opponent": "SUN",
+          "home_away": "away",
+          "fixture_difficulty": 3
+        },
+        {
+          "gw": 11,
+          "opponent": "LEE",
+          "home_away": "home",
+          "fixture_difficulty": 2
+        }
+      ]
+    },
+    {
+      "name": "Button",
       "fixtures": [
         {
           "gw": 6,
@@ -842,7 +801,89 @@
       ]
     },
     {
-      "name": "Giles",
+      "name": "Mykolenko",
+      "fixtures": [
+        {
+          "gw": 6,
+          "opponent": "HUL",
+          "home_away": "away",
+          "fixture_difficulty": 2
+        },
+        {
+          "gw": 7,
+          "opponent": "CHE",
+          "home_away": "home",
+          "fixture_difficulty": 4
+        },
+        {
+          "gw": 8,
+          "opponent": "ARS",
+          "home_away": "away",
+          "fixture_difficulty": 5
+        },
+        {
+          "gw": 9,
+          "opponent": "NEW",
+          "home_away": "away",
+          "fixture_difficulty": 3
+        },
+        {
+          "gw": 10,
+          "opponent": "COV",
+          "home_away": "home",
+          "fixture_difficulty": 2
+        },
+        {
+          "gw": 11,
+          "opponent": "BRE",
+          "home_away": "away",
+          "fixture_difficulty": 3
+        }
+      ]
+    },
+    {
+      "name": "Konsa",
+      "fixtures": [
+        {
+          "gw": 6,
+          "opponent": "LEE",
+          "home_away": "home",
+          "fixture_difficulty": 2
+        },
+        {
+          "gw": 7,
+          "opponent": "NFO",
+          "home_away": "away",
+          "fixture_difficulty": 3
+        },
+        {
+          "gw": 8,
+          "opponent": "EVE",
+          "home_away": "home",
+          "fixture_difficulty": 3
+        },
+        {
+          "gw": 9,
+          "opponent": "LIV",
+          "home_away": "away",
+          "fixture_difficulty": 4
+        },
+        {
+          "gw": 10,
+          "opponent": "HUL",
+          "home_away": "home",
+          "fixture_difficulty": 2
+        },
+        {
+          "gw": 11,
+          "opponent": "NEW",
+          "home_away": "away",
+          "fixture_difficulty": 3
+        }
+      ]
+    },
+    {
+      "name": "Slater",
       "fixtures": [
         {
           "gw": 6,
@@ -881,149 +922,78 @@
           "fixture_difficulty": 2
         }
       ]
-    },
-    {
-      "name": "Thomas-Asante",
-      "fixtures": [
-        {
-          "gw": 6,
-          "opponent": "NEW",
-          "home_away": "home",
-          "fixture_difficulty": 2
-        },
-        {
-          "gw": 7,
-          "opponent": "TOT",
-          "home_away": "away",
-          "fixture_difficulty": 3
-        },
-        {
-          "gw": 8,
-          "opponent": "FUL",
-          "home_away": "home",
-          "fixture_difficulty": 2
-        },
-        {
-          "gw": 9,
-          "opponent": "SUN",
-          "home_away": "home",
-          "fixture_difficulty": 2
-        },
-        {
-          "gw": 10,
-          "opponent": "EVE",
-          "home_away": "away",
-          "fixture_difficulty": 3
-        },
-        {
-          "gw": 11,
-          "opponent": "CRY",
-          "home_away": "home",
-          "fixture_difficulty": 3
-        }
-      ]
     }
   ],
   "transfer_plan": [
     {
       "gw": "gw6",
       "transfers_out": [
-        "Mykolenko",
-        "Tavernier"
+        "Szoboszlai",
+        "João Pedro"
       ],
       "transfers_in": [
-        "De Cuyper",
-        "Groß"
+        "King",
+        "Barry"
       ],
       "hit_cost": 0,
       "n_transfers": 2,
       "ft_used": 2.0,
       "captain": "B.Fernandes",
-      "captain_ownership_pct": 38.8,
+      "captain_ownership_pct": 38.7,
       "captain_ownership_tier": "popular",
-      "differential_alternatives": [
-        {
-          "for_player": "Branthwaite",
-          "element_id": 230,
-          "name": "Branthwaite",
-          "team": "Everton",
-          "position": "?",
-          "price_m": 5.5,
-          "predicted_points": 4.576703552287809,
-          "ownership_pct": 2.4,
-          "ownership_tier": "punt"
-        },
-        {
-          "for_player": "Botman",
-          "element_id": 447,
-          "name": "Botman",
-          "team": "Newcastle",
-          "position": "?",
-          "price_m": 5.0,
-          "predicted_points": 4.056671984515305,
-          "ownership_pct": 0.7,
-          "ownership_tier": "punt"
-        },
-        {
-          "for_player": "King",
-          "element_id": 268,
-          "name": "King",
-          "team": "Fulham",
-          "position": "?",
-          "price_m": 5.5,
-          "predicted_points": 4.68718593176494,
-          "ownership_pct": 2.4,
-          "ownership_tier": "punt"
-        }
-      ]
+      "differential_alternatives": []
     },
     {
       "gw": "gw7",
-      "transfers_out": [],
-      "transfers_in": [],
+      "transfers_out": [
+        "Wissa"
+      ],
+      "transfers_in": [
+        "Isak"
+      ],
       "hit_cost": 0,
-      "n_transfers": 0,
+      "n_transfers": 1,
       "ft_used": 1.0,
       "captain": "Haaland",
-      "captain_ownership_pct": 73.6,
+      "captain_ownership_pct": 73.7,
       "captain_ownership_tier": "template",
       "differential_alternatives": []
     },
     {
       "gw": "gw8",
       "transfers_out": [
-        "Donnarumma"
+        "Konsa"
       ],
       "transfers_in": [
-        "Tzolakis"
+        "Davis"
       ],
       "hit_cost": 0,
       "n_transfers": 1,
-      "ft_used": 2.0,
+      "ft_used": 1.0,
       "captain": "Haaland",
-      "captain_ownership_pct": 73.6,
+      "captain_ownership_pct": 73.7,
       "captain_ownership_tier": "template",
       "differential_alternatives": [
         {
-          "for_player": "Horníček",
-          "element_id": 567,
-          "name": "Horníček",
+          "for_player": "Thiaw",
+          "element_id": 445,
+          "name": "Thiaw",
           "team": "Newcastle",
           "position": "?",
           "price_m": 5.0,
-          "predicted_points": 3.8776117061463786,
-          "ownership_pct": 1.5,
+          "predicted_points": 3.821260038784116,
+          "ownership_pct": 2.2,
           "ownership_tier": "punt"
         },
         {
-          "for_player": "Leno",
-          "element_id": 250,
-          "name": "Leno",
-          "team": "Fulham",
+          "for_player": "Boscagli",
+          "element_id": 114,
+          "name": "Boscagli",
+          "team": "Brighton",
           "position": "?",
           "price_m": 4.5,
-          "predicted_points": 3.6695318009468147,
-          "ownership_pct": 3.3,
+          "predicted_points": 3.7559363087267106,
+          "ownership_pct": 0.3,
           "ownership_tier": "punt"
         }
       ]
@@ -1031,85 +1001,46 @@
     {
       "gw": "gw9",
       "transfers_out": [
-        "Murillo"
+        "Ajer"
       ],
       "transfers_in": [
-        "Tarkowski"
-      ],
-      "hit_cost": 0,
-      "n_transfers": 1,
-      "ft_used": 2.0,
-      "captain": "Haaland",
-      "captain_ownership_pct": 73.6,
-      "captain_ownership_tier": "template",
-      "differential_alternatives": [
-        {
-          "for_player": "Branthwaite",
-          "element_id": 230,
-          "name": "Branthwaite",
-          "team": "Everton",
-          "position": "?",
-          "price_m": 5.5,
-          "predicted_points": 4.576703552287809,
-          "ownership_pct": 2.4,
-          "ownership_tier": "punt"
-        }
-      ]
-    },
-    {
-      "gw": "gw10",
-      "transfers_out": [
-        "Tzolakis",
-        "Gibbs-White"
-      ],
-      "transfers_in": [
-        "Raya",
-        "Ødegaard"
-      ],
-      "hit_cost": 0,
-      "n_transfers": 2,
-      "ft_used": 2.0,
-      "captain": "Saka",
-      "captain_ownership_pct": 13.5,
-      "captain_ownership_tier": "differential",
-      "differential_alternatives": [
-        {
-          "for_player": "Barnes",
-          "element_id": 453,
-          "name": "Barnes",
-          "team": "Newcastle",
-          "position": "?",
-          "price_m": 6.1,
-          "predicted_points": 4.075754976266317,
-          "ownership_pct": 5.4,
-          "ownership_tier": "differential"
-        },
-        {
-          "for_player": "Tielemans",
-          "element_id": 43,
-          "name": "Tielemans",
-          "team": "Man Utd",
-          "position": "?",
-          "price_m": 5.8,
-          "predicted_points": 3.8401782036456815,
-          "ownership_pct": 1.5,
-          "ownership_tier": "punt"
-        }
-      ]
-    },
-    {
-      "gw": "gw11",
-      "transfers_out": [
-        "Bogle"
-      ],
-      "transfers_in": [
-        "Van Hecke"
+        "Branthwaite"
       ],
       "hit_cost": 0,
       "n_transfers": 1,
       "ft_used": 1.0,
       "captain": "Haaland",
-      "captain_ownership_pct": 73.6,
+      "captain_ownership_pct": 73.7,
+      "captain_ownership_tier": "template",
+      "differential_alternatives": []
+    },
+    {
+      "gw": "gw10",
+      "transfers_out": [],
+      "transfers_in": [],
+      "hit_cost": 0,
+      "n_transfers": 0,
+      "ft_used": 1.0,
+      "captain": "Saka",
+      "captain_ownership_pct": 13.5,
+      "captain_ownership_tier": "differential",
+      "differential_alternatives": []
+    },
+    {
+      "gw": "gw11",
+      "transfers_out": [
+        "Mykolenko",
+        "King"
+      ],
+      "transfers_in": [
+        "Van Hecke",
+        "Gomez"
+      ],
+      "hit_cost": 0,
+      "n_transfers": 2,
+      "ft_used": 2.0,
+      "captain": "Haaland",
+      "captain_ownership_pct": 73.7,
       "captain_ownership_tier": "template",
       "differential_alternatives": [
         {
@@ -1140,8 +1071,8 @@
   "chip_timing": [
     {
       "chip": "Bench Boost",
-      "best_gw": "gw11",
-      "est_gain": 13.701465129940871
+      "best_gw": "gw9",
+      "est_gain": 12.314525780354565
     },
     {
       "chip": "Triple Captain",
@@ -1151,7 +1082,7 @@
     {
       "chip": "Free Hit",
       "best_gw": "gw6",
-      "est_gain": 3.1125390989015713
+      "est_gain": 4.421167231406109
     },
     {
       "chip": "Wildcard",
@@ -1168,8 +1099,8 @@
       "position": "FWD",
       "price_m": 15.6,
       "status": "fit",
-      "selected_by_pct": 73.6,
-      "ownership_pct": 73.6,
+      "selected_by_pct": 73.7,
+      "ownership_pct": 73.7,
       "ownership_tier": "template",
       "owned": false,
       "predicted_points_per_gw": {
@@ -1210,8 +1141,8 @@
       "position": "MID",
       "price_m": 11.9,
       "status": "fit",
-      "selected_by_pct": 38.8,
-      "ownership_pct": 38.8,
+      "selected_by_pct": 38.7,
+      "ownership_pct": 38.7,
       "ownership_tier": "popular",
       "owned": false,
       "predicted_points_per_gw": {
@@ -1273,8 +1204,8 @@
       "position": "MID",
       "price_m": 5.8,
       "status": "fit",
-      "selected_by_pct": 27.4,
-      "ownership_pct": 27.4,
+      "selected_by_pct": 27.7,
+      "ownership_pct": 27.7,
       "ownership_tier": "popular",
       "owned": false,
       "predicted_points_per_gw": {
@@ -1357,8 +1288,8 @@
       "position": "MID",
       "price_m": 9.7,
       "status": "doubtful",
-      "selected_by_pct": 26.3,
-      "ownership_pct": 26.3,
+      "selected_by_pct": 26.2,
+      "ownership_pct": 26.2,
       "ownership_tier": "popular",
       "owned": false,
       "predicted_points_per_gw": {
@@ -1378,8 +1309,8 @@
       "position": "MID",
       "price_m": 7.9,
       "status": "fit",
-      "selected_by_pct": 20.8,
-      "ownership_pct": 20.8,
+      "selected_by_pct": 20.7,
+      "ownership_pct": 20.7,
       "ownership_tier": "popular",
       "owned": false,
       "predicted_points_per_gw": {
@@ -1399,8 +1330,8 @@
       "position": "MID",
       "price_m": 7.7,
       "status": "fit",
-      "selected_by_pct": 40.3,
-      "ownership_pct": 40.3,
+      "selected_by_pct": 40.4,
+      "ownership_pct": 40.4,
       "ownership_tier": "template",
       "owned": false,
       "predicted_points_per_gw": {
@@ -1483,8 +1414,8 @@
       "position": "MID",
       "price_m": 6.2,
       "status": "fit",
-      "selected_by_pct": 10.6,
-      "ownership_pct": 10.6,
+      "selected_by_pct": 10.7,
+      "ownership_pct": 10.7,
       "ownership_tier": "differential",
       "owned": false,
       "predicted_points_per_gw": {
@@ -1525,8 +1456,8 @@
       "position": "MID",
       "price_m": 7.0,
       "status": "fit",
-      "selected_by_pct": 33.2,
-      "ownership_pct": 33.2,
+      "selected_by_pct": 33.1,
+      "ownership_pct": 33.1,
       "ownership_tier": "popular",
       "owned": false,
       "predicted_points_per_gw": {
@@ -1567,8 +1498,8 @@
       "position": "FWD",
       "price_m": 5.7,
       "status": "fit",
-      "selected_by_pct": 6.8,
-      "ownership_pct": 6.8,
+      "selected_by_pct": 6.9,
+      "ownership_pct": 6.9,
       "ownership_tier": "differential",
       "owned": false,
       "predicted_points_per_gw": {
@@ -1630,8 +1561,8 @@
       "position": "DEF",
       "price_m": 6.1,
       "status": "fit",
-      "selected_by_pct": 15.7,
-      "ownership_pct": 15.7,
+      "selected_by_pct": 15.9,
+      "ownership_pct": 15.9,
       "ownership_tier": "popular",
       "owned": false,
       "predicted_points_per_gw": {
@@ -1672,8 +1603,8 @@
       "position": "DEF",
       "price_m": 4.9,
       "status": "fit",
-      "selected_by_pct": 27.1,
-      "ownership_pct": 27.1,
+      "selected_by_pct": 27.3,
+      "ownership_pct": 27.3,
       "ownership_tier": "popular",
       "owned": false,
       "predicted_points_per_gw": {
@@ -1735,8 +1666,8 @@
       "position": "MID",
       "price_m": 7.4,
       "status": "doubtful",
-      "selected_by_pct": 12.0,
-      "ownership_pct": 12.0,
+      "selected_by_pct": 11.9,
+      "ownership_pct": 11.9,
       "ownership_tier": "differential",
       "owned": false,
       "predicted_points_per_gw": {
@@ -1777,8 +1708,8 @@
       "position": "FWD",
       "price_m": 7.7,
       "status": "doubtful",
-      "selected_by_pct": 65.9,
-      "ownership_pct": 65.9,
+      "selected_by_pct": 65.8,
+      "ownership_pct": 65.8,
       "ownership_tier": "template",
       "owned": false,
       "predicted_points_per_gw": {
@@ -2029,8 +1960,8 @@
       "position": "DEF",
       "price_m": 5.7,
       "status": "fit",
-      "selected_by_pct": 26.5,
-      "ownership_pct": 26.5,
+      "selected_by_pct": 26.6,
+      "ownership_pct": 26.6,
       "ownership_tier": "popular",
       "owned": false,
       "predicted_points_per_gw": {
@@ -2155,8 +2086,8 @@
       "position": "GKP",
       "price_m": 4.6,
       "status": "fit",
-      "selected_by_pct": 12.3,
-      "ownership_pct": 12.3,
+      "selected_by_pct": 12.4,
+      "ownership_pct": 12.4,
       "ownership_tier": "differential",
       "owned": false,
       "predicted_points_per_gw": {
@@ -2239,8 +2170,8 @@
       "position": "FWD",
       "price_m": 5.6,
       "status": "fit",
-      "selected_by_pct": 3.4,
-      "ownership_pct": 3.4,
+      "selected_by_pct": 3.5,
+      "ownership_pct": 3.5,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -2281,8 +2212,8 @@
       "position": "DEF",
       "price_m": 5.3,
       "status": "fit",
-      "selected_by_pct": 16.7,
-      "ownership_pct": 16.7,
+      "selected_by_pct": 16.8,
+      "ownership_pct": 16.8,
       "ownership_tier": "popular",
       "owned": false,
       "predicted_points_per_gw": {
@@ -2407,8 +2338,8 @@
       "position": "MID",
       "price_m": 5.1,
       "status": "fit",
-      "selected_by_pct": 4.8,
-      "ownership_pct": 4.8,
+      "selected_by_pct": 4.9,
+      "ownership_pct": 4.9,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -2428,8 +2359,8 @@
       "position": "MID",
       "price_m": 6.3,
       "status": "fit",
-      "selected_by_pct": 12.4,
-      "ownership_pct": 12.4,
+      "selected_by_pct": 12.3,
+      "ownership_pct": 12.3,
       "ownership_tier": "differential",
       "owned": false,
       "predicted_points_per_gw": {
@@ -3142,8 +3073,8 @@
       "position": "DEF",
       "price_m": 4.5,
       "status": "fit",
-      "selected_by_pct": 1.2,
-      "ownership_pct": 1.2,
+      "selected_by_pct": 1.3,
+      "ownership_pct": 1.3,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -3450,27 +3381,6 @@
       }
     },
     {
-      "id": 210,
-      "name": "Wharton",
-      "team": "Crystal Palace",
-      "team_short": "CRY",
-      "position": "MID",
-      "price_m": 5.5,
-      "status": "fit",
-      "selected_by_pct": 0.7,
-      "ownership_pct": 0.7,
-      "ownership_tier": "punt",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
       "id": 244,
       "name": "Armstrong",
       "team": "Everton",
@@ -3499,8 +3409,8 @@
       "position": "DEF",
       "price_m": 5.0,
       "status": "fit",
-      "selected_by_pct": 8.9,
-      "ownership_pct": 8.9,
+      "selected_by_pct": 8.8,
+      "ownership_pct": 8.8,
       "ownership_tier": "differential",
       "owned": false,
       "predicted_points_per_gw": {
@@ -3954,6 +3864,27 @@
       }
     },
     {
+      "id": 210,
+      "name": "Wharton",
+      "team": "Crystal Palace",
+      "team_short": "CRY",
+      "position": "MID",
+      "price_m": 5.4,
+      "status": "fit",
+      "selected_by_pct": 0.7,
+      "ownership_pct": 0.7,
+      "ownership_tier": "punt",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
       "id": 57,
       "name": "Petrović",
       "team": "Bournemouth",
@@ -4066,8 +3997,8 @@
       "position": "MID",
       "price_m": 5.9,
       "status": "fit",
-      "selected_by_pct": 0.3,
-      "ownership_pct": 0.3,
+      "selected_by_pct": 0.4,
+      "ownership_pct": 0.4,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -4171,8 +4102,8 @@
       "position": "DEF",
       "price_m": 4.6,
       "status": "fit",
-      "selected_by_pct": 7.7,
-      "ownership_pct": 7.7,
+      "selected_by_pct": 7.6,
+      "ownership_pct": 7.6,
       "ownership_tier": "differential",
       "owned": false,
       "predicted_points_per_gw": {
@@ -4738,8 +4669,8 @@
       "position": "DEF",
       "price_m": 5.4,
       "status": "fit",
-      "selected_by_pct": 2.3,
-      "ownership_pct": 2.3,
+      "selected_by_pct": 2.2,
+      "ownership_pct": 2.2,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -4857,27 +4788,6 @@
       }
     },
     {
-      "id": 418,
-      "name": "Maguire",
-      "team": "Man Utd",
-      "team_short": "MUN",
-      "position": "DEF",
-      "price_m": 4.9,
-      "status": "fit",
-      "selected_by_pct": 8.8,
-      "ownership_pct": 8.8,
-      "ownership_tier": "differential",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
       "id": 184,
       "name": "Grimes",
       "team": "Coventry City",
@@ -4972,6 +4882,27 @@
       "selected_by_pct": 0.3,
       "ownership_pct": 0.3,
       "ownership_tier": "punt",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
+      "id": 418,
+      "name": "Maguire",
+      "team": "Man Utd",
+      "team_short": "MUN",
+      "position": "DEF",
+      "price_m": 4.8,
+      "status": "fit",
+      "selected_by_pct": 8.7,
+      "ownership_pct": 8.7,
+      "ownership_tier": "differential",
       "owned": false,
       "predicted_points_per_gw": {
         "gw6": null,
@@ -5200,8 +5131,8 @@
       "position": "MID",
       "price_m": 6.9,
       "status": "fit",
-      "selected_by_pct": 1.9,
-      "ownership_pct": 1.9,
+      "selected_by_pct": 1.8,
+      "ownership_pct": 1.8,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -5284,8 +5215,8 @@
       "position": "DEF",
       "price_m": 5.4,
       "status": "doubtful",
-      "selected_by_pct": 6.0,
-      "ownership_pct": 6.0,
+      "selected_by_pct": 5.9,
+      "ownership_pct": 5.9,
       "ownership_tier": "differential",
       "owned": false,
       "predicted_points_per_gw": {
@@ -5473,8 +5404,8 @@
       "position": "DEF",
       "price_m": 4.0,
       "status": "fit",
-      "selected_by_pct": 12.9,
-      "ownership_pct": 12.9,
+      "selected_by_pct": 12.8,
+      "ownership_pct": 12.8,
       "ownership_tier": "differential",
       "owned": false,
       "predicted_points_per_gw": {
@@ -5536,8 +5467,8 @@
       "position": "DEF",
       "price_m": 6.3,
       "status": "fit",
-      "selected_by_pct": 11.1,
-      "ownership_pct": 11.1,
+      "selected_by_pct": 11.0,
+      "ownership_pct": 11.0,
       "ownership_tier": "differential",
       "owned": false,
       "predicted_points_per_gw": {
@@ -6418,8 +6349,8 @@
       "position": "MID",
       "price_m": 6.1,
       "status": "injured",
-      "selected_by_pct": 4.8,
-      "ownership_pct": 4.8,
+      "selected_by_pct": 4.7,
+      "ownership_pct": 4.7,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -7405,8 +7336,8 @@
       "position": "DEF",
       "price_m": 4.3,
       "status": "fit",
-      "selected_by_pct": 2.9,
-      "ownership_pct": 2.9,
+      "selected_by_pct": 2.8,
+      "ownership_pct": 2.8,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -7986,15 +7917,15 @@
       }
     },
     {
-      "id": 36,
-      "name": "Maatsen",
-      "team": "Aston Villa",
-      "team_short": "AVL",
+      "id": 577,
+      "name": "Tomiyasu",
+      "team": "Crystal Palace",
+      "team_short": "CRY",
       "position": "DEF",
-      "price_m": 4.5,
-      "status": "injured",
-      "selected_by_pct": 0.5,
-      "ownership_pct": 0.5,
+      "price_m": 4.4,
+      "status": "doubtful",
+      "selected_by_pct": 0.3,
+      "ownership_pct": 0.3,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -8007,15 +7938,15 @@
       }
     },
     {
-      "id": 577,
-      "name": "Tomiyasu",
-      "team": "Crystal Palace",
-      "team_short": "CRY",
+      "id": 36,
+      "name": "Maatsen",
+      "team": "Aston Villa",
+      "team_short": "AVL",
       "position": "DEF",
       "price_m": 4.4,
-      "status": "doubtful",
-      "selected_by_pct": 0.3,
-      "ownership_pct": 0.3,
+      "status": "injured",
+      "selected_by_pct": 0.5,
+      "ownership_pct": 0.5,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -8539,8 +8470,8 @@
       "position": "MID",
       "price_m": 6.2,
       "status": "injured",
-      "selected_by_pct": 1.8,
-      "ownership_pct": 1.8,
+      "selected_by_pct": 1.7,
+      "ownership_pct": 1.7,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -11689,8 +11620,8 @@
       "position": "FWD",
       "price_m": 5.9,
       "status": "unavailable",
-      "selected_by_pct": 0.7,
-      "ownership_pct": 0.7,
+      "selected_by_pct": 0.6,
+      "ownership_pct": 0.6,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -12564,27 +12495,6 @@
       }
     },
     {
-      "id": 437,
-      "name": "Bendito Mantato",
-      "team": "Man Utd",
-      "team_short": "MUN",
-      "position": "MID",
-      "price_m": 4.5,
-      "status": "fit",
-      "selected_by_pct": 0.2,
-      "ownership_pct": 0.2,
-      "ownership_tier": "punt",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
       "id": 169,
       "name": "Mheuka",
       "team": "Chelsea",
@@ -12648,8 +12558,8 @@
       }
     },
     {
-      "id": 205,
-      "name": "Sosa",
+      "id": 220,
+      "name": "Cardines",
       "team": "Crystal Palace",
       "team_short": "CRY",
       "position": "DEF",
@@ -12669,8 +12579,8 @@
       }
     },
     {
-      "id": 220,
-      "name": "Cardines",
+      "id": 205,
+      "name": "Sosa",
       "team": "Crystal Palace",
       "team_short": "CRY",
       "position": "DEF",
@@ -12720,6 +12630,27 @@
       "status": "fit",
       "selected_by_pct": 0.3,
       "ownership_pct": 0.3,
+      "ownership_tier": "punt",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
+      "id": 437,
+      "name": "Bendito Mantato",
+      "team": "Man Utd",
+      "team_short": "MUN",
+      "position": "MID",
+      "price_m": 4.4,
+      "status": "fit",
+      "selected_by_pct": 0.2,
+      "ownership_pct": 0.2,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -14370,8 +14301,8 @@
       }
     },
     {
-      "id": 133,
-      "name": "Watson",
+      "id": 128,
+      "name": "Buonanotte",
       "team": "Brighton",
       "team_short": "BHA",
       "position": "MID",
@@ -14391,8 +14322,8 @@
       }
     },
     {
-      "id": 128,
-      "name": "Buonanotte",
+      "id": 133,
+      "name": "Watson",
       "team": "Brighton",
       "team_short": "BHA",
       "position": "MID",
@@ -14580,27 +14511,6 @@
       }
     },
     {
-      "id": 297,
-      "name": "Gyabi",
-      "team": "Hull City",
-      "team_short": "HUL",
-      "position": "MID",
-      "price_m": 4.5,
-      "status": "injured",
-      "selected_by_pct": 0.0,
-      "ownership_pct": 0.0,
-      "ownership_tier": "punt",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
       "id": 291,
       "name": "Matazo",
       "team": "Hull City",
@@ -14673,6 +14583,27 @@
       "status": "unavailable",
       "selected_by_pct": 0.1,
       "ownership_pct": 0.1,
+      "ownership_tier": "punt",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
+      "id": 297,
+      "name": "Gyabi",
+      "team": "Hull City",
+      "team_short": "HUL",
+      "position": "MID",
+      "price_m": 4.4,
+      "status": "injured",
+      "selected_by_pct": 0.0,
+      "ownership_pct": 0.0,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -14874,8 +14805,8 @@
       }
     },
     {
-      "id": 479,
-      "name": "Bindon",
+      "id": 477,
+      "name": "Abbott",
       "team": "Nott'm Forest",
       "team_short": "NFO",
       "position": "DEF",
@@ -14895,8 +14826,8 @@
       }
     },
     {
-      "id": 477,
-      "name": "Abbott",
+      "id": 479,
+      "name": "Bindon",
       "team": "Nott'm Forest",
       "team_short": "NFO",
       "position": "DEF",
@@ -15084,15 +15015,15 @@
       }
     },
     {
-      "id": 298,
-      "name": "Destan",
+      "id": 299,
+      "name": "Burstow",
       "team": "Hull City",
       "team_short": "HUL",
       "position": "FWD",
       "price_m": 4.5,
       "status": "unavailable",
-      "selected_by_pct": 0.2,
-      "ownership_pct": 0.2,
+      "selected_by_pct": 0.0,
+      "ownership_pct": 0.0,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -15105,15 +15036,15 @@
       }
     },
     {
-      "id": 299,
-      "name": "Burstow",
+      "id": 298,
+      "name": "Destan",
       "team": "Hull City",
       "team_short": "HUL",
       "position": "FWD",
       "price_m": 4.5,
       "status": "unavailable",
-      "selected_by_pct": 0.0,
-      "ownership_pct": 0.0,
+      "selected_by_pct": 0.2,
+      "ownership_pct": 0.2,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
