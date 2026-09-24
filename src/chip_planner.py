@@ -65,13 +65,20 @@ def fetch_chips_used(team_id):
     chips = {}
     # 'chips' is the authoritative list of played chips
     for c in (d.get("chips") or []):
-        chips.setdefault(c.get("name"), []).append(c.get("event"))
+        nm = c.get("name") or ""
+        # normalise API names -> internal canonical names
+        if nm == "freehit":
+            nm = "free_hit"
+        chips.setdefault(nm, []).append(c.get("event"))
     # 'current' entries also carry a 'chips' field per GW
     for e in (d.get("current") or []):
         ch = e.get("chips")
         gw = e.get("event")
         if ch and gw is not None:
-            chips.setdefault(ch, []).append(gw)
+            nm = ch
+            if nm == "freehit":
+                nm = "free_hit"
+            chips.setdefault(nm, []).append(gw)
     return chips
 
 
