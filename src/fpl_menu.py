@@ -27,6 +27,69 @@ import os
 import subprocess
 import sys
 
+import colorama
+from colorama import Fore, Style
+
+colorama.init()
+
+# ---------------------------------------------------------------------------
+# Tampilan: warna ANSI + banner + clear screen (MURNI cosmetic — logic menu
+# dan pemanggilan tool TIDAK tersentuh). Pakai colorama yang sudah terpasang
+# (tanpa dependency baru); kode warna jalan juga di Termux dark theme.
+# ---------------------------------------------------------------------------
+_C = {
+    "title": Fore.CYAN + Style.BRIGHT,   # judul/banner: cyan terang, bold
+    "num": Fore.YELLOW + Style.BRIGHT,   # nomor menu: kuning
+    "ok": Fore.GREEN + Style.BRIGHT,     # sukses/hasil: hijau
+    "warn": Fore.YELLOW,                 # warning/status: kuning
+    "err": Fore.RED + Style.BRIGHT,      # error: merah
+}
+_RESET = Style.RESET_ALL
+
+
+def _paint(kind, text):
+    """Bungkus teks dengan warna; teks polos utk perhitungan panjang box."""
+    return f"{_C[kind]}{text}{_RESET}"
+
+
+def _title(t): return _paint("title", t)
+def _num(t):   return _paint("num", t)
+def _ok(t):    return _paint("ok", t)
+def _warn(t):  return _paint("warn", t)
+def _err(t):   return _paint("err", t)
+
+
+def _clear_screen():
+    """Reset + kosongkan terminal (kompatibel Ubuntu/bash biasa & Termux)."""
+    print("\033c", end="")
+    sys.stdout.flush()
+
+
+_BOX_W = 36
+
+
+def _banner():
+    """Box banner sederhana (╔═╗║╚╝), judul cyan terang bold."""
+    top_bot = "═" * _BOX_W
+    print("╔" + top_bot + "╗")
+    print(_banner_row(_title, "FPL PREDICTOR TOOL"))
+    print(_banner_row(_title, "Team 8089312 · Model v-terkini"))
+    print("╚" + top_bot + "╝")
+
+
+def _banner_row(painter, text):
+    """Satu baris isi banner: teks di-tengah pakai PANJANG PLAIN (len asli,
+    bukan panjang dengan kode ANSI) agar box tetap rapi."""
+    gap = _BOX_W - len(text)
+    left, right = gap // 2, gap - gap // 2
+    return "║" + " " * left + painter(text) + " " * right + "║"
+
+
+def _sep():
+    """Garis pemisah warna BEDA dari banner (biru, bukan cyan)."""
+    return Fore.BLUE + "-" * (_BOX_W + 4) + _RESET
+
+
 # ---------------------------------------------------------------------------
 # Defaults / bounds
 # ---------------------------------------------------------------------------
@@ -86,13 +149,13 @@ def _ask_int(prompt, default, lo=None, hi=None):
             try:
                 v = int(raw)
             except ValueError:
-                print(f"  (harus angka, bukan \"{raw}\")")
+                print(_err(f"  (harus angka, bukan \"{raw}\")"))
                 continue
         if lo is not None and v is not None and v < lo:
-            print(f"  (minimal {lo})")
+            print(_err(f"  (minimal {lo})"))
             continue
         if hi is not None and v is not None and v > hi:
-            print(f"  (maksimal {hi})")
+            print(_err(f"  (maksimal {hi})"))
             continue
         return v
 
@@ -117,10 +180,10 @@ def _run(cmd, stdin_lines=None):
             stdout=sys.stdout, stderr=sys.stderr)
         return proc.returncode
     except KeyboardInterrupt:
-        print("\n  (dibatalkan — kembali ke menu)")
+        print(_warn("\n  (dibatalkan — kembali ke menu)"))
         return 130
     except FileNotFoundError:
-        print(f"  (file tidak ditemukan: {cmd[0]})")
+        print(_err(f"  (file tidak ditemukan: {cmd[0]})"))
         return 127
 
 
@@ -129,8 +192,8 @@ def run_weekly(team_id, horizon, gw, free_transfers):
            "--team-id", str(team_id), "--horizon", str(horizon)]
     if gw is not None:
         cmd += ["--gw", str(gw)]
-    print(f"\n→ menjalankan Weekly Report  (team {team_id}, horizon {horizon}"
-          + (f", GW {gw}" if gw is not None else "") + ")")
+    print(_title(f"\n→ menjalankan Weekly Report  (team {team_id}, horizon {horizon}"
+          + (f", GW {gw}" if gw is not None else "") + ")"))
     rc = _run(cmd, stdin_lines=f"{free_transfers}\n")
     if rc != 0:
         return rc
@@ -151,11 +214,11 @@ def _offer_export(team_id):
         raw = raw.strip().lower()
         if raw in ("y", "n"):
             break
-        print("  (jawab y atau n)")
+        print(_err("  (jawab y atau n)"))
     if raw == "n":
         return 0
     if not _show_export(team_id):
-        print("  (file export tidak ditemukan — cek output Weekly Report di atas)")
+        print(_err("  (file export tidak ditemukan — cek output Weekly Report di atas)"))
     return 0
 
 
@@ -174,7 +237,7 @@ def _show_export(team_id):
             doc = _json.load(f)
         n = len(doc.get("squad") or [])
         meta = doc.get("meta") or {}
-        print(f"📦 {os.path.basename(cur)}")
+        print(_ok(f"📦 {os.path.basename(cur)}"))
         print(f"   team {meta.get('team_id')}  ·  next_gw {meta.get('next_gw')}"
               f"  ·  {n} pemain  ·  starting XI "
               f"{len(doc.get('starting_xi') or [])}/15  ·  bench "
@@ -194,9 +257,9 @@ def run_chip(mode, team_id, horizon_wildcard=None, gw=None):
     if gw is not None:
         cmd += ["--gw", str(gw)]
     name = "WILDCARD" if mode == "wildcard" else "FREE HIT"
-    print(f"\n→ menjalankan {name}  (team {team_id}"
+    print(_title(f"\n→ menjalankan {name}  (team {team_id}"
           + (f", horizon {horizon_wildcard}" if mode == "wildcard" else "")
-          + ")" )
+          + ")") )
     return _run(cmd)
 
 
@@ -204,47 +267,52 @@ def run_chip(mode, team_id, horizon_wildcard=None, gw=None):
 # Menu
 # ---------------------------------------------------------------------------
 def _menu():
-    print("\n" + "=" * 60)
-    print("  MENU TOOL FPL  (proot Ubuntu)")
-    print("=" * 60)
-    print("  1. Weekly Report (transfer plan + chip timing + lineup)")
-    print("  2. Wildcard (rebuild squad + rencana lanjutan)")
-    print("  3. Free Hit (rebuild 1 GW)")
-    print("  4. Keluar")
+    _clear_screen()
+    _banner()
+    print(_sep())
+    print()
+    items = [
+        ("1", "Weekly Report (transfer plan + chip timing + lineup)"),
+        ("2", "Wildcard (rebuild squad + rencana lanjutan)"),
+        ("3", "Free Hit (rebuild 1 GW)"),
+        ("4", "Keluar"),
+    ]
+    for num, desc in items:
+        print(f"   {_num(num)}   {desc}")
+    print()
+    print(_sep())
 
     while True:
         raw = _read("\nPilih nomor menu (1-4): ")
         if raw is _EOF:
-            print("\nSampai jumpa! 👋")
+            print(_ok("\nSampai jumpa! 👋"))
             return 0
         raw = raw.strip()
         if raw == "":
-            print("  (ketik angka 1-4)")
+            print(_err("  (ketik angka 1-4)"))
             continue
         try:
             choice = int(raw)
         except ValueError:
-            print(f"  (harus angka, bukan \"{raw}\")")
+            print(_err(f"  (harus angka, bukan \"{raw}\")"))
             continue
         if choice not in (1, 2, 3, 4):
-            print("  (pilih 1, 2, 3, atau 4)")
+            print(_err("  (pilih 1, 2, 3, atau 4)"))
             continue
         return choice
 
 
 def main():
-    print("Menu interaktif FPL — reuset tool yang sudah ada.\n")
-
     while True:
         choice = _menu()
 
         if choice == 4:
-            print("\nSampai jumpa! 👋")
+            print(_ok("\nSampai jumpa! 👋"))
             return 0
 
         # --- Common: team ID (default 8089312) ---
         team_id = _ask_int("Team ID", DEFAULT_TEAM_ID, 1)
-        print(f"  → team {team_id}")
+        print(_ok(f"  → team {team_id}"))
 
         if choice == 1:      # Weekly Report
             horizon = _ask_horizon("Horizon")
@@ -264,20 +332,20 @@ def main():
         try:
             again = _read("\nMau jalankan menu lain? (y/n): ")
             if again is _EOF:
-                print("\nSampai jumpa! 👋")
+                print(_ok("\nSampai jumpa! 👋"))
                 return 0
             again = again.strip().lower()
         except EOFError:
-            print("\nSampai jumpa! 👋")
+            print(_ok("\nSampai jumpa! 👋"))
             return 0
         while again not in ("y", "n"):
             again = _read("  (jawab y atau n): ")
             if again is _EOF:
-                print("\nSampai jumpa! 👋")
+                print(_ok("\nSampai jumpa! 👋"))
                 return 0
             again = again.strip().lower()
         if again == "n":
-            print("\nSampai jumpa! 👋")
+            print(_ok("\nSampai jumpa! 👋"))
             return 0
 
 
