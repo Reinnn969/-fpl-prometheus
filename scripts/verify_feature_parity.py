@@ -204,6 +204,9 @@ def check_train_path(canonical, fast, notes, failures):
 
     X, _, _, _ = feature_engine.build_features(PROCESSED, verbose=False)
     train_cols = list(X.columns)
+    canonical = inference.get_feature_columns()
+    print(f"DEBUG: Train cols: {train_cols}")
+    print(f"DEBUG: Canonical cols: {canonical}")
     train_dtypes = X.dtypes.astype(str).to_dict()
     if train_cols != canonical:
         failures.append(

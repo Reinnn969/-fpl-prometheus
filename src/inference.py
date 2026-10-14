@@ -398,22 +398,30 @@ def build_player_features(bootstrap, target_gw, fixtures_df,
                 opp_defence = t.get("strength_defence_home")
                 diff = t.get("strength_overall_home")
 
-        row = {
-            "position": player.get("element_type"),
-            "opponent_team": opponent_team,
-            "round": round_col,
-            "value": value,
-            "was_home": 1 if is_home else 0 if is_home is not None else np.nan,
-            **feats,
-            "opp_attack_strength": opp_attack,
-            "opp_defence_strength": opp_defence,
-            "fixture_difficulty": diff,
-            # For output only (not features)
-            "element_id": pid,
-            "web_name": player.get("web_name"),
-            "team_name": teams_map[team_id]["name"] if team_id in teams_map else None,
-            "position_name": player.get("element_type"),
-        }
+        row = {}
+        row["position"] = player.get("element_type")
+        row["opponent_team"] = opponent_team
+        row["round"] = round_col
+        row["value"] = value
+        row["was_home"] = 1 if is_home else 0 if is_home is not None else np.nan
+        row["transfer_velocity"] = feats["transfer_velocity"]
+        for stat in ROLLING_SOURCE_COLS:
+            for w in ROLLING_WINDOWS:
+                row[f"rolling_{w}_avg_{stat}"] = feats[f"rolling_{w}_avg_{stat}"]
+        for stat in ROLLING_SOURCE_COLS:
+            row[f"std_avg_{stat}"] = feats[f"std_avg_{stat}"]
+        row["points_vs_rolling3"] = feats["points_vs_rolling3"]
+        row["xg_xa_ownership_ratio"] = feats["xg_xa_ownership_ratio"]
+        row["short_form_trend"] = feats["short_form_trend"]
+        row["differential_index"] = feats["differential_index"]
+        row["opp_attack_strength"] = opp_attack
+        row["opp_defence_strength"] = opp_defence
+        row["fixture_difficulty"] = diff
+        # For output only (not features)
+        row["element_id"] = pid
+        row["web_name"] = player.get("web_name")
+        row["team_name"] = teams_map[team_id]["name"] if team_id in teams_map else None
+        row["position_name"] = player.get("element_type")
         rows.append(row)
 
     return pd.DataFrame(rows)
@@ -436,8 +444,10 @@ def get_feature_columns():
         "xg_xa_ownership_ratio",
         "short_form_trend",
         "differential_index",
+        "opp_attack_strength",
+        "opp_defence_strength",
+        "fixture_difficulty",
     ])
-    cols.extend(["opp_attack_strength", "opp_defence_strength", "fixture_difficulty"])
     return cols
 
 

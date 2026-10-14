@@ -23,7 +23,7 @@ def parse_text_with_llm(text):
         "content-type": "application/json"
     }
 
-    prompt = f\"\"\"
+    prompt = f"""
 You are an expert FPL (Fantasy Premier League) analyst. Extract player injury updates, fitness status, and expected minutes (xM, between 0 and 90) from the following press conference text or news snippet.
 
 Return ONLY a valid JSON object mapping player web_name (lowercase) to an object with "xM" (integer 0-90) and "status" (string like "fit", "doubtful", "injured").
@@ -35,7 +35,7 @@ Example:
 
 Text:
 {text}
-\"\"\"
+"""
 
     payload = {
         "model": "claude-3-5-sonnet-20241022",
