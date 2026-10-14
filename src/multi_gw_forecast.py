@@ -106,6 +106,22 @@ def build_base_features(bootstrap, next_gw, summaries):
         else:
             feats["points_vs_rolling3"] = np.nan
 
+        # ---- Differential features ----
+        r3_xg = feats.get("rolling_3_avg_expected_goals", 0) or 0
+        r3_xa = feats.get("rolling_3_avg_expected_assists", 0) or 0
+        r3_pts = feats.get("rolling_3_avg_total_points", 0) or 0
+        r5_pts = feats.get("rolling_5_avg_total_points", 0) or 0
+        sel = player.get("selected", 0) or 0
+
+        feats["xg_xa_ownership_ratio"] = (r3_xg + r3_xa) / (sel + 1.0)
+        feats["short_form_trend"] = r3_pts - r5_pts
+        feats["differential_index"] = (r3_pts + 1.0) / (sel + 1.0) * 1000.0
+
+        # ---- Transfer Velocity ----
+        t_in = player.get("transfers_in_event", 0) or 0
+        t_out = player.get("transfers_out_event", 0) or 0
+        feats["transfer_velocity"] = t_out / (t_in + 1.0)
+
         rows.append({
             "element_id": pid,
             "position": player.get("element_type"),  # already numeric 1-4
@@ -298,6 +314,40 @@ def generate_forecast(bootstrap, fixtures_raw, next_gw, horizon,
     out["penalty_taker"] = out["element_id"].map(penalty)
     out["freekick_taker"] = out["element_id"].map(freekick)
     out["chance_pct"] = out["element_id"].map(chance)
+
+    # ---- SYSTEM OVERRIDES (Expected Minutes xM) ----
+    import json
+    overrides_path = os.path.join(_project_root(), "data", "overrides.json")
+    if os.path.exists(overrides_path):
+        try:
+            with open(overrides_path, "r") as f:
+                overrides = json.load(f)
+            overrides_lower = {k.lower(): v for k, v in overrides.items()}
+
+            for i, row in out.iterrows():
+                name_lower = str(row["name"]).lower()
+                if name_lower in overrides_lower:
+                    xM = overrides_lower[name_lower].get("xM", 90.0)
+                    ratio = float(xM) / 90.0
+                    for g in gw_list:
+                        out.at[i, f"gw{g}"] *= ratio
+            print("  Applied system overrides from data/overrides.json")
+        except Exception as e:
+            print(f"  WARNING: Could not apply overrides: {e}")
+
+    # ---- Price-change projections (live bootstrap element fields) ----
+    # cost_change_event/fall = per-GW delta in 0.1 units; price_change_percent
+    # and price_change_hourly_rate come from the live API's price-change model
+    # and are used by the transfer planner as a de-facto transfer-planner cost
+    # (buy before a projected rise to avoid losing 0.05m buying power).
+    _el = {e["id"]: e for e in bootstrap["elements"]}
+    for _col in ("cost_change_event", "cost_change_event_fall",
+                 "cost_change_start", "cost_change_start_fall",
+                 "transfers_in_event", "transfers_out_event",
+                 "price_change_percent", "price_change_hourly_rate",
+                 "price_change_projections"):
+        out[_col] = out["element_id"].map(
+            lambda i, c=_col: _el.get(i, {}).get(c, 0))
     gw_cols = [f"gw{g}" for g in gw_list]
     out["total_8gw"] = out[gw_cols].sum(axis=1)
     out = out.sort_values("total_8gw", ascending=False).reset_index(drop=True)
@@ -348,6 +398,7 @@ def main():
     disp = out.head(topn).copy()
     disp["position"] = disp["position"].map(POSITION_LABELS)
     disp["price_m"] = disp["value"] / 10.0
+    gw_cols = [f"gw{g}" for g in range(next_gw, next_gw + horizon)]
     show = disp[["name", "position", "team", "price_m"] + gw_cols + ["total_8gw"]].copy()
     for c in gw_cols + ["total_8gw"]:
         show[c] = show[c].round(2)

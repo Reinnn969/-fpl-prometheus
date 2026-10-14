@@ -12,7 +12,7 @@
       "team": "ARS",
       "position": "GKP",
       "price_m": 0.61,
-      "ownership_pct": 42.2,
+      "ownership_pct": 42.5,
       "ownership_tier": "template",
       "predicted_points_per_gw": {
         "gw6": 3.5669174287329475,
@@ -31,16 +31,16 @@
       "name": "De Cuyper",
       "team": "BHA",
       "position": "DEF",
-      "price_m": 0.49,
-      "ownership_pct": 27.3,
+      "price_m": 0.5,
+      "ownership_pct": 28.4,
       "ownership_tier": "popular",
       "predicted_points_per_gw": {
-        "gw6": 4.1829751237587995,
-        "gw7": 4.478364004103601,
-        "gw8": 3.415714751864355,
-        "gw9": 3.1741245772006508,
-        "gw10": 4.226865363032422,
-        "gw11": 4.636254931646052
+        "gw6": 4.199268675674656,
+        "gw7": 4.494657556019458,
+        "gw8": 3.4320083037802114,
+        "gw9": 3.190418129116507,
+        "gw10": 4.243158914948278,
+        "gw11": 4.652548483561908
       },
       "squad_role": "starter",
       "captain": false,
@@ -72,7 +72,7 @@
       "team": "BRE",
       "position": "DEF",
       "price_m": 0.45,
-      "ownership_pct": 3.9,
+      "ownership_pct": 3.8,
       "ownership_tier": "punt",
       "predicted_points_per_gw": {
         "gw6": 2.7501177951688374,
@@ -92,7 +92,7 @@
       "team": "MUN",
       "position": "MID",
       "price_m": 1.19,
-      "ownership_pct": 38.7,
+      "ownership_pct": 38.3,
       "ownership_tier": "popular",
       "predicted_points_per_gw": {
         "gw6": 6.574537148999743,
@@ -111,16 +111,16 @@
       "name": "Saka",
       "team": "ARS",
       "position": "MID",
-      "price_m": 0.95,
-      "ownership_pct": 13.5,
+      "price_m": 0.96,
+      "ownership_pct": 14.5,
       "ownership_tier": "differential",
       "predicted_points_per_gw": {
-        "gw6": 6.222275573783792,
-        "gw7": 6.315756679957586,
-        "gw8": 6.418144657735448,
-        "gw9": 5.837531605099993,
-        "gw10": 6.899507853698912,
-        "gw11": 6.284748130599461
+        "gw6": 6.23856912569965,
+        "gw7": 6.332050231873442,
+        "gw8": 6.434438209651304,
+        "gw9": 5.85382515701585,
+        "gw10": 6.9158014056147685,
+        "gw11": 6.301041682515317
       },
       "squad_role": "starter",
       "captain": false,
@@ -131,16 +131,16 @@
       "name": "Groß",
       "team": "BHA",
       "position": "MID",
-      "price_m": 0.58,
-      "ownership_pct": 27.7,
+      "price_m": 0.59,
+      "ownership_pct": 30.3,
       "ownership_tier": "popular",
       "predicted_points_per_gw": {
-        "gw6": 4.744282425486589,
-        "gw7": 5.094358456165715,
-        "gw8": 4.014692387282581,
-        "gw9": 3.8060625711878764,
-        "gw10": 4.854956368459322,
-        "gw11": 4.994673742982266
+        "gw6": 4.760575977402445,
+        "gw7": 5.110652008081571,
+        "gw8": 4.0309859391984375,
+        "gw9": 3.8223561231037326,
+        "gw10": 4.871249920375179,
+        "gw11": 5.010967294898122
       },
       "squad_role": "starter",
       "captain": false,
@@ -151,16 +151,16 @@
       "name": "Szoboszlai",
       "team": "LIV",
       "position": "MID",
-      "price_m": 0.7,
-      "ownership_pct": 33.1,
+      "price_m": 0.69,
+      "ownership_pct": 32.3,
       "ownership_tier": "popular",
       "predicted_points_per_gw": {
-        "gw6": 3.896053626706156,
-        "gw7": 4.311829651191479,
-        "gw8": 4.391955896629928,
-        "gw9": 3.6245175517992028,
-        "gw10": 4.332752429132079,
-        "gw11": 4.612653159552817
+        "gw6": 3.8797600747903003,
+        "gw7": 4.295536099275623,
+        "gw8": 4.375662344714072,
+        "gw9": 3.6082239998833465,
+        "gw10": 4.316458877216222,
+        "gw11": 4.59635960763696
       },
       "squad_role": "starter",
       "captain": false,
@@ -172,7 +172,7 @@
       "team": "MCI",
       "position": "FWD",
       "price_m": 1.56,
-      "ownership_pct": 73.7,
+      "ownership_pct": 73.9,
       "ownership_tier": "template",
       "predicted_points_per_gw": {
         "gw6": 6.478228894500008,
@@ -212,7 +212,7 @@
       "team": "CHE",
       "position": "FWD",
       "price_m": 0.77,
-      "ownership_pct": 65.8,
+      "ownership_pct": 64.4,
       "ownership_tier": "template",
       "predicted_points_per_gw": {
         "gw6": 2.9529721506368545,
@@ -252,10 +252,10 @@
       "team": "EVE",
       "position": "DEF",
       "price_m": 0.46,
-      "ownership_pct": 4.2,
+      "ownership_pct": 4.0,
       "ownership_tier": "punt",
       "predicted_points_per_gw": {
-        "gw6": 3.7715981423643425,
+        "gw6": 2.8286986067732567,
         "gw7": 2.9651421004974665,
         "gw8": 2.029473374256969,
         "gw9": 3.2136776064457093,
@@ -272,10 +272,10 @@
       "team": "ARS",
       "position": "DEF",
       "price_m": 0.46,
-      "ownership_pct": 19.4,
+      "ownership_pct": 19.0,
       "ownership_tier": "popular",
       "predicted_points_per_gw": {
-        "gw6": 2.5982252941823623,
+        "gw6": 1.9486689706367717,
         "gw7": 2.508484502877215,
         "gw8": 2.6605154097915644,
         "gw9": 2.0006436742750564,
@@ -292,7 +292,7 @@
       "team": "HUL",
       "position": "MID",
       "price_m": 0.45,
-      "ownership_pct": 5.3,
+      "ownership_pct": 5.2,
       "ownership_tier": "differential",
       "predicted_points_per_gw": {
         "gw6": 3.053054544412579,
@@ -315,7 +315,7 @@
           "gw": 6,
           "opponent": "LEE",
           "home_away": "home",
-          "fixture_difficulty": 2
+          "fixture_difficulty": 3
         },
         {
           "gw": 7,
@@ -362,7 +362,7 @@
           "gw": 7,
           "opponent": "CRY",
           "home_away": "home",
-          "fixture_difficulty": 3
+          "fixture_difficulty": 2
         },
         {
           "gw": 8,
@@ -427,7 +427,7 @@
           "gw": 11,
           "opponent": "BHA",
           "home_away": "home",
-          "fixture_difficulty": 2
+          "fixture_difficulty": 3
         }
       ]
     },
@@ -438,7 +438,7 @@
           "gw": 6,
           "opponent": "AVL",
           "home_away": "away",
-          "fixture_difficulty": 4
+          "fixture_difficulty": 3
         },
         {
           "gw": 7,
@@ -462,7 +462,7 @@
           "gw": 10,
           "opponent": "BHA",
           "home_away": "away",
-          "fixture_difficulty": 3
+          "fixture_difficulty": 4
         },
         {
           "gw": 11,
@@ -479,7 +479,7 @@
           "gw": 6,
           "opponent": "TOT",
           "home_away": "home",
-          "fixture_difficulty": 3
+          "fixture_difficulty": 2
         },
         {
           "gw": 7,
@@ -520,7 +520,7 @@
           "gw": 6,
           "opponent": "LEE",
           "home_away": "home",
-          "fixture_difficulty": 2
+          "fixture_difficulty": 3
         },
         {
           "gw": 7,
@@ -567,7 +567,7 @@
           "gw": 7,
           "opponent": "CRY",
           "home_away": "home",
-          "fixture_difficulty": 3
+          "fixture_difficulty": 2
         },
         {
           "gw": 8,
@@ -614,7 +614,7 @@
           "gw": 8,
           "opponent": "BHA",
           "home_away": "home",
-          "fixture_difficulty": 2
+          "fixture_difficulty": 3
         },
         {
           "gw": 9,
@@ -655,13 +655,13 @@
           "gw": 8,
           "opponent": "AVL",
           "home_away": "away",
-          "fixture_difficulty": 4
+          "fixture_difficulty": 3
         },
         {
           "gw": 9,
           "opponent": "BHA",
           "home_away": "home",
-          "fixture_difficulty": 2
+          "fixture_difficulty": 3
         },
         {
           "gw": 10,
@@ -737,7 +737,7 @@
           "gw": 8,
           "opponent": "TOT",
           "home_away": "home",
-          "fixture_difficulty": 3
+          "fixture_difficulty": 2
         },
         {
           "gw": 9,
@@ -755,7 +755,7 @@
           "gw": 11,
           "opponent": "LEE",
           "home_away": "home",
-          "fixture_difficulty": 2
+          "fixture_difficulty": 3
         }
       ]
     },
@@ -848,7 +848,7 @@
           "gw": 6,
           "opponent": "LEE",
           "home_away": "home",
-          "fixture_difficulty": 2
+          "fixture_difficulty": 3
         },
         {
           "gw": 7,
@@ -919,7 +919,7 @@
           "gw": 11,
           "opponent": "BHA",
           "home_away": "home",
-          "fixture_difficulty": 2
+          "fixture_difficulty": 3
         }
       ]
     }
@@ -928,20 +928,32 @@
     {
       "gw": "gw6",
       "transfers_out": [
-        "Szoboszlai",
+        "Mykolenko",
         "João Pedro"
       ],
       "transfers_in": [
-        "King",
+        "Tarkowski",
         "Barry"
       ],
       "hit_cost": 0,
       "n_transfers": 2,
       "ft_used": 2.0,
       "captain": "B.Fernandes",
-      "captain_ownership_pct": 38.7,
+      "captain_ownership_pct": 38.3,
       "captain_ownership_tier": "popular",
-      "differential_alternatives": []
+      "differential_alternatives": [
+        {
+          "for_player": "Branthwaite",
+          "element_id": 230,
+          "name": "Branthwaite",
+          "team": "Everton",
+          "position": "?",
+          "price_m": 5.5,
+          "predicted_points": 4.576703552287809,
+          "ownership_pct": 2.5,
+          "ownership_tier": "punt"
+        }
+      ]
     },
     {
       "gw": "gw7",
@@ -949,15 +961,38 @@
         "Wissa"
       ],
       "transfers_in": [
-        "Isak"
+        "Brobbey"
       ],
       "hit_cost": 0,
       "n_transfers": 1,
       "ft_used": 1.0,
       "captain": "Haaland",
-      "captain_ownership_pct": 73.7,
+      "captain_ownership_pct": 73.9,
       "captain_ownership_tier": "template",
-      "differential_alternatives": []
+      "differential_alternatives": [
+        {
+          "for_player": "McBurnie",
+          "element_id": 295,
+          "name": "McBurnie",
+          "team": "Hull City",
+          "position": "?",
+          "price_m": 5.5,
+          "predicted_points": 3.2806458209165177,
+          "ownership_pct": 1.9,
+          "ownership_tier": "punt"
+        },
+        {
+          "for_player": "N.Jackson",
+          "element_id": 166,
+          "name": "N.Jackson",
+          "team": "Aston Villa",
+          "position": "?",
+          "price_m": 6.5,
+          "predicted_points": 3.0492602631283114,
+          "ownership_pct": 1.6,
+          "ownership_tier": "punt"
+        }
+      ]
     },
     {
       "gw": "gw8",
@@ -971,7 +1006,7 @@
       "n_transfers": 1,
       "ft_used": 1.0,
       "captain": "Haaland",
-      "captain_ownership_pct": 73.7,
+      "captain_ownership_pct": 73.9,
       "captain_ownership_tier": "template",
       "differential_alternatives": [
         {
@@ -1001,78 +1036,69 @@
     {
       "gw": "gw9",
       "transfers_out": [
-        "Ajer"
+        "Szoboszlai"
       ],
       "transfers_in": [
-        "Branthwaite"
+        "Semenyo"
       ],
       "hit_cost": 0,
       "n_transfers": 1,
       "ft_used": 1.0,
       "captain": "Haaland",
-      "captain_ownership_pct": 73.7,
+      "captain_ownership_pct": 73.9,
       "captain_ownership_tier": "template",
-      "differential_alternatives": []
+      "differential_alternatives": [
+        {
+          "for_player": "Barcola",
+          "element_id": 627,
+          "name": "Barcola",
+          "team": "Liverpool",
+          "position": "?",
+          "price_m": 8.0,
+          "predicted_points": 3.1007182749400704,
+          "ownership_pct": 1.9,
+          "ownership_tier": "punt"
+        }
+      ]
     },
     {
       "gw": "gw10",
-      "transfers_out": [],
-      "transfers_in": [],
+      "transfers_out": [
+        "Ajer"
+      ],
+      "transfers_in": [
+        "Justin"
+      ],
       "hit_cost": 0,
-      "n_transfers": 0,
+      "n_transfers": 1,
       "ft_used": 1.0,
       "captain": "Saka",
-      "captain_ownership_pct": 13.5,
+      "captain_ownership_pct": 14.5,
       "captain_ownership_tier": "differential",
       "differential_alternatives": []
     },
     {
       "gw": "gw11",
       "transfers_out": [
-        "Mykolenko",
-        "King"
+        "Justin"
       ],
       "transfers_in": [
-        "Van Hecke",
-        "Gomez"
+        "Boscagli"
       ],
       "hit_cost": 0,
-      "n_transfers": 2,
-      "ft_used": 2.0,
+      "n_transfers": 1,
+      "ft_used": 1.0,
       "captain": "Haaland",
-      "captain_ownership_pct": 73.7,
+      "captain_ownership_pct": 73.9,
       "captain_ownership_tier": "template",
-      "differential_alternatives": [
-        {
-          "for_player": "Mukiele",
-          "element_id": 533,
-          "name": "Mukiele",
-          "team": "Sunderland",
-          "position": "?",
-          "price_m": 5.4,
-          "predicted_points": 3.1721527510917116,
-          "ownership_pct": 1.9,
-          "ownership_tier": "punt"
-        },
-        {
-          "for_player": "Dasilva",
-          "element_id": 176,
-          "name": "Dasilva",
-          "team": "Coventry City",
-          "position": "?",
-          "price_m": 4.0,
-          "predicted_points": 3.152515131395992,
-          "ownership_pct": 0.7,
-          "ownership_tier": "punt"
-        }
-      ]
+      "differential_alternatives": []
     }
   ],
   "chip_timing": [
     {
       "chip": "Bench Boost",
-      "best_gw": "gw9",
-      "est_gain": 12.314525780354565
+      "best_gw": "gw11",
+      "est_gain": 12.48366439698674
     },
     {
       "chip": "Triple Captain",
@@ -1082,7 +1108,7 @@
     {
       "chip": "Free Hit",
       "best_gw": "gw6",
-      "est_gain": 4.421167231406109
+      "est_gain": 4.929918022963697
     },
     {
       "chip": "Wildcard",
@@ -1099,8 +1125,8 @@
       "position": "FWD",
       "price_m": 15.6,
       "status": "fit",
-      "selected_by_pct": 73.7,
-      "ownership_pct": 73.7,
+      "selected_by_pct": 73.9,
+      "ownership_pct": 73.9,
       "ownership_tier": "template",
       "owned": false,
       "predicted_points_per_gw": {
@@ -1118,10 +1144,10 @@
       "team": "Arsenal",
       "team_short": "ARS",
       "position": "MID",
-      "price_m": 9.5,
+      "price_m": 9.6,
       "status": "fit",
-      "selected_by_pct": 13.5,
-      "ownership_pct": 13.5,
+      "selected_by_pct": 14.5,
+      "ownership_pct": 14.5,
       "ownership_tier": "differential",
       "owned": false,
       "predicted_points_per_gw": {
@@ -1141,8 +1167,8 @@
       "position": "MID",
       "price_m": 11.9,
       "status": "fit",
-      "selected_by_pct": 38.7,
-      "ownership_pct": 38.7,
+      "selected_by_pct": 38.3,
+      "ownership_pct": 38.3,
       "ownership_tier": "popular",
       "owned": false,
       "predicted_points_per_gw": {
@@ -1161,30 +1187,9 @@
       "team_short": "LIV",
       "position": "FWD",
       "price_m": 9.1,
-      "status": "fit",
-      "selected_by_pct": 22.3,
-      "ownership_pct": 22.3,
-      "ownership_tier": "popular",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
-      "id": 397,
-      "name": "Semenyo",
-      "team": "Man City",
-      "team_short": "MCI",
-      "position": "MID",
-      "price_m": 8.4,
-      "status": "fit",
-      "selected_by_pct": 15.4,
-      "ownership_pct": 15.4,
+      "status": "doubtful",
+      "selected_by_pct": 21.8,
+      "ownership_pct": 21.8,
       "ownership_tier": "popular",
       "owned": false,
       "predicted_points_per_gw": {
@@ -1202,10 +1207,10 @@
       "team": "Brighton",
       "team_short": "BHA",
       "position": "MID",
-      "price_m": 5.8,
+      "price_m": 5.9,
       "status": "fit",
-      "selected_by_pct": 27.7,
-      "ownership_pct": 27.7,
+      "selected_by_pct": 30.3,
+      "ownership_pct": 30.3,
       "ownership_tier": "popular",
       "owned": false,
       "predicted_points_per_gw": {
@@ -1223,10 +1228,31 @@
       "team": "Everton",
       "team_short": "EVE",
       "position": "FWD",
-      "price_m": 5.6,
+      "price_m": 5.7,
       "status": "fit",
-      "selected_by_pct": 8.1,
-      "ownership_pct": 8.1,
+      "selected_by_pct": 8.4,
+      "ownership_pct": 8.4,
+      "ownership_tier": "differential",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
+      "id": 397,
+      "name": "Semenyo",
+      "team": "Man City",
+      "team_short": "MCI",
+      "position": "MID",
+      "price_m": 8.4,
+      "status": "doubtful",
+      "selected_by_pct": 14.9,
+      "ownership_pct": 14.9,
       "ownership_tier": "differential",
       "owned": false,
       "predicted_points_per_gw": {
@@ -1267,8 +1293,8 @@
       "position": "DEF",
       "price_m": 8.0,
       "status": "fit",
-      "selected_by_pct": 22.8,
-      "ownership_pct": 22.8,
+      "selected_by_pct": 22.7,
+      "ownership_pct": 22.7,
       "ownership_tier": "popular",
       "owned": false,
       "predicted_points_per_gw": {
@@ -1288,8 +1314,8 @@
       "position": "MID",
       "price_m": 9.7,
       "status": "doubtful",
-      "selected_by_pct": 26.2,
-      "ownership_pct": 26.2,
+      "selected_by_pct": 25.0,
+      "ownership_pct": 25.0,
       "ownership_tier": "popular",
       "owned": false,
       "predicted_points_per_gw": {
@@ -1309,8 +1335,8 @@
       "position": "MID",
       "price_m": 7.9,
       "status": "fit",
-      "selected_by_pct": 20.7,
-      "ownership_pct": 20.7,
+      "selected_by_pct": 20.4,
+      "ownership_pct": 20.4,
       "ownership_tier": "popular",
       "owned": false,
       "predicted_points_per_gw": {
@@ -1328,10 +1354,10 @@
       "team": "Chelsea",
       "team_short": "CHE",
       "position": "MID",
-      "price_m": 7.7,
+      "price_m": 7.8,
       "status": "fit",
-      "selected_by_pct": 40.4,
-      "ownership_pct": 40.4,
+      "selected_by_pct": 41.0,
+      "ownership_pct": 41.0,
       "ownership_tier": "template",
       "owned": false,
       "predicted_points_per_gw": {
@@ -1351,29 +1377,8 @@
       "position": "MID",
       "price_m": 6.6,
       "status": "fit",
-      "selected_by_pct": 6.0,
-      "ownership_pct": 6.0,
-      "ownership_tier": "differential",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
-      "id": 26,
-      "name": "Havertz",
-      "team": "Arsenal",
-      "team_short": "ARS",
-      "position": "FWD",
-      "price_m": 7.6,
-      "status": "fit",
-      "selected_by_pct": 8.5,
-      "ownership_pct": 8.5,
+      "selected_by_pct": 5.8,
+      "ownership_pct": 5.8,
       "ownership_tier": "differential",
       "owned": false,
       "predicted_points_per_gw": {
@@ -1393,8 +1398,8 @@
       "position": "MID",
       "price_m": 6.8,
       "status": "fit",
-      "selected_by_pct": 19.8,
-      "ownership_pct": 19.8,
+      "selected_by_pct": 19.9,
+      "ownership_pct": 19.9,
       "ownership_tier": "popular",
       "owned": false,
       "predicted_points_per_gw": {
@@ -1414,8 +1419,8 @@
       "position": "MID",
       "price_m": 6.2,
       "status": "fit",
-      "selected_by_pct": 10.7,
-      "ownership_pct": 10.7,
+      "selected_by_pct": 12.5,
+      "ownership_pct": 12.5,
       "ownership_tier": "differential",
       "owned": false,
       "predicted_points_per_gw": {
@@ -1435,8 +1440,50 @@
       "position": "FWD",
       "price_m": 7.8,
       "status": "fit",
-      "selected_by_pct": 9.0,
-      "ownership_pct": 9.0,
+      "selected_by_pct": 9.2,
+      "ownership_pct": 9.2,
+      "ownership_tier": "differential",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
+      "id": 268,
+      "name": "King",
+      "team": "Fulham",
+      "team_short": "FUL",
+      "position": "MID",
+      "price_m": 5.6,
+      "status": "fit",
+      "selected_by_pct": 3.1,
+      "ownership_pct": 3.1,
+      "ownership_tier": "punt",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
+      "id": 26,
+      "name": "Havertz",
+      "team": "Arsenal",
+      "team_short": "ARS",
+      "position": "FWD",
+      "price_m": 7.6,
+      "status": "doubtful",
+      "selected_by_pct": 7.9,
+      "ownership_pct": 7.9,
       "ownership_tier": "differential",
       "owned": false,
       "predicted_points_per_gw": {
@@ -1454,53 +1501,11 @@
       "team": "Liverpool",
       "team_short": "LIV",
       "position": "MID",
-      "price_m": 7.0,
+      "price_m": 6.9,
       "status": "fit",
-      "selected_by_pct": 33.1,
-      "ownership_pct": 33.1,
+      "selected_by_pct": 32.3,
+      "ownership_pct": 32.3,
       "ownership_tier": "popular",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
-      "id": 268,
-      "name": "King",
-      "team": "Fulham",
-      "team_short": "FUL",
-      "position": "MID",
-      "price_m": 5.5,
-      "status": "fit",
-      "selected_by_pct": 2.4,
-      "ownership_pct": 2.4,
-      "ownership_tier": "punt",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
-      "id": 552,
-      "name": "Brobbey",
-      "team": "Sunderland",
-      "team_short": "SUN",
-      "position": "FWD",
-      "price_m": 5.7,
-      "status": "fit",
-      "selected_by_pct": 6.9,
-      "ownership_pct": 6.9,
-      "ownership_tier": "differential",
       "owned": false,
       "predicted_points_per_gw": {
         "gw6": null,
@@ -1519,9 +1524,30 @@
       "position": "MID",
       "price_m": 5.7,
       "status": "fit",
-      "selected_by_pct": 3.4,
-      "ownership_pct": 3.4,
+      "selected_by_pct": 3.3,
+      "ownership_pct": 3.3,
       "ownership_tier": "punt",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
+      "id": 229,
+      "name": "Tarkowski",
+      "team": "Everton",
+      "team_short": "EVE",
+      "position": "DEF",
+      "price_m": 6.2,
+      "status": "fit",
+      "selected_by_pct": 17.1,
+      "ownership_pct": 17.1,
+      "ownership_tier": "popular",
       "owned": false,
       "predicted_points_per_gw": {
         "gw6": null,
@@ -1540,29 +1566,8 @@
       "position": "MID",
       "price_m": 7.8,
       "status": "fit",
-      "selected_by_pct": 28.2,
-      "ownership_pct": 28.2,
-      "ownership_tier": "popular",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
-      "id": 229,
-      "name": "Tarkowski",
-      "team": "Everton",
-      "team_short": "EVE",
-      "position": "DEF",
-      "price_m": 6.1,
-      "status": "fit",
-      "selected_by_pct": 15.9,
-      "ownership_pct": 15.9,
+      "selected_by_pct": 28.5,
+      "ownership_pct": 28.5,
       "ownership_tier": "popular",
       "owned": false,
       "predicted_points_per_gw": {
@@ -1582,8 +1587,8 @@
       "position": "MID",
       "price_m": 7.9,
       "status": "fit",
-      "selected_by_pct": 5.7,
-      "ownership_pct": 5.7,
+      "selected_by_pct": 5.8,
+      "ownership_pct": 5.8,
       "ownership_tier": "differential",
       "owned": false,
       "predicted_points_per_gw": {
@@ -1601,10 +1606,10 @@
       "team": "Brighton",
       "team_short": "BHA",
       "position": "DEF",
-      "price_m": 4.9,
+      "price_m": 5.0,
       "status": "fit",
-      "selected_by_pct": 27.3,
-      "ownership_pct": 27.3,
+      "selected_by_pct": 28.4,
+      "ownership_pct": 28.4,
       "ownership_tier": "popular",
       "owned": false,
       "predicted_points_per_gw": {
@@ -1624,8 +1629,29 @@
       "position": "MID",
       "price_m": 7.3,
       "status": "fit",
-      "selected_by_pct": 5.8,
-      "ownership_pct": 5.8,
+      "selected_by_pct": 5.7,
+      "ownership_pct": 5.7,
+      "ownership_tier": "differential",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
+      "id": 552,
+      "name": "Brobbey",
+      "team": "Sunderland",
+      "team_short": "SUN",
+      "position": "FWD",
+      "price_m": 5.7,
+      "status": "doubtful",
+      "selected_by_pct": 6.8,
+      "ownership_pct": 6.8,
       "ownership_tier": "differential",
       "owned": false,
       "predicted_points_per_gw": {
@@ -1645,8 +1671,8 @@
       "position": "MID",
       "price_m": 6.1,
       "status": "fit",
-      "selected_by_pct": 6.7,
-      "ownership_pct": 6.7,
+      "selected_by_pct": 6.9,
+      "ownership_pct": 6.9,
       "ownership_tier": "differential",
       "owned": false,
       "predicted_points_per_gw": {
@@ -1666,8 +1692,8 @@
       "position": "MID",
       "price_m": 7.4,
       "status": "doubtful",
-      "selected_by_pct": 11.9,
-      "ownership_pct": 11.9,
+      "selected_by_pct": 11.4,
+      "ownership_pct": 11.4,
       "ownership_tier": "differential",
       "owned": false,
       "predicted_points_per_gw": {
@@ -1687,8 +1713,8 @@
       "position": "MID",
       "price_m": 6.5,
       "status": "fit",
-      "selected_by_pct": 0.7,
-      "ownership_pct": 0.7,
+      "selected_by_pct": 0.6,
+      "ownership_pct": 0.6,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -1708,8 +1734,8 @@
       "position": "FWD",
       "price_m": 7.7,
       "status": "doubtful",
-      "selected_by_pct": 65.8,
-      "ownership_pct": 65.8,
+      "selected_by_pct": 64.4,
+      "ownership_pct": 64.4,
       "ownership_tier": "template",
       "owned": false,
       "predicted_points_per_gw": {
@@ -1771,8 +1797,8 @@
       "position": "GKP",
       "price_m": 5.5,
       "status": "fit",
-      "selected_by_pct": 9.1,
-      "ownership_pct": 9.1,
+      "selected_by_pct": 9.2,
+      "ownership_pct": 9.2,
       "ownership_tier": "differential",
       "owned": false,
       "predicted_points_per_gw": {
@@ -1792,8 +1818,8 @@
       "position": "GKP",
       "price_m": 6.1,
       "status": "fit",
-      "selected_by_pct": 42.2,
-      "ownership_pct": 42.2,
+      "selected_by_pct": 42.5,
+      "ownership_pct": 42.5,
       "ownership_tier": "template",
       "owned": false,
       "predicted_points_per_gw": {
@@ -1813,30 +1839,9 @@
       "position": "DEF",
       "price_m": 5.5,
       "status": "fit",
-      "selected_by_pct": 2.4,
-      "ownership_pct": 2.4,
+      "selected_by_pct": 2.5,
+      "ownership_pct": 2.5,
       "ownership_tier": "punt",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
-      "id": 367,
-      "name": "Gakpo",
-      "team": "Liverpool",
-      "team_short": "LIV",
-      "position": "MID",
-      "price_m": 7.2,
-      "status": "fit",
-      "selected_by_pct": 12.6,
-      "ownership_pct": 12.6,
-      "ownership_tier": "differential",
       "owned": false,
       "predicted_points_per_gw": {
         "gw6": null,
@@ -1855,8 +1860,8 @@
       "position": "FWD",
       "price_m": 6.0,
       "status": "fit",
-      "selected_by_pct": 25.0,
-      "ownership_pct": 25.0,
+      "selected_by_pct": 24.6,
+      "ownership_pct": 24.6,
       "ownership_tier": "popular",
       "owned": false,
       "predicted_points_per_gw": {
@@ -1876,8 +1881,8 @@
       "position": "FWD",
       "price_m": 6.0,
       "status": "fit",
-      "selected_by_pct": 3.8,
-      "ownership_pct": 3.8,
+      "selected_by_pct": 4.4,
+      "ownership_pct": 4.4,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -1897,8 +1902,8 @@
       "position": "DEF",
       "price_m": 6.0,
       "status": "fit",
-      "selected_by_pct": 18.3,
-      "ownership_pct": 18.3,
+      "selected_by_pct": 18.1,
+      "ownership_pct": 18.1,
       "ownership_tier": "popular",
       "owned": false,
       "predicted_points_per_gw": {
@@ -1918,8 +1923,29 @@
       "position": "MID",
       "price_m": 6.1,
       "status": "fit",
-      "selected_by_pct": 5.4,
-      "ownership_pct": 5.4,
+      "selected_by_pct": 6.1,
+      "ownership_pct": 6.1,
+      "ownership_tier": "differential",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
+      "id": 367,
+      "name": "Gakpo",
+      "team": "Liverpool",
+      "team_short": "LIV",
+      "position": "MID",
+      "price_m": 7.2,
+      "status": "doubtful",
+      "selected_by_pct": 11.9,
+      "ownership_pct": 11.9,
       "ownership_tier": "differential",
       "owned": false,
       "predicted_points_per_gw": {
@@ -1939,9 +1965,30 @@
       "position": "MID",
       "price_m": 5.0,
       "status": "fit",
-      "selected_by_pct": 4.0,
-      "ownership_pct": 4.0,
+      "selected_by_pct": 3.9,
+      "ownership_pct": 3.9,
       "ownership_tier": "punt",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
+      "id": 572,
+      "name": "Tzolakis",
+      "team": "Hull City",
+      "team_short": "HUL",
+      "position": "GKP",
+      "price_m": 4.7,
+      "status": "fit",
+      "selected_by_pct": 12.9,
+      "ownership_pct": 12.9,
+      "ownership_tier": "differential",
       "owned": false,
       "predicted_points_per_gw": {
         "gw6": null,
@@ -1960,9 +2007,30 @@
       "position": "DEF",
       "price_m": 5.7,
       "status": "fit",
-      "selected_by_pct": 26.6,
-      "ownership_pct": 26.6,
+      "selected_by_pct": 26.9,
+      "ownership_pct": 26.9,
       "ownership_tier": "popular",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
+      "id": 8,
+      "name": "Calafiori",
+      "team": "Arsenal",
+      "team_short": "ARS",
+      "position": "DEF",
+      "price_m": 5.9,
+      "status": "fit",
+      "selected_by_pct": 50.6,
+      "ownership_pct": 50.6,
+      "ownership_tier": "template",
       "owned": false,
       "predicted_points_per_gw": {
         "gw6": null,
@@ -1981,51 +2049,9 @@
       "position": "MID",
       "price_m": 6.9,
       "status": "fit",
-      "selected_by_pct": 3.6,
-      "ownership_pct": 3.6,
+      "selected_by_pct": 3.7,
+      "ownership_pct": 3.7,
       "ownership_tier": "punt",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
-      "id": 69,
-      "name": "Scott",
-      "team": "Bournemouth",
-      "team_short": "BOU",
-      "position": "MID",
-      "price_m": 6.1,
-      "status": "fit",
-      "selected_by_pct": 5.7,
-      "ownership_pct": 5.7,
-      "ownership_tier": "differential",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
-      "id": 8,
-      "name": "Calafiori",
-      "team": "Arsenal",
-      "team_short": "ARS",
-      "position": "DEF",
-      "price_m": 5.8,
-      "status": "fit",
-      "selected_by_pct": 50.6,
-      "ownership_pct": 50.6,
-      "ownership_tier": "template",
       "owned": false,
       "predicted_points_per_gw": {
         "gw6": null,
@@ -2065,30 +2091,9 @@
       "position": "MID",
       "price_m": 5.5,
       "status": "fit",
-      "selected_by_pct": 3.7,
-      "ownership_pct": 3.7,
+      "selected_by_pct": 3.6,
+      "ownership_pct": 3.6,
       "ownership_tier": "punt",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
-      "id": 572,
-      "name": "Tzolakis",
-      "team": "Hull City",
-      "team_short": "HUL",
-      "position": "GKP",
-      "price_m": 4.6,
-      "status": "fit",
-      "selected_by_pct": 12.4,
-      "ownership_pct": 12.4,
-      "ownership_tier": "differential",
       "owned": false,
       "predicted_points_per_gw": {
         "gw6": null,
@@ -2107,8 +2112,8 @@
       "position": "MID",
       "price_m": 6.3,
       "status": "fit",
-      "selected_by_pct": 4.0,
-      "ownership_pct": 4.0,
+      "selected_by_pct": 3.9,
+      "ownership_pct": 3.9,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -2128,8 +2133,8 @@
       "position": "MID",
       "price_m": 7.0,
       "status": "doubtful",
-      "selected_by_pct": 1.5,
-      "ownership_pct": 1.5,
+      "selected_by_pct": 1.4,
+      "ownership_pct": 1.4,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -2170,29 +2175,8 @@
       "position": "FWD",
       "price_m": 5.6,
       "status": "fit",
-      "selected_by_pct": 3.5,
-      "ownership_pct": 3.5,
-      "ownership_tier": "punt",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
-      "id": 112,
-      "name": "Van Hecke",
-      "team": "Spurs",
-      "team_short": "TOT",
-      "position": "DEF",
-      "price_m": 4.9,
-      "status": "fit",
-      "selected_by_pct": 6.6,
-      "ownership_pct": 6.6,
+      "selected_by_pct": 5.0,
+      "ownership_pct": 5.0,
       "ownership_tier": "differential",
       "owned": false,
       "predicted_points_per_gw": {
@@ -2212,8 +2196,8 @@
       "position": "DEF",
       "price_m": 5.3,
       "status": "fit",
-      "selected_by_pct": 16.8,
-      "ownership_pct": 16.8,
+      "selected_by_pct": 17.9,
+      "ownership_pct": 17.9,
       "ownership_tier": "popular",
       "owned": false,
       "predicted_points_per_gw": {
@@ -2296,8 +2280,8 @@
       "position": "MID",
       "price_m": 5.8,
       "status": "fit",
-      "selected_by_pct": 6.8,
-      "ownership_pct": 6.8,
+      "selected_by_pct": 6.6,
+      "ownership_pct": 6.6,
       "ownership_tier": "differential",
       "owned": false,
       "predicted_points_per_gw": {
@@ -2338,29 +2322,8 @@
       "position": "MID",
       "price_m": 5.1,
       "status": "fit",
-      "selected_by_pct": 4.9,
-      "ownership_pct": 4.9,
-      "ownership_tier": "punt",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
-      "id": 557,
-      "name": "Tzolis",
-      "team": "Arsenal",
-      "team_short": "ARS",
-      "position": "MID",
-      "price_m": 6.3,
-      "status": "fit",
-      "selected_by_pct": 12.3,
-      "ownership_pct": 12.3,
+      "selected_by_pct": 5.4,
+      "ownership_pct": 5.4,
       "ownership_tier": "differential",
       "owned": false,
       "predicted_points_per_gw": {
@@ -2401,8 +2364,8 @@
       "position": "MID",
       "price_m": 5.9,
       "status": "fit",
-      "selected_by_pct": 0.1,
-      "ownership_pct": 0.1,
+      "selected_by_pct": 0.2,
+      "ownership_pct": 0.2,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -2443,8 +2406,8 @@
       "position": "DEF",
       "price_m": 4.6,
       "status": "fit",
-      "selected_by_pct": 6.8,
-      "ownership_pct": 6.8,
+      "selected_by_pct": 7.5,
+      "ownership_pct": 7.5,
       "ownership_tier": "differential",
       "owned": false,
       "predicted_points_per_gw": {
@@ -2485,8 +2448,8 @@
       "position": "DEF",
       "price_m": 5.0,
       "status": "fit",
-      "selected_by_pct": 3.5,
-      "ownership_pct": 3.5,
+      "selected_by_pct": 3.9,
+      "ownership_pct": 3.9,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -2499,16 +2462,16 @@
       }
     },
     {
-      "id": 588,
-      "name": "Khalaili",
-      "team": "Crystal Palace",
-      "team_short": "CRY",
+      "id": 112,
+      "name": "Van Hecke",
+      "team": "Spurs",
+      "team_short": "TOT",
       "position": "DEF",
-      "price_m": 5.0,
-      "status": "fit",
-      "selected_by_pct": 0.3,
-      "ownership_pct": 0.3,
-      "ownership_tier": "punt",
+      "price_m": 4.9,
+      "status": "doubtful",
+      "selected_by_pct": 6.3,
+      "ownership_pct": 6.3,
+      "ownership_tier": "differential",
       "owned": false,
       "predicted_points_per_gw": {
         "gw6": null,
@@ -2548,8 +2511,8 @@
       "position": "GKP",
       "price_m": 5.5,
       "status": "fit",
-      "selected_by_pct": 3.9,
-      "ownership_pct": 3.9,
+      "selected_by_pct": 4.2,
+      "ownership_pct": 4.2,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -2590,8 +2553,29 @@
       "position": "GKP",
       "price_m": 5.5,
       "status": "fit",
-      "selected_by_pct": 7.6,
-      "ownership_pct": 7.6,
+      "selected_by_pct": 7.5,
+      "ownership_pct": 7.5,
+      "ownership_tier": "differential",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
+      "id": 69,
+      "name": "Scott",
+      "team": "Bournemouth",
+      "team_short": "BOU",
+      "position": "MID",
+      "price_m": 6.1,
+      "status": "doubtful",
+      "selected_by_pct": 5.5,
+      "ownership_pct": 5.5,
       "ownership_tier": "differential",
       "owned": false,
       "predicted_points_per_gw": {
@@ -2611,8 +2595,8 @@
       "position": "DEF",
       "price_m": 4.5,
       "status": "fit",
-      "selected_by_pct": 0.9,
-      "ownership_pct": 0.9,
+      "selected_by_pct": 1.0,
+      "ownership_pct": 1.0,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -2674,8 +2658,29 @@
       "position": "DEF",
       "price_m": 4.0,
       "status": "fit",
-      "selected_by_pct": 6.9,
-      "ownership_pct": 6.9,
+      "selected_by_pct": 7.1,
+      "ownership_pct": 7.1,
+      "ownership_tier": "differential",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
+      "id": 557,
+      "name": "Tzolis",
+      "team": "Arsenal",
+      "team_short": "ARS",
+      "position": "MID",
+      "price_m": 6.3,
+      "status": "doubtful",
+      "selected_by_pct": 11.5,
+      "ownership_pct": 11.5,
       "ownership_tier": "differential",
       "owned": false,
       "predicted_points_per_gw": {
@@ -2716,8 +2721,8 @@
       "position": "MID",
       "price_m": 8.0,
       "status": "fit",
-      "selected_by_pct": 1.8,
-      "ownership_pct": 1.8,
+      "selected_by_pct": 1.9,
+      "ownership_pct": 1.9,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -2737,8 +2742,8 @@
       "position": "FWD",
       "price_m": 5.5,
       "status": "fit",
-      "selected_by_pct": 3.5,
-      "ownership_pct": 3.5,
+      "selected_by_pct": 3.7,
+      "ownership_pct": 3.7,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -2758,8 +2763,8 @@
       "position": "MID",
       "price_m": 6.3,
       "status": "fit",
-      "selected_by_pct": 1.6,
-      "ownership_pct": 1.6,
+      "selected_by_pct": 1.5,
+      "ownership_pct": 1.5,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -2779,8 +2784,29 @@
       "position": "GKP",
       "price_m": 4.5,
       "status": "fit",
-      "selected_by_pct": 3.3,
-      "ownership_pct": 3.3,
+      "selected_by_pct": 3.5,
+      "ownership_pct": 3.5,
+      "ownership_tier": "punt",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
+      "id": 588,
+      "name": "Khalaili",
+      "team": "Crystal Palace",
+      "team_short": "CRY",
+      "position": "DEF",
+      "price_m": 5.0,
+      "status": "doubtful",
+      "selected_by_pct": 0.3,
+      "ownership_pct": 0.3,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -2800,8 +2826,8 @@
       "position": "DEF",
       "price_m": 4.0,
       "status": "fit",
-      "selected_by_pct": 0.7,
-      "ownership_pct": 0.7,
+      "selected_by_pct": 0.8,
+      "ownership_pct": 0.8,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -2905,8 +2931,8 @@
       "position": "GKP",
       "price_m": 4.5,
       "status": "fit",
-      "selected_by_pct": 21.7,
-      "ownership_pct": 21.7,
+      "selected_by_pct": 21.6,
+      "ownership_pct": 21.6,
       "ownership_tier": "popular",
       "owned": false,
       "predicted_points_per_gw": {
@@ -2926,8 +2952,8 @@
       "position": "DEF",
       "price_m": 4.5,
       "status": "fit",
-      "selected_by_pct": 3.9,
-      "ownership_pct": 3.9,
+      "selected_by_pct": 3.8,
+      "ownership_pct": 3.8,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -2982,27 +3008,6 @@
       }
     },
     {
-      "id": 233,
-      "name": "Mykolenko",
-      "team": "Everton",
-      "team_short": "EVE",
-      "position": "DEF",
-      "price_m": 4.6,
-      "status": "fit",
-      "selected_by_pct": 4.2,
-      "ownership_pct": 4.2,
-      "ownership_tier": "punt",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
       "id": 334,
       "name": "Muharemović",
       "team": "Leeds",
@@ -3010,8 +3015,8 @@
       "position": "DEF",
       "price_m": 5.0,
       "status": "fit",
-      "selected_by_pct": 4.3,
-      "ownership_pct": 4.3,
+      "selected_by_pct": 4.4,
+      "ownership_pct": 4.4,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -3052,8 +3057,8 @@
       "position": "GKP",
       "price_m": 4.5,
       "status": "fit",
-      "selected_by_pct": 17.5,
-      "ownership_pct": 17.5,
+      "selected_by_pct": 17.0,
+      "ownership_pct": 17.0,
       "ownership_tier": "popular",
       "owned": false,
       "predicted_points_per_gw": {
@@ -3073,8 +3078,8 @@
       "position": "DEF",
       "price_m": 4.5,
       "status": "fit",
-      "selected_by_pct": 1.3,
-      "ownership_pct": 1.3,
+      "selected_by_pct": 1.4,
+      "ownership_pct": 1.4,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -3094,8 +3099,8 @@
       "position": "DEF",
       "price_m": 4.5,
       "status": "fit",
-      "selected_by_pct": 6.0,
-      "ownership_pct": 6.0,
+      "selected_by_pct": 6.1,
+      "ownership_pct": 6.1,
       "ownership_tier": "differential",
       "owned": false,
       "predicted_points_per_gw": {
@@ -3157,8 +3162,8 @@
       "position": "DEF",
       "price_m": 4.5,
       "status": "fit",
-      "selected_by_pct": 1.5,
-      "ownership_pct": 1.5,
+      "selected_by_pct": 1.4,
+      "ownership_pct": 1.4,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -3220,8 +3225,8 @@
       "position": "MID",
       "price_m": 4.5,
       "status": "fit",
-      "selected_by_pct": 4.0,
-      "ownership_pct": 4.0,
+      "selected_by_pct": 3.9,
+      "ownership_pct": 3.9,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -3241,8 +3246,8 @@
       "position": "DEF",
       "price_m": 4.5,
       "status": "fit",
-      "selected_by_pct": 0.3,
-      "ownership_pct": 0.3,
+      "selected_by_pct": 0.4,
+      "ownership_pct": 0.4,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -3304,8 +3309,8 @@
       "position": "MID",
       "price_m": 5.3,
       "status": "fit",
-      "selected_by_pct": 1.9,
-      "ownership_pct": 1.9,
+      "selected_by_pct": 1.8,
+      "ownership_pct": 1.8,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -3346,8 +3351,8 @@
       "position": "GKP",
       "price_m": 5.0,
       "status": "fit",
-      "selected_by_pct": 4.8,
-      "ownership_pct": 4.8,
+      "selected_by_pct": 4.7,
+      "ownership_pct": 4.7,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -3409,8 +3414,8 @@
       "position": "DEF",
       "price_m": 5.0,
       "status": "fit",
-      "selected_by_pct": 8.8,
-      "ownership_pct": 8.8,
+      "selected_by_pct": 8.6,
+      "ownership_pct": 8.6,
       "ownership_tier": "differential",
       "owned": false,
       "predicted_points_per_gw": {
@@ -3430,8 +3435,8 @@
       "position": "DEF",
       "price_m": 4.5,
       "status": "fit",
-      "selected_by_pct": 1.4,
-      "ownership_pct": 1.4,
+      "selected_by_pct": 1.5,
+      "ownership_pct": 1.5,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -3472,8 +3477,8 @@
       "position": "GKP",
       "price_m": 4.9,
       "status": "fit",
-      "selected_by_pct": 2.5,
-      "ownership_pct": 2.5,
+      "selected_by_pct": 2.4,
+      "ownership_pct": 2.4,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -3486,15 +3491,15 @@
       }
     },
     {
-      "id": 532,
-      "name": "Ballard",
-      "team": "Sunderland",
-      "team_short": "SUN",
+      "id": 233,
+      "name": "Mykolenko",
+      "team": "Everton",
+      "team_short": "EVE",
       "position": "DEF",
-      "price_m": 4.9,
-      "status": "fit",
-      "selected_by_pct": 2.6,
-      "ownership_pct": 2.6,
+      "price_m": 4.6,
+      "status": "doubtful",
+      "selected_by_pct": 4.0,
+      "ownership_pct": 4.0,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -3512,7 +3517,7 @@
       "team": "Crystal Palace",
       "team_short": "CRY",
       "position": "DEF",
-      "price_m": 5.0,
+      "price_m": 4.9,
       "status": "fit",
       "selected_by_pct": 0.6,
       "ownership_pct": 0.6,
@@ -3570,27 +3575,6 @@
       }
     },
     {
-      "id": 96,
-      "name": "Damsgaard",
-      "team": "Brentford",
-      "team_short": "BRE",
-      "position": "MID",
-      "price_m": 5.4,
-      "status": "fit",
-      "selected_by_pct": 0.4,
-      "ownership_pct": 0.4,
-      "ownership_tier": "punt",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
       "id": 279,
       "name": "Ajayi",
       "team": "Hull City",
@@ -3598,8 +3582,8 @@
       "position": "DEF",
       "price_m": 4.2,
       "status": "fit",
-      "selected_by_pct": 14.1,
-      "ownership_pct": 14.1,
+      "selected_by_pct": 13.9,
+      "ownership_pct": 13.9,
       "ownership_tier": "differential",
       "owned": false,
       "predicted_points_per_gw": {
@@ -3619,8 +3603,8 @@
       "position": "FWD",
       "price_m": 6.5,
       "status": "fit",
-      "selected_by_pct": 1.4,
-      "ownership_pct": 1.4,
+      "selected_by_pct": 1.6,
+      "ownership_pct": 1.6,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -3640,8 +3624,8 @@
       "position": "DEF",
       "price_m": 4.4,
       "status": "fit",
-      "selected_by_pct": 2.6,
-      "ownership_pct": 2.6,
+      "selected_by_pct": 2.5,
+      "ownership_pct": 2.5,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -3703,8 +3687,8 @@
       "position": "DEF",
       "price_m": 4.5,
       "status": "fit",
-      "selected_by_pct": 0.7,
-      "ownership_pct": 0.7,
+      "selected_by_pct": 0.8,
+      "ownership_pct": 0.8,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -3787,9 +3771,9 @@
       "position": "DEF",
       "price_m": 5.5,
       "status": "doubtful",
-      "selected_by_pct": 5.1,
-      "ownership_pct": 5.1,
-      "ownership_tier": "differential",
+      "selected_by_pct": 4.8,
+      "ownership_pct": 4.8,
+      "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
         "gw6": null,
@@ -3850,9 +3834,30 @@
       "position": "GKP",
       "price_m": 4.9,
       "status": "fit",
-      "selected_by_pct": 10.0,
-      "ownership_pct": 10.0,
+      "selected_by_pct": 9.8,
+      "ownership_pct": 9.8,
       "ownership_tier": "differential",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
+      "id": 532,
+      "name": "Ballard",
+      "team": "Sunderland",
+      "team_short": "SUN",
+      "position": "DEF",
+      "price_m": 4.9,
+      "status": "doubtful",
+      "selected_by_pct": 2.4,
+      "ownership_pct": 2.4,
+      "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
         "gw6": null,
@@ -3892,8 +3897,8 @@
       "position": "GKP",
       "price_m": 4.5,
       "status": "fit",
-      "selected_by_pct": 3.0,
-      "ownership_pct": 3.0,
+      "selected_by_pct": 2.9,
+      "ownership_pct": 2.9,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -3934,8 +3939,8 @@
       "position": "MID",
       "price_m": 5.5,
       "status": "doubtful",
-      "selected_by_pct": 1.6,
-      "ownership_pct": 1.6,
+      "selected_by_pct": 1.5,
+      "ownership_pct": 1.5,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -3976,9 +3981,30 @@
       "position": "MID",
       "price_m": 5.6,
       "status": "fit",
-      "selected_by_pct": 10.1,
-      "ownership_pct": 10.1,
+      "selected_by_pct": 9.7,
+      "ownership_pct": 9.7,
       "ownership_tier": "differential",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
+      "id": 96,
+      "name": "Damsgaard",
+      "team": "Brentford",
+      "team_short": "BRE",
+      "position": "MID",
+      "price_m": 5.4,
+      "status": "doubtful",
+      "selected_by_pct": 0.4,
+      "ownership_pct": 0.4,
+      "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
         "gw6": null,
@@ -3997,8 +4023,8 @@
       "position": "MID",
       "price_m": 5.9,
       "status": "fit",
-      "selected_by_pct": 0.4,
-      "ownership_pct": 0.4,
+      "selected_by_pct": 0.5,
+      "ownership_pct": 0.5,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -4060,8 +4086,8 @@
       "position": "DEF",
       "price_m": 5.9,
       "status": "fit",
-      "selected_by_pct": 6.8,
-      "ownership_pct": 6.8,
+      "selected_by_pct": 6.7,
+      "ownership_pct": 6.7,
       "ownership_tier": "differential",
       "owned": false,
       "predicted_points_per_gw": {
@@ -4123,8 +4149,8 @@
       "position": "MID",
       "price_m": 5.5,
       "status": "fit",
-      "selected_by_pct": 0.4,
-      "ownership_pct": 0.4,
+      "selected_by_pct": 0.3,
+      "ownership_pct": 0.3,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -4186,8 +4212,8 @@
       "position": "DEF",
       "price_m": 5.4,
       "status": "fit",
-      "selected_by_pct": 3.0,
-      "ownership_pct": 3.0,
+      "selected_by_pct": 3.1,
+      "ownership_pct": 3.1,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -4207,8 +4233,8 @@
       "position": "DEF",
       "price_m": 4.5,
       "status": "fit",
-      "selected_by_pct": 0.0,
-      "ownership_pct": 0.0,
+      "selected_by_pct": 0.2,
+      "ownership_pct": 0.2,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -4228,8 +4254,8 @@
       "position": "MID",
       "price_m": 5.0,
       "status": "fit",
-      "selected_by_pct": 0.5,
-      "ownership_pct": 0.5,
+      "selected_by_pct": 0.6,
+      "ownership_pct": 0.6,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -4291,30 +4317,9 @@
       "position": "MID",
       "price_m": 4.5,
       "status": "fit",
-      "selected_by_pct": 5.3,
-      "ownership_pct": 5.3,
+      "selected_by_pct": 5.2,
+      "ownership_pct": 5.2,
       "ownership_tier": "differential",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
-      "id": 362,
-      "name": "Jacquet",
-      "team": "Liverpool",
-      "team_short": "LIV",
-      "position": "DEF",
-      "price_m": 5.0,
-      "status": "fit",
-      "selected_by_pct": 3.4,
-      "ownership_pct": 3.4,
-      "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
         "gw6": null,
@@ -4354,8 +4359,8 @@
       "position": "FWD",
       "price_m": 6.0,
       "status": "fit",
-      "selected_by_pct": 0.6,
-      "ownership_pct": 0.6,
+      "selected_by_pct": 0.7,
+      "ownership_pct": 0.7,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -4377,6 +4382,27 @@
       "status": "fit",
       "selected_by_pct": 0.1,
       "ownership_pct": 0.1,
+      "ownership_tier": "punt",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
+      "id": 362,
+      "name": "Jacquet",
+      "team": "Liverpool",
+      "team_short": "LIV",
+      "position": "DEF",
+      "price_m": 5.0,
+      "status": "doubtful",
+      "selected_by_pct": 3.5,
+      "ownership_pct": 3.5,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -4417,8 +4443,8 @@
       "position": "MID",
       "price_m": 6.5,
       "status": "fit",
-      "selected_by_pct": 0.1,
-      "ownership_pct": 0.1,
+      "selected_by_pct": 0.2,
+      "ownership_pct": 0.2,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -4452,27 +4478,6 @@
       }
     },
     {
-      "id": 459,
-      "name": "L.Miley",
-      "team": "Newcastle",
-      "team_short": "NEW",
-      "position": "MID",
-      "price_m": 5.5,
-      "status": "fit",
-      "selected_by_pct": 0.1,
-      "ownership_pct": 0.1,
-      "ownership_tier": "punt",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
       "id": 70,
       "name": "Kluivert",
       "team": "Bournemouth",
@@ -4480,8 +4485,8 @@
       "position": "MID",
       "price_m": 6.0,
       "status": "injured",
-      "selected_by_pct": 0.9,
-      "ownership_pct": 0.9,
+      "selected_by_pct": 0.8,
+      "ownership_pct": 0.8,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -4504,27 +4509,6 @@
       "selected_by_pct": 1.0,
       "ownership_pct": 1.0,
       "ownership_tier": "punt",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
-      "id": 31,
-      "name": "Konsa",
-      "team": "Arsenal",
-      "team_short": "ARS",
-      "position": "DEF",
-      "price_m": 4.6,
-      "status": "fit",
-      "selected_by_pct": 19.4,
-      "ownership_pct": 19.4,
-      "ownership_tier": "popular",
       "owned": false,
       "predicted_points_per_gw": {
         "gw6": null,
@@ -4662,27 +4646,6 @@
       }
     },
     {
-      "id": 358,
-      "name": "Kerkez",
-      "team": "Liverpool",
-      "team_short": "LIV",
-      "position": "DEF",
-      "price_m": 5.4,
-      "status": "fit",
-      "selected_by_pct": 2.2,
-      "ownership_pct": 2.2,
-      "ownership_tier": "punt",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
       "id": 265,
       "name": "Berge",
       "team": "Fulham",
@@ -4711,9 +4674,30 @@
       "position": "DEF",
       "price_m": 4.1,
       "status": "fit",
-      "selected_by_pct": 6.3,
-      "ownership_pct": 6.3,
+      "selected_by_pct": 6.2,
+      "ownership_pct": 6.2,
       "ownership_tier": "differential",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
+      "id": 358,
+      "name": "Kerkez",
+      "team": "Liverpool",
+      "team_short": "LIV",
+      "position": "DEF",
+      "price_m": 5.3,
+      "status": "fit",
+      "selected_by_pct": 2.2,
+      "ownership_pct": 2.2,
+      "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
         "gw6": null,
@@ -4753,8 +4737,8 @@
       "position": "DEF",
       "price_m": 6.5,
       "status": "fit",
-      "selected_by_pct": 0.4,
-      "ownership_pct": 0.4,
+      "selected_by_pct": 0.5,
+      "ownership_pct": 0.5,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -4809,6 +4793,27 @@
       }
     },
     {
+      "id": 459,
+      "name": "L.Miley",
+      "team": "Newcastle",
+      "team_short": "NEW",
+      "position": "MID",
+      "price_m": 5.5,
+      "status": "doubtful",
+      "selected_by_pct": 0.1,
+      "ownership_pct": 0.1,
+      "ownership_tier": "punt",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
       "id": 331,
       "name": "Gudmundsson",
       "team": "Leeds",
@@ -4819,6 +4824,27 @@
       "selected_by_pct": 0.1,
       "ownership_pct": 0.1,
       "ownership_tier": "punt",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
+      "id": 31,
+      "name": "Konsa",
+      "team": "Arsenal",
+      "team_short": "ARS",
+      "position": "DEF",
+      "price_m": 4.6,
+      "status": "doubtful",
+      "selected_by_pct": 19.0,
+      "ownership_pct": 19.0,
+      "ownership_tier": "popular",
       "owned": false,
       "predicted_points_per_gw": {
         "gw6": null,
@@ -4900,8 +4926,8 @@
       "position": "DEF",
       "price_m": 4.8,
       "status": "fit",
-      "selected_by_pct": 8.7,
-      "ownership_pct": 8.7,
+      "selected_by_pct": 8.5,
+      "ownership_pct": 8.5,
       "ownership_tier": "differential",
       "owned": false,
       "predicted_points_per_gw": {
@@ -4942,8 +4968,8 @@
       "position": "DEF",
       "price_m": 4.0,
       "status": "fit",
-      "selected_by_pct": 2.7,
-      "ownership_pct": 2.7,
+      "selected_by_pct": 2.6,
+      "ownership_pct": 2.6,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -5026,8 +5052,8 @@
       "position": "DEF",
       "price_m": 5.4,
       "status": "fit",
-      "selected_by_pct": 5.8,
-      "ownership_pct": 5.8,
+      "selected_by_pct": 5.6,
+      "ownership_pct": 5.6,
       "ownership_tier": "differential",
       "owned": false,
       "predicted_points_per_gw": {
@@ -5049,27 +5075,6 @@
       "status": "fit",
       "selected_by_pct": 0.2,
       "ownership_pct": 0.2,
-      "ownership_tier": "punt",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
-      "id": 419,
-      "name": "Martinez",
-      "team": "Man Utd",
-      "team_short": "MUN",
-      "position": "DEF",
-      "price_m": 5.0,
-      "status": "fit",
-      "selected_by_pct": 1.3,
-      "ownership_pct": 1.3,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -5131,8 +5136,8 @@
       "position": "MID",
       "price_m": 6.9,
       "status": "fit",
-      "selected_by_pct": 1.8,
-      "ownership_pct": 1.8,
+      "selected_by_pct": 1.7,
+      "ownership_pct": 1.7,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -5187,6 +5192,27 @@
       }
     },
     {
+      "id": 419,
+      "name": "Martinez",
+      "team": "Man Utd",
+      "team_short": "MUN",
+      "position": "DEF",
+      "price_m": 4.9,
+      "status": "fit",
+      "selected_by_pct": 1.3,
+      "ownership_pct": 1.3,
+      "ownership_tier": "punt",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
       "id": 656,
       "name": "Mfuni",
       "team": "Coventry City",
@@ -5208,27 +5234,6 @@
       }
     },
     {
-      "id": 142,
-      "name": "James",
-      "team": "Chelsea",
-      "team_short": "CHE",
-      "position": "DEF",
-      "price_m": 5.4,
-      "status": "doubtful",
-      "selected_by_pct": 5.9,
-      "ownership_pct": 5.9,
-      "ownership_tier": "differential",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
       "id": 280,
       "name": "Coyle",
       "team": "Hull City",
@@ -5238,27 +5243,6 @@
       "status": "fit",
       "selected_by_pct": 0.7,
       "ownership_pct": 0.7,
-      "ownership_tier": "punt",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
-      "id": 415,
-      "name": "Dorgu",
-      "team": "Man Utd",
-      "team_short": "MUN",
-      "position": "MID",
-      "price_m": 5.8,
-      "status": "fit",
-      "selected_by_pct": 0.5,
-      "ownership_pct": 0.5,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -5313,6 +5297,27 @@
       }
     },
     {
+      "id": 142,
+      "name": "James",
+      "team": "Chelsea",
+      "team_short": "CHE",
+      "position": "DEF",
+      "price_m": 5.3,
+      "status": "doubtful",
+      "selected_by_pct": 5.7,
+      "ownership_pct": 5.7,
+      "ownership_tier": "differential",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
       "id": 64,
       "name": "Smith",
       "team": "Bournemouth",
@@ -5341,8 +5346,8 @@
       "position": "DEF",
       "price_m": 5.4,
       "status": "doubtful",
-      "selected_by_pct": 7.8,
-      "ownership_pct": 7.8,
+      "selected_by_pct": 7.4,
+      "ownership_pct": 7.4,
       "ownership_tier": "differential",
       "owned": false,
       "predicted_points_per_gw": {
@@ -5404,8 +5409,8 @@
       "position": "DEF",
       "price_m": 4.0,
       "status": "fit",
-      "selected_by_pct": 12.8,
-      "ownership_pct": 12.8,
+      "selected_by_pct": 12.5,
+      "ownership_pct": 12.5,
       "ownership_tier": "differential",
       "owned": false,
       "predicted_points_per_gw": {
@@ -5460,27 +5465,6 @@
       }
     },
     {
-      "id": 387,
-      "name": "O'Reilly",
-      "team": "Man City",
-      "team_short": "MCI",
-      "position": "DEF",
-      "price_m": 6.3,
-      "status": "fit",
-      "selected_by_pct": 11.0,
-      "ownership_pct": 11.0,
-      "ownership_tier": "differential",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
       "id": 102,
       "name": "Yarmoliuk",
       "team": "Brentford",
@@ -5488,8 +5472,8 @@
       "position": "MID",
       "price_m": 4.8,
       "status": "fit",
-      "selected_by_pct": 0.7,
-      "ownership_pct": 0.7,
+      "selected_by_pct": 0.6,
+      "ownership_pct": 0.6,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -5572,8 +5556,8 @@
       "position": "DEF",
       "price_m": 4.3,
       "status": "fit",
-      "selected_by_pct": 7.8,
-      "ownership_pct": 7.8,
+      "selected_by_pct": 7.6,
+      "ownership_pct": 7.6,
       "ownership_tier": "differential",
       "owned": false,
       "predicted_points_per_gw": {
@@ -5607,6 +5591,27 @@
       }
     },
     {
+      "id": 415,
+      "name": "Dorgu",
+      "team": "Man Utd",
+      "team_short": "MUN",
+      "position": "MID",
+      "price_m": 5.8,
+      "status": "doubtful",
+      "selected_by_pct": 0.5,
+      "ownership_pct": 0.5,
+      "ownership_tier": "punt",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
       "id": 11,
       "name": "Mosquera",
       "team": "Arsenal",
@@ -5614,8 +5619,8 @@
       "position": "DEF",
       "price_m": 5.3,
       "status": "fit",
-      "selected_by_pct": 1.7,
-      "ownership_pct": 1.7,
+      "selected_by_pct": 1.6,
+      "ownership_pct": 1.6,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -5649,27 +5654,6 @@
       }
     },
     {
-      "id": 2,
-      "name": "Arrizabalaga",
-      "team": "Arsenal",
-      "team_short": "ARS",
-      "position": "GKP",
-      "price_m": 4.9,
-      "status": "fit",
-      "selected_by_pct": 0.1,
-      "ownership_pct": 0.1,
-      "ownership_tier": "punt",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
       "id": 3,
       "name": "Meslier",
       "team": "Arsenal",
@@ -5691,6 +5675,27 @@
       }
     },
     {
+      "id": 2,
+      "name": "Arrizabalaga",
+      "team": "Arsenal",
+      "team_short": "ARS",
+      "position": "GKP",
+      "price_m": 4.9,
+      "status": "fit",
+      "selected_by_pct": 0.1,
+      "ownership_pct": 0.1,
+      "ownership_tier": "punt",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
       "id": 491,
       "name": "Igor Jesus",
       "team": "Nott'm Forest",
@@ -5698,8 +5703,8 @@
       "position": "FWD",
       "price_m": 5.8,
       "status": "fit",
-      "selected_by_pct": 2.7,
-      "ownership_pct": 2.7,
+      "selected_by_pct": 2.6,
+      "ownership_pct": 2.6,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -5719,8 +5724,8 @@
       "position": "MID",
       "price_m": 5.0,
       "status": "fit",
-      "selected_by_pct": 0.3,
-      "ownership_pct": 0.3,
+      "selected_by_pct": 0.2,
+      "ownership_pct": 0.2,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -5754,6 +5759,27 @@
       }
     },
     {
+      "id": 387,
+      "name": "O'Reilly",
+      "team": "Man City",
+      "team_short": "MCI",
+      "position": "DEF",
+      "price_m": 6.3,
+      "status": "doubtful",
+      "selected_by_pct": 10.6,
+      "ownership_pct": 10.6,
+      "ownership_tier": "differential",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
       "id": 583,
       "name": "Chavarria",
       "team": "Chelsea",
@@ -5761,8 +5787,8 @@
       "position": "DEF",
       "price_m": 4.9,
       "status": "fit",
-      "selected_by_pct": 0.1,
-      "ownership_pct": 0.1,
+      "selected_by_pct": 0.2,
+      "ownership_pct": 0.2,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -6055,8 +6081,8 @@
       "position": "DEF",
       "price_m": 5.0,
       "status": "fit",
-      "selected_by_pct": 0.1,
-      "ownership_pct": 0.1,
+      "selected_by_pct": 0.2,
+      "ownership_pct": 0.2,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -6160,8 +6186,8 @@
       "position": "GKP",
       "price_m": 4.9,
       "status": "fit",
-      "selected_by_pct": 1.0,
-      "ownership_pct": 1.0,
+      "selected_by_pct": 0.9,
+      "ownership_pct": 0.9,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -6223,8 +6249,8 @@
       "position": "FWD",
       "price_m": 7.1,
       "status": "fit",
-      "selected_by_pct": 3.1,
-      "ownership_pct": 3.1,
+      "selected_by_pct": 3.3,
+      "ownership_pct": 3.3,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -6349,8 +6375,8 @@
       "position": "MID",
       "price_m": 6.1,
       "status": "injured",
-      "selected_by_pct": 4.7,
-      "ownership_pct": 4.7,
+      "selected_by_pct": 4.3,
+      "ownership_pct": 4.3,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -6384,27 +6410,6 @@
       }
     },
     {
-      "id": 198,
-      "name": "Henderson",
-      "team": "Crystal Palace",
-      "team_short": "CRY",
-      "position": "GKP",
-      "price_m": 5.0,
-      "status": "injured",
-      "selected_by_pct": 1.3,
-      "ownership_pct": 1.3,
-      "ownership_tier": "punt",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
       "id": 497,
       "name": "Dubravka",
       "team": "Spurs",
@@ -6412,8 +6417,8 @@
       "position": "GKP",
       "price_m": 4.0,
       "status": "fit",
-      "selected_by_pct": 17.2,
-      "ownership_pct": 17.2,
+      "selected_by_pct": 17.0,
+      "ownership_pct": 17.0,
       "ownership_tier": "popular",
       "owned": false,
       "predicted_points_per_gw": {
@@ -6496,8 +6501,8 @@
       "position": "GKP",
       "price_m": 4.0,
       "status": "fit",
-      "selected_by_pct": 0.6,
-      "ownership_pct": 0.6,
+      "selected_by_pct": 0.7,
+      "ownership_pct": 0.7,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -6510,15 +6515,15 @@
       }
     },
     {
-      "id": 14,
-      "name": "Eze",
-      "team": "Arsenal",
-      "team_short": "ARS",
-      "position": "MID",
-      "price_m": 6.3,
-      "status": "fit",
-      "selected_by_pct": 1.0,
-      "ownership_pct": 1.0,
+      "id": 198,
+      "name": "Henderson",
+      "team": "Crystal Palace",
+      "team_short": "CRY",
+      "position": "GKP",
+      "price_m": 4.9,
+      "status": "injured",
+      "selected_by_pct": 1.3,
+      "ownership_pct": 1.3,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -6580,29 +6585,8 @@
       "position": "DEF",
       "price_m": 4.9,
       "status": "fit",
-      "selected_by_pct": 1.0,
-      "ownership_pct": 1.0,
-      "ownership_tier": "punt",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
-      "id": 531,
-      "name": "Ellborg",
-      "team": "Sunderland",
-      "team_short": "SUN",
-      "position": "GKP",
-      "price_m": 4.5,
-      "status": "fit",
-      "selected_by_pct": 0.1,
-      "ownership_pct": 0.1,
+      "selected_by_pct": 0.9,
+      "ownership_pct": 0.9,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -6666,6 +6650,27 @@
       "status": "fit",
       "selected_by_pct": 3.5,
       "ownership_pct": 3.5,
+      "ownership_tier": "punt",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
+      "id": 531,
+      "name": "Ellborg",
+      "team": "Sunderland",
+      "team_short": "SUN",
+      "position": "GKP",
+      "price_m": 4.4,
+      "status": "fit",
+      "selected_by_pct": 0.1,
+      "ownership_pct": 0.1,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -6811,8 +6816,8 @@
       "position": "FWD",
       "price_m": 7.0,
       "status": "doubtful",
-      "selected_by_pct": 1.7,
-      "ownership_pct": 1.7,
+      "selected_by_pct": 1.6,
+      "ownership_pct": 1.6,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -6832,8 +6837,8 @@
       "position": "DEF",
       "price_m": 5.8,
       "status": "fit",
-      "selected_by_pct": 3.6,
-      "ownership_pct": 3.6,
+      "selected_by_pct": 3.5,
+      "ownership_pct": 3.5,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -7077,6 +7082,27 @@
       }
     },
     {
+      "id": 14,
+      "name": "Eze",
+      "team": "Arsenal",
+      "team_short": "ARS",
+      "position": "MID",
+      "price_m": 6.2,
+      "status": "fit",
+      "selected_by_pct": 1.0,
+      "ownership_pct": 1.0,
+      "ownership_tier": "punt",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
       "id": 667,
       "name": "Wright",
       "team": "Aston Villa",
@@ -7140,27 +7166,6 @@
       }
     },
     {
-      "id": 17,
-      "name": "Merino",
-      "team": "Arsenal",
-      "team_short": "ARS",
-      "position": "MID",
-      "price_m": 5.8,
-      "status": "fit",
-      "selected_by_pct": 0.4,
-      "ownership_pct": 0.4,
-      "ownership_tier": "punt",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
       "id": 175,
       "name": "van Ewijk",
       "team": "Coventry City",
@@ -7168,8 +7173,8 @@
       "position": "DEF",
       "price_m": 4.0,
       "status": "doubtful",
-      "selected_by_pct": 8.9,
-      "ownership_pct": 8.9,
+      "selected_by_pct": 8.5,
+      "ownership_pct": 8.5,
       "ownership_tier": "differential",
       "owned": false,
       "predicted_points_per_gw": {
@@ -7203,15 +7208,15 @@
       }
     },
     {
-      "id": 351,
-      "name": "Mamardashvili",
-      "team": "Liverpool",
-      "team_short": "LIV",
-      "position": "GKP",
-      "price_m": 4.9,
+      "id": 17,
+      "name": "Merino",
+      "team": "Arsenal",
+      "team_short": "ARS",
+      "position": "MID",
+      "price_m": 5.7,
       "status": "fit",
-      "selected_by_pct": 0.1,
-      "ownership_pct": 0.1,
+      "selected_by_pct": 0.4,
+      "ownership_pct": 0.4,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -7273,8 +7278,8 @@
       "position": "DEF",
       "price_m": 4.4,
       "status": "fit",
-      "selected_by_pct": 4.9,
-      "ownership_pct": 4.9,
+      "selected_by_pct": 4.8,
+      "ownership_pct": 4.8,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -7296,6 +7301,27 @@
       "status": "fit",
       "selected_by_pct": 1.2,
       "ownership_pct": 1.2,
+      "ownership_tier": "punt",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
+      "id": 351,
+      "name": "Mamardashvili",
+      "team": "Liverpool",
+      "team_short": "LIV",
+      "position": "GKP",
+      "price_m": 4.8,
+      "status": "fit",
+      "selected_by_pct": 0.1,
+      "ownership_pct": 0.1,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -7336,8 +7362,8 @@
       "position": "DEF",
       "price_m": 4.3,
       "status": "fit",
-      "selected_by_pct": 2.8,
-      "ownership_pct": 2.8,
+      "selected_by_pct": 2.7,
+      "ownership_pct": 2.7,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -7371,8 +7397,8 @@
       }
     },
     {
-      "id": 468,
-      "name": "John",
+      "id": 590,
+      "name": "Benda",
       "team": "Nott'm Forest",
       "team_short": "NFO",
       "position": "GKP",
@@ -7392,8 +7418,8 @@
       }
     },
     {
-      "id": 590,
-      "name": "Benda",
+      "id": 468,
+      "name": "John",
       "team": "Nott'm Forest",
       "team_short": "NFO",
       "position": "GKP",
@@ -7420,8 +7446,8 @@
       "position": "MID",
       "price_m": 5.9,
       "status": "injured",
-      "selected_by_pct": 0.6,
-      "ownership_pct": 0.6,
+      "selected_by_pct": 0.5,
+      "ownership_pct": 0.5,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -7462,8 +7488,8 @@
       "position": "DEF",
       "price_m": 4.4,
       "status": "fit",
-      "selected_by_pct": 2.4,
-      "ownership_pct": 2.4,
+      "selected_by_pct": 2.3,
+      "ownership_pct": 2.3,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -7651,8 +7677,8 @@
       "position": "DEF",
       "price_m": 5.4,
       "status": "injured",
-      "selected_by_pct": 1.0,
-      "ownership_pct": 1.0,
+      "selected_by_pct": 0.9,
+      "ownership_pct": 0.9,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -7672,8 +7698,8 @@
       "position": "DEF",
       "price_m": 4.5,
       "status": "injured",
-      "selected_by_pct": 1.9,
-      "ownership_pct": 1.9,
+      "selected_by_pct": 1.7,
+      "ownership_pct": 1.7,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -7791,27 +7817,6 @@
       }
     },
     {
-      "id": 306,
-      "name": "Greaves",
-      "team": "Ipswich Town",
-      "team_short": "IPS",
-      "position": "DEF",
-      "price_m": 4.0,
-      "status": "fit",
-      "selected_by_pct": 1.1,
-      "ownership_pct": 1.1,
-      "ownership_tier": "punt",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
       "id": 506,
       "name": "Udogie",
       "team": "Spurs",
@@ -7854,27 +7859,6 @@
       }
     },
     {
-      "id": 444,
-      "name": "Jaouen",
-      "team": "Newcastle",
-      "team_short": "NEW",
-      "position": "GKP",
-      "price_m": 4.4,
-      "status": "doubtful",
-      "selected_by_pct": 0.0,
-      "ownership_pct": 0.0,
-      "ownership_tier": "punt",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
       "id": 9,
       "name": "Hincapie",
       "team": "Arsenal",
@@ -7905,6 +7889,27 @@
       "status": "fit",
       "selected_by_pct": 0.6,
       "ownership_pct": 0.6,
+      "ownership_tier": "punt",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
+      "id": 306,
+      "name": "Greaves",
+      "team": "Ipswich Town",
+      "team_short": "IPS",
+      "position": "DEF",
+      "price_m": 3.9,
+      "status": "fit",
+      "selected_by_pct": 1.1,
+      "ownership_pct": 1.1,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -8001,27 +8006,6 @@
       }
     },
     {
-      "id": 352,
-      "name": "Woodman",
-      "team": "Liverpool",
-      "team_short": "LIV",
-      "position": "GKP",
-      "price_m": 4.0,
-      "status": "fit",
-      "selected_by_pct": 1.0,
-      "ownership_pct": 1.0,
-      "ownership_tier": "punt",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
       "id": 355,
       "name": "Davies",
       "team": "Liverpool",
@@ -8043,6 +8027,27 @@
       }
     },
     {
+      "id": 352,
+      "name": "Woodman",
+      "team": "Liverpool",
+      "team_short": "LIV",
+      "position": "GKP",
+      "price_m": 4.0,
+      "status": "fit",
+      "selected_by_pct": 1.0,
+      "ownership_pct": 1.0,
+      "ownership_tier": "punt",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
       "id": 592,
       "name": "Ouattara",
       "team": "Ipswich Town",
@@ -8050,8 +8055,8 @@
       "position": "DEF",
       "price_m": 4.0,
       "status": "fit",
-      "selected_by_pct": 0.9,
-      "ownership_pct": 0.9,
+      "selected_by_pct": 0.8,
+      "ownership_pct": 0.8,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -8379,90 +8384,6 @@
       }
     },
     {
-      "id": 158,
-      "name": "Gittens",
-      "team": "Chelsea",
-      "team_short": "CHE",
-      "position": "MID",
-      "price_m": 5.8,
-      "status": "fit",
-      "selected_by_pct": 0.0,
-      "ownership_pct": 0.0,
-      "ownership_tier": "punt",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
-      "id": 262,
-      "name": "Smith Rowe",
-      "team": "Fulham",
-      "team_short": "FUL",
-      "position": "MID",
-      "price_m": 5.4,
-      "status": "fit",
-      "selected_by_pct": 0.2,
-      "ownership_pct": 0.2,
-      "ownership_tier": "punt",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
-      "id": 274,
-      "name": "Butland",
-      "team": "Hull City",
-      "team_short": "HUL",
-      "position": "GKP",
-      "price_m": 4.5,
-      "status": "injured",
-      "selected_by_pct": 0.1,
-      "ownership_pct": 0.1,
-      "ownership_tier": "punt",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
-      "id": 392,
-      "name": "Aït-Nouri",
-      "team": "Man City",
-      "team_short": "MCI",
-      "position": "DEF",
-      "price_m": 5.3,
-      "status": "fit",
-      "selected_by_pct": 0.4,
-      "ownership_pct": 0.4,
-      "ownership_tier": "punt",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
       "id": 260,
       "name": "Wilson",
       "team": "Leeds",
@@ -8470,8 +8391,8 @@
       "position": "MID",
       "price_m": 6.2,
       "status": "injured",
-      "selected_by_pct": 1.7,
-      "ownership_pct": 1.7,
+      "selected_by_pct": 1.6,
+      "ownership_pct": 1.6,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -8493,6 +8414,27 @@
       "status": "fit",
       "selected_by_pct": 0.4,
       "ownership_pct": 0.4,
+      "ownership_tier": "punt",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
+      "id": 274,
+      "name": "Butland",
+      "team": "Hull City",
+      "team_short": "HUL",
+      "position": "GKP",
+      "price_m": 4.4,
+      "status": "injured",
+      "selected_by_pct": 0.1,
+      "ownership_pct": 0.1,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -8535,6 +8477,27 @@
       "status": "fit",
       "selected_by_pct": 0.0,
       "ownership_pct": 0.0,
+      "ownership_tier": "punt",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
+      "id": 392,
+      "name": "Aït-Nouri",
+      "team": "Man City",
+      "team_short": "MCI",
+      "position": "DEF",
+      "price_m": 5.2,
+      "status": "fit",
+      "selected_by_pct": 0.4,
+      "ownership_pct": 0.4,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -8638,8 +8601,8 @@
       "position": "DEF",
       "price_m": 5.3,
       "status": "fit",
-      "selected_by_pct": 1.8,
-      "ownership_pct": 1.8,
+      "selected_by_pct": 1.7,
+      "ownership_pct": 1.7,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -8820,6 +8783,27 @@
       }
     },
     {
+      "id": 262,
+      "name": "Smith Rowe",
+      "team": "Fulham",
+      "team_short": "FUL",
+      "position": "MID",
+      "price_m": 5.3,
+      "status": "fit",
+      "selected_by_pct": 0.2,
+      "ownership_pct": 0.2,
+      "ownership_tier": "punt",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
       "id": 231,
       "name": "Keane",
       "team": "Everton",
@@ -8925,6 +8909,27 @@
       }
     },
     {
+      "id": 158,
+      "name": "Gittens",
+      "team": "Chelsea",
+      "team_short": "CHE",
+      "position": "MID",
+      "price_m": 5.8,
+      "status": "doubtful",
+      "selected_by_pct": 0.0,
+      "ownership_pct": 0.0,
+      "ownership_tier": "punt",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
       "id": 55,
       "name": "Watkins",
       "team": "Aston Villa",
@@ -8988,27 +8993,6 @@
       }
     },
     {
-      "id": 20,
-      "name": "Dowman",
-      "team": "Arsenal",
-      "team_short": "ARS",
-      "position": "MID",
-      "price_m": 5.3,
-      "status": "fit",
-      "selected_by_pct": 0.1,
-      "ownership_pct": 0.1,
-      "ownership_tier": "punt",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
       "id": 62,
       "name": "Diakité",
       "team": "Bournemouth",
@@ -9030,15 +9014,15 @@
       }
     },
     {
-      "id": 182,
-      "name": "Amenda",
-      "team": "Coventry City",
-      "team_short": "COV",
-      "position": "DEF",
-      "price_m": 4.0,
+      "id": 444,
+      "name": "Jaouen",
+      "team": "Newcastle",
+      "team_short": "NEW",
+      "position": "GKP",
+      "price_m": 4.4,
       "status": "injured",
-      "selected_by_pct": 0.6,
-      "ownership_pct": 0.6,
+      "selected_by_pct": 0.0,
+      "ownership_pct": 0.0,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -9051,15 +9035,15 @@
       }
     },
     {
-      "id": 241,
-      "name": "McNeil",
-      "team": "Crystal Palace",
-      "team_short": "CRY",
-      "position": "MID",
-      "price_m": 5.4,
-      "status": "fit",
-      "selected_by_pct": 0.1,
-      "ownership_pct": 0.1,
+      "id": 182,
+      "name": "Amenda",
+      "team": "Coventry City",
+      "team_short": "COV",
+      "position": "DEF",
+      "price_m": 4.0,
+      "status": "injured",
+      "selected_by_pct": 0.6,
+      "ownership_pct": 0.6,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -9156,8 +9140,8 @@
       }
     },
     {
-      "id": 276,
-      "name": "Lo-Tutala",
+      "id": 275,
+      "name": "Cartwright",
       "team": "Hull City",
       "team_short": "HUL",
       "position": "GKP",
@@ -9177,8 +9161,8 @@
       }
     },
     {
-      "id": 275,
-      "name": "Cartwright",
+      "id": 276,
+      "name": "Lo-Tutala",
       "team": "Hull City",
       "team_short": "HUL",
       "position": "GKP",
@@ -9471,27 +9455,6 @@
       }
     },
     {
-      "id": 406,
-      "name": "Kovačić",
-      "team": "Man City",
-      "team_short": "MCI",
-      "position": "MID",
-      "price_m": 5.4,
-      "status": "fit",
-      "selected_by_pct": 0.1,
-      "ownership_pct": 0.1,
-      "ownership_tier": "punt",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
       "id": 81,
       "name": "Rodríguez",
       "team": "Bournemouth",
@@ -9597,6 +9560,48 @@
       }
     },
     {
+      "id": 241,
+      "name": "McNeil",
+      "team": "Crystal Palace",
+      "team_short": "CRY",
+      "position": "MID",
+      "price_m": 5.3,
+      "status": "fit",
+      "selected_by_pct": 0.1,
+      "ownership_pct": 0.1,
+      "ownership_tier": "punt",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
+      "id": 20,
+      "name": "Dowman",
+      "team": "Arsenal",
+      "team_short": "ARS",
+      "position": "MID",
+      "price_m": 5.3,
+      "status": "doubtful",
+      "selected_by_pct": 0.1,
+      "ownership_pct": 0.1,
+      "ownership_tier": "punt",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
       "id": 396,
       "name": "Vitor Reis",
       "team": "Man City",
@@ -9627,27 +9632,6 @@
       "status": "fit",
       "selected_by_pct": 0.1,
       "ownership_pct": 0.1,
-      "ownership_tier": "punt",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
-      "id": 422,
-      "name": "Mazraoui",
-      "team": "Man Utd",
-      "team_short": "MUN",
-      "position": "DEF",
-      "price_m": 4.4,
-      "status": "fit",
-      "selected_by_pct": 0.5,
-      "ownership_pct": 0.5,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -9795,6 +9779,27 @@
       "status": "fit",
       "selected_by_pct": 1.2,
       "ownership_pct": 1.2,
+      "ownership_tier": "punt",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
+      "id": 406,
+      "name": "Kovačić",
+      "team": "Man City",
+      "team_short": "MCI",
+      "position": "MID",
+      "price_m": 5.3,
+      "status": "fit",
+      "selected_by_pct": 0.1,
+      "ownership_pct": 0.1,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -10332,6 +10337,27 @@
       }
     },
     {
+      "id": 422,
+      "name": "Mazraoui",
+      "team": "Man Utd",
+      "team_short": "MUN",
+      "position": "DEF",
+      "price_m": 4.4,
+      "status": "doubtful",
+      "selected_by_pct": 0.5,
+      "ownership_pct": 0.5,
+      "ownership_tier": "punt",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
       "id": 130,
       "name": "Wieffer",
       "team": "Brighton",
@@ -10446,27 +10472,6 @@
       "status": "fit",
       "selected_by_pct": 0.3,
       "ownership_pct": 0.3,
-      "ownership_tier": "punt",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
-      "id": 595,
-      "name": "Gozo",
-      "team": "Crystal Palace",
-      "team_short": "CRY",
-      "position": "MID",
-      "price_m": 5.0,
-      "status": "fit",
-      "selected_by_pct": 0.0,
-      "ownership_pct": 0.0,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -10605,27 +10610,6 @@
       }
     },
     {
-      "id": 421,
-      "name": "Heaven",
-      "team": "Man Utd",
-      "team_short": "MUN",
-      "position": "DEF",
-      "price_m": 4.4,
-      "status": "fit",
-      "selected_by_pct": 0.3,
-      "ownership_pct": 0.3,
-      "ownership_tier": "punt",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
       "id": 285,
       "name": "McNair",
       "team": "Hull City",
@@ -10647,6 +10631,27 @@
       }
     },
     {
+      "id": 595,
+      "name": "Gozo",
+      "team": "Crystal Palace",
+      "team_short": "CRY",
+      "position": "MID",
+      "price_m": 4.9,
+      "status": "fit",
+      "selected_by_pct": 0.0,
+      "ownership_pct": 0.0,
+      "ownership_tier": "punt",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
       "id": 159,
       "name": "Caicedo",
       "team": "Chelsea",
@@ -10654,8 +10659,8 @@
       "position": "MID",
       "price_m": 5.3,
       "status": "doubtful",
-      "selected_by_pct": 1.1,
-      "ownership_pct": 1.1,
+      "selected_by_pct": 1.0,
+      "ownership_pct": 1.0,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -10677,6 +10682,27 @@
       "status": "injured",
       "selected_by_pct": 0.0,
       "ownership_pct": 0.0,
+      "ownership_tier": "punt",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
+      "id": 421,
+      "name": "Heaven",
+      "team": "Man Utd",
+      "team_short": "MUN",
+      "position": "DEF",
+      "price_m": 4.3,
+      "status": "fit",
+      "selected_by_pct": 0.3,
+      "ownership_pct": 0.3,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -10948,8 +10974,8 @@
       "position": "MID",
       "price_m": 4.4,
       "status": "fit",
-      "selected_by_pct": 7.4,
-      "ownership_pct": 7.4,
+      "selected_by_pct": 7.2,
+      "ownership_pct": 7.2,
       "ownership_tier": "differential",
       "owned": false,
       "predicted_points_per_gw": {
@@ -11116,8 +11142,8 @@
       "position": "DEF",
       "price_m": 4.3,
       "status": "injured",
-      "selected_by_pct": 0.8,
-      "ownership_pct": 0.8,
+      "selected_by_pct": 0.7,
+      "ownership_pct": 0.7,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -11139,27 +11165,6 @@
       "status": "fit",
       "selected_by_pct": 0.1,
       "ownership_pct": 0.1,
-      "ownership_tier": "punt",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
-      "id": 626,
-      "name": "Zepa",
-      "team": "Fulham",
-      "team_short": "FUL",
-      "position": "MID",
-      "price_m": 4.5,
-      "status": "fit",
-      "selected_by_pct": 0.3,
-      "ownership_pct": 0.3,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -11235,27 +11240,6 @@
       }
     },
     {
-      "id": 505,
-      "name": "Spence",
-      "team": "Spurs",
-      "team_short": "TOT",
-      "position": "DEF",
-      "price_m": 4.5,
-      "status": "unavailable",
-      "selected_by_pct": 0.2,
-      "ownership_pct": 0.2,
-      "ownership_tier": "punt",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
       "id": 507,
       "name": "Phillips",
       "team": "Spurs",
@@ -11277,15 +11261,15 @@
       }
     },
     {
-      "id": 621,
-      "name": "McAidoo",
-      "team": "Man City",
-      "team_short": "MCI",
-      "position": "MID",
+      "id": 505,
+      "name": "Spence",
+      "team": "Spurs",
+      "team_short": "TOT",
+      "position": "DEF",
       "price_m": 4.5,
-      "status": "fit",
-      "selected_by_pct": 0.1,
-      "ownership_pct": 0.1,
+      "status": "unavailable",
+      "selected_by_pct": 0.2,
+      "ownership_pct": 0.2,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -11340,8 +11324,8 @@
       }
     },
     {
-      "id": 23,
-      "name": "Fábio Vieira",
+      "id": 24,
+      "name": "Nelson",
       "team": "Arsenal",
       "team_short": "ARS",
       "position": "MID",
@@ -11361,8 +11345,8 @@
       }
     },
     {
-      "id": 24,
-      "name": "Nelson",
+      "id": 23,
+      "name": "Fábio Vieira",
       "team": "Arsenal",
       "team_short": "ARS",
       "position": "MID",
@@ -11391,6 +11375,27 @@
       "status": "fit",
       "selected_by_pct": 1.0,
       "ownership_pct": 1.0,
+      "ownership_tier": "punt",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
+      "id": 626,
+      "name": "Zepa",
+      "team": "Fulham",
+      "team_short": "FUL",
+      "position": "MID",
+      "price_m": 4.4,
+      "status": "fit",
+      "selected_by_pct": 0.3,
+      "ownership_pct": 0.3,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -11473,8 +11478,29 @@
       "position": "DEF",
       "price_m": 4.0,
       "status": "doubtful",
-      "selected_by_pct": 1.7,
-      "ownership_pct": 1.7,
+      "selected_by_pct": 1.6,
+      "ownership_pct": 1.6,
+      "ownership_tier": "punt",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
+      "id": 38,
+      "name": "A.García",
+      "team": "Aston Villa",
+      "team_short": "AVL",
+      "position": "DEF",
+      "price_m": 4.0,
+      "status": "fit",
+      "selected_by_pct": 1.5,
+      "ownership_pct": 1.5,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -11508,15 +11534,15 @@
       }
     },
     {
-      "id": 38,
-      "name": "A.García",
-      "team": "Aston Villa",
-      "team_short": "AVL",
-      "position": "DEF",
-      "price_m": 4.0,
+      "id": 621,
+      "name": "McAidoo",
+      "team": "Man City",
+      "team_short": "MCI",
+      "position": "MID",
+      "price_m": 4.4,
       "status": "fit",
-      "selected_by_pct": 1.5,
-      "ownership_pct": 1.5,
+      "selected_by_pct": 0.1,
+      "ownership_pct": 0.1,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -11697,27 +11723,6 @@
       }
     },
     {
-      "id": 221,
-      "name": "Drakes-Thomas",
-      "team": "Crystal Palace",
-      "team_short": "CRY",
-      "position": "MID",
-      "price_m": 4.5,
-      "status": "fit",
-      "selected_by_pct": 0.1,
-      "ownership_pct": 0.1,
-      "ownership_tier": "punt",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
       "id": 359,
       "name": "Gomez",
       "team": "Liverpool",
@@ -11781,15 +11786,15 @@
       }
     },
     {
-      "id": 488,
-      "name": "I.Sangaré",
-      "team": "Nott'm Forest",
-      "team_short": "NFO",
-      "position": "MID",
-      "price_m": 4.9,
-      "status": "fit",
-      "selected_by_pct": 0.4,
-      "ownership_pct": 0.4,
+      "id": 65,
+      "name": "J.Araujo",
+      "team": "Bournemouth",
+      "team_short": "BOU",
+      "position": "DEF",
+      "price_m": 4.4,
+      "status": "injured",
+      "selected_by_pct": 0.0,
+      "ownership_pct": 0.0,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -11802,13 +11807,13 @@
       }
     },
     {
-      "id": 65,
-      "name": "J.Araujo",
-      "team": "Bournemouth",
-      "team_short": "BOU",
+      "id": 146,
+      "name": "B.Badiashile",
+      "team": "Chelsea",
+      "team_short": "CHE",
       "position": "DEF",
-      "price_m": 4.4,
-      "status": "injured",
+      "price_m": 4.5,
+      "status": "unavailable",
       "selected_by_pct": 0.0,
       "ownership_pct": 0.0,
       "ownership_tier": "punt",
@@ -11844,15 +11849,15 @@
       }
     },
     {
-      "id": 146,
-      "name": "B.Badiashile",
-      "team": "Chelsea",
-      "team_short": "CHE",
-      "position": "DEF",
-      "price_m": 4.5,
-      "status": "unavailable",
-      "selected_by_pct": 0.0,
-      "ownership_pct": 0.0,
+      "id": 221,
+      "name": "Drakes-Thomas",
+      "team": "Crystal Palace",
+      "team_short": "CRY",
+      "position": "MID",
+      "price_m": 4.4,
+      "status": "fit",
+      "selected_by_pct": 0.1,
+      "ownership_pct": 0.1,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -11970,27 +11975,6 @@
       }
     },
     {
-      "id": 288,
-      "name": "Dowell",
-      "team": "Hull City",
-      "team_short": "HUL",
-      "position": "MID",
-      "price_m": 4.5,
-      "status": "fit",
-      "selected_by_pct": 0.3,
-      "ownership_pct": 0.3,
-      "ownership_tier": "punt",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
       "id": 654,
       "name": "Graham",
       "team": "Everton",
@@ -12054,27 +12038,6 @@
       }
     },
     {
-      "id": 339,
-      "name": "Longstaff",
-      "team": "Leeds",
-      "team_short": "LEE",
-      "position": "MID",
-      "price_m": 4.9,
-      "status": "fit",
-      "selected_by_pct": 0.1,
-      "ownership_pct": 0.1,
-      "ownership_tier": "punt",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
       "id": 440,
       "name": "Zirkzee",
       "team": "Man Utd",
@@ -12084,27 +12047,6 @@
       "status": "fit",
       "selected_by_pct": 0.4,
       "ownership_pct": 0.4,
-      "ownership_tier": "punt",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
-      "id": 543,
-      "name": "Diarra",
-      "team": "Sunderland",
-      "team_short": "SUN",
-      "position": "MID",
-      "price_m": 5.4,
-      "status": "injured",
-      "selected_by_pct": 0.0,
-      "ownership_pct": 0.0,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -12180,15 +12122,57 @@
       }
     },
     {
-      "id": 456,
-      "name": "J.Ramsey",
-      "team": "Newcastle",
-      "team_short": "NEW",
+      "id": 288,
+      "name": "Dowell",
+      "team": "Hull City",
+      "team_short": "HUL",
       "position": "MID",
-      "price_m": 4.9,
-      "status": "injured",
-      "selected_by_pct": 0.2,
-      "ownership_pct": 0.2,
+      "price_m": 4.4,
+      "status": "fit",
+      "selected_by_pct": 0.3,
+      "ownership_pct": 0.3,
+      "ownership_tier": "punt",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
+      "id": 488,
+      "name": "I.Sangaré",
+      "team": "Nott'm Forest",
+      "team_short": "NFO",
+      "position": "MID",
+      "price_m": 4.8,
+      "status": "fit",
+      "selected_by_pct": 0.4,
+      "ownership_pct": 0.4,
+      "ownership_tier": "punt",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
+      "id": 339,
+      "name": "Longstaff",
+      "team": "Leeds",
+      "team_short": "LEE",
+      "position": "MID",
+      "price_m": 4.8,
+      "status": "fit",
+      "selected_by_pct": 0.1,
+      "ownership_pct": 0.1,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -12306,8 +12290,8 @@
       }
     },
     {
-      "id": 665,
-      "name": "Mills",
+      "id": 666,
+      "name": "Thompson",
       "team": "Newcastle",
       "team_short": "NEW",
       "position": "MID",
@@ -12327,8 +12311,8 @@
       }
     },
     {
-      "id": 666,
-      "name": "Thompson",
+      "id": 665,
+      "name": "Mills",
       "team": "Newcastle",
       "team_short": "NEW",
       "position": "MID",
@@ -12390,15 +12374,15 @@
       }
     },
     {
-      "id": 34,
-      "name": "Pau",
-      "team": "Aston Villa",
-      "team_short": "AVL",
-      "position": "DEF",
-      "price_m": 4.5,
+      "id": 456,
+      "name": "J.Ramsey",
+      "team": "Newcastle",
+      "team_short": "NEW",
+      "position": "MID",
+      "price_m": 4.8,
       "status": "injured",
-      "selected_by_pct": 0.3,
-      "ownership_pct": 0.3,
+      "selected_by_pct": 0.2,
+      "ownership_pct": 0.2,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -12459,6 +12443,48 @@
       "team_short": "BHA",
       "position": "MID",
       "price_m": 5.8,
+      "status": "injured",
+      "selected_by_pct": 0.0,
+      "ownership_pct": 0.0,
+      "ownership_tier": "punt",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
+      "id": 34,
+      "name": "Pau",
+      "team": "Aston Villa",
+      "team_short": "AVL",
+      "position": "DEF",
+      "price_m": 4.4,
+      "status": "injured",
+      "selected_by_pct": 0.3,
+      "ownership_pct": 0.3,
+      "ownership_tier": "punt",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
+      "id": 543,
+      "name": "Diarra",
+      "team": "Sunderland",
+      "team_short": "SUN",
+      "position": "MID",
+      "price_m": 5.3,
       "status": "injured",
       "selected_by_pct": 0.0,
       "ownership_pct": 0.0,
@@ -12558,8 +12584,8 @@
       }
     },
     {
-      "id": 220,
-      "name": "Cardines",
+      "id": 205,
+      "name": "Sosa",
       "team": "Crystal Palace",
       "team_short": "CRY",
       "position": "DEF",
@@ -12579,8 +12605,8 @@
       }
     },
     {
-      "id": 205,
-      "name": "Sosa",
+      "id": 220,
+      "name": "Cardines",
       "team": "Crystal Palace",
       "team_short": "CRY",
       "position": "DEF",
@@ -12621,15 +12647,15 @@
       }
     },
     {
-      "id": 438,
-      "name": "Fletcher",
+      "id": 437,
+      "name": "Bendito Mantato",
       "team": "Man Utd",
       "team_short": "MUN",
       "position": "MID",
       "price_m": 4.4,
       "status": "fit",
-      "selected_by_pct": 0.3,
-      "ownership_pct": 0.3,
+      "selected_by_pct": 0.2,
+      "ownership_pct": 0.2,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -12642,15 +12668,15 @@
       }
     },
     {
-      "id": 437,
-      "name": "Bendito Mantato",
+      "id": 438,
+      "name": "Fletcher",
       "team": "Man Utd",
       "team_short": "MUN",
       "position": "MID",
       "price_m": 4.4,
       "status": "fit",
-      "selected_by_pct": 0.2,
-      "ownership_pct": 0.2,
+      "selected_by_pct": 0.3,
+      "ownership_pct": 0.3,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -12747,27 +12773,6 @@
       }
     },
     {
-      "id": 180,
-      "name": "Woolfenden",
-      "team": "Coventry City",
-      "team_short": "COV",
-      "position": "DEF",
-      "price_m": 4.0,
-      "status": "injured",
-      "selected_by_pct": 0.1,
-      "ownership_pct": 0.1,
-      "ownership_tier": "punt",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
       "id": 604,
       "name": "Cresswell",
       "team": "Leeds",
@@ -12817,8 +12822,8 @@
       "position": "FWD",
       "price_m": 4.5,
       "status": "fit",
-      "selected_by_pct": 5.5,
-      "ownership_pct": 5.5,
+      "selected_by_pct": 5.3,
+      "ownership_pct": 5.3,
       "ownership_tier": "differential",
       "owned": false,
       "predicted_points_per_gw": {
@@ -12957,6 +12962,27 @@
       }
     },
     {
+      "id": 180,
+      "name": "Woolfenden",
+      "team": "Coventry City",
+      "team_short": "COV",
+      "position": "DEF",
+      "price_m": 3.9,
+      "status": "injured",
+      "selected_by_pct": 0.1,
+      "ownership_pct": 0.1,
+      "ownership_tier": "punt",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
       "id": 177,
       "name": "Kesler-Hayden",
       "team": "Coventry City",
@@ -12964,8 +12990,8 @@
       "position": "DEF",
       "price_m": 3.9,
       "status": "injured",
-      "selected_by_pct": 0.0,
-      "ownership_pct": 0.0,
+      "selected_by_pct": 0.1,
+      "ownership_pct": 0.1,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -13209,27 +13235,6 @@
       }
     },
     {
-      "id": 410,
-      "name": "Monga",
-      "team": "Man City",
-      "team_short": "MCI",
-      "position": "MID",
-      "price_m": 4.9,
-      "status": "unavailable",
-      "selected_by_pct": 0.0,
-      "ownership_pct": 0.0,
-      "ownership_tier": "punt",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
       "id": 407,
       "name": "Echeverri",
       "team": "Man City",
@@ -13251,15 +13256,15 @@
       }
     },
     {
-      "id": 193,
-      "name": "Wright",
-      "team": "Coventry City",
-      "team_short": "COV",
-      "position": "FWD",
-      "price_m": 5.4,
-      "status": "injured",
-      "selected_by_pct": 0.1,
-      "ownership_pct": 0.1,
+      "id": 410,
+      "name": "Monga",
+      "team": "Man City",
+      "team_short": "MCI",
+      "position": "MID",
+      "price_m": 4.9,
+      "status": "unavailable",
+      "selected_by_pct": 0.0,
+      "ownership_pct": 0.0,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -13377,27 +13382,6 @@
       }
     },
     {
-      "id": 416,
-      "name": "De Ligt",
-      "team": "Man Utd",
-      "team_short": "MUN",
-      "position": "DEF",
-      "price_m": 5.0,
-      "status": "injured",
-      "selected_by_pct": 0.0,
-      "ownership_pct": 0.0,
-      "ownership_tier": "punt",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
       "id": 118,
       "name": "Igor",
       "team": "Brighton",
@@ -13405,27 +13389,6 @@
       "position": "DEF",
       "price_m": 4.5,
       "status": "unavailable",
-      "selected_by_pct": 0.0,
-      "ownership_pct": 0.0,
-      "ownership_tier": "punt",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
-      "id": 563,
-      "name": "Morita",
-      "team": "Hull City",
-      "team_short": "HUL",
-      "position": "MID",
-      "price_m": 5.0,
-      "status": "injured",
       "selected_by_pct": 0.0,
       "ownership_pct": 0.0,
       "ownership_tier": "punt",
@@ -13503,13 +13466,13 @@
       }
     },
     {
-      "id": 341,
-      "name": "Gnonto",
-      "team": "Leeds",
-      "team_short": "LEE",
-      "position": "MID",
-      "price_m": 5.0,
-      "status": "unavailable",
+      "id": 416,
+      "name": "De Ligt",
+      "team": "Man Utd",
+      "team_short": "MUN",
+      "position": "DEF",
+      "price_m": 4.9,
+      "status": "injured",
       "selected_by_pct": 0.0,
       "ownership_pct": 0.0,
       "ownership_tier": "punt",
@@ -13545,6 +13508,27 @@
       }
     },
     {
+      "id": 341,
+      "name": "Gnonto",
+      "team": "Leeds",
+      "team_short": "LEE",
+      "position": "MID",
+      "price_m": 5.0,
+      "status": "unavailable",
+      "selected_by_pct": 0.0,
+      "ownership_pct": 0.0,
+      "ownership_tier": "punt",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
       "id": 373,
       "name": "C.Jones",
       "team": "Liverpool",
@@ -13552,6 +13536,27 @@
       "position": "MID",
       "price_m": 5.5,
       "status": "unavailable",
+      "selected_by_pct": 0.0,
+      "ownership_pct": 0.0,
+      "ownership_tier": "punt",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
+      "id": 563,
+      "name": "Morita",
+      "team": "Hull City",
+      "team_short": "HUL",
+      "position": "MID",
+      "price_m": 4.9,
+      "status": "injured",
       "selected_by_pct": 0.0,
       "ownership_pct": 0.0,
       "ownership_tier": "punt",
@@ -13608,15 +13613,15 @@
       }
     },
     {
-      "id": 191,
-      "name": "Borges Rodrigues",
+      "id": 192,
+      "name": "Andrews",
       "team": "Coventry City",
       "team_short": "COV",
       "position": "MID",
       "price_m": 4.5,
       "status": "unavailable",
-      "selected_by_pct": 0.1,
-      "ownership_pct": 0.1,
+      "selected_by_pct": 0.3,
+      "ownership_pct": 0.3,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -13629,15 +13634,15 @@
       }
     },
     {
-      "id": 192,
-      "name": "Andrews",
+      "id": 191,
+      "name": "Borges Rodrigues",
       "team": "Coventry City",
       "team_short": "COV",
       "position": "MID",
       "price_m": 4.5,
       "status": "unavailable",
-      "selected_by_pct": 0.3,
-      "ownership_pct": 0.3,
+      "selected_by_pct": 0.1,
+      "ownership_pct": 0.1,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -13734,6 +13739,27 @@
       }
     },
     {
+      "id": 193,
+      "name": "Wright",
+      "team": "Coventry City",
+      "team_short": "COV",
+      "position": "FWD",
+      "price_m": 5.3,
+      "status": "injured",
+      "selected_by_pct": 0.1,
+      "ownership_pct": 0.1,
+      "ownership_tier": "punt",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
       "id": 360,
       "name": "Bradley",
       "team": "Liverpool",
@@ -13762,8 +13788,8 @@
       "position": "MID",
       "price_m": 4.5,
       "status": "fit",
-      "selected_by_pct": 1.2,
-      "ownership_pct": 1.2,
+      "selected_by_pct": 1.1,
+      "ownership_pct": 1.1,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -13839,27 +13865,6 @@
       }
     },
     {
-      "id": 217,
-      "name": "M.França",
-      "team": "Crystal Palace",
-      "team_short": "CRY",
-      "position": "MID",
-      "price_m": 4.9,
-      "status": "unavailable",
-      "selected_by_pct": 0.0,
-      "ownership_pct": 0.0,
-      "ownership_tier": "punt",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
       "id": 219,
       "name": "J.Rak-Sakyi",
       "team": "Crystal Palace",
@@ -13881,8 +13886,29 @@
       }
     },
     {
-      "id": 293,
-      "name": "Kamara",
+      "id": 217,
+      "name": "M.França",
+      "team": "Crystal Palace",
+      "team_short": "CRY",
+      "position": "MID",
+      "price_m": 4.9,
+      "status": "unavailable",
+      "selected_by_pct": 0.0,
+      "ownership_pct": 0.0,
+      "ownership_tier": "punt",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
+      "id": 296,
+      "name": "Akintola",
       "team": "Hull City",
       "team_short": "HUL",
       "position": "MID",
@@ -13902,8 +13928,8 @@
       }
     },
     {
-      "id": 296,
-      "name": "Akintola",
+      "id": 293,
+      "name": "Kamara",
       "team": "Hull City",
       "team_short": "HUL",
       "position": "MID",
@@ -14133,27 +14159,6 @@
       }
     },
     {
-      "id": 21,
-      "name": "Nørgaard",
-      "team": "Everton",
-      "team_short": "EVE",
-      "position": "MID",
-      "price_m": 4.9,
-      "status": "injured",
-      "selected_by_pct": 0.0,
-      "ownership_pct": 0.0,
-      "ownership_tier": "punt",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
       "id": 39,
       "name": "Nedeljkovic",
       "team": "Aston Villa",
@@ -14217,27 +14222,6 @@
       }
     },
     {
-      "id": 170,
-      "name": "Emegha",
-      "team": "Chelsea",
-      "team_short": "CHE",
-      "position": "FWD",
-      "price_m": 5.0,
-      "status": "injured",
-      "selected_by_pct": 0.1,
-      "ownership_pct": 0.1,
-      "ownership_tier": "punt",
-      "owned": false,
-      "predicted_points_per_gw": {
-        "gw6": null,
-        "gw7": null,
-        "gw8": null,
-        "gw9": null,
-        "gw10": null,
-        "gw11": null
-      }
-    },
-    {
       "id": 48,
       "name": "Onana",
       "team": "Aston Villa",
@@ -14259,13 +14243,13 @@
       }
     },
     {
-      "id": 135,
-      "name": "Yohanna",
+      "id": 133,
+      "name": "Watson",
       "team": "Brighton",
       "team_short": "BHA",
       "position": "MID",
-      "price_m": 4.9,
-      "status": "injured",
+      "price_m": 5.0,
+      "status": "unavailable",
       "selected_by_pct": 0.0,
       "ownership_pct": 0.0,
       "ownership_tier": "punt",
@@ -14322,13 +14306,13 @@
       }
     },
     {
-      "id": 133,
-      "name": "Watson",
-      "team": "Brighton",
-      "team_short": "BHA",
-      "position": "MID",
-      "price_m": 5.0,
-      "status": "unavailable",
+      "id": 475,
+      "name": "Savona",
+      "team": "Nott'm Forest",
+      "team_short": "NFO",
+      "position": "DEF",
+      "price_m": 4.5,
+      "status": "injured",
       "selected_by_pct": 0.0,
       "ownership_pct": 0.0,
       "ownership_tier": "punt",
@@ -14343,12 +14327,33 @@
       }
     },
     {
-      "id": 475,
-      "name": "Savona",
-      "team": "Nott'm Forest",
-      "team_short": "NFO",
-      "position": "DEF",
-      "price_m": 4.5,
+      "id": 170,
+      "name": "Emegha",
+      "team": "Chelsea",
+      "team_short": "CHE",
+      "position": "FWD",
+      "price_m": 4.9,
+      "status": "injured",
+      "selected_by_pct": 0.1,
+      "ownership_pct": 0.1,
+      "ownership_tier": "punt",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
+      "id": 21,
+      "name": "Nørgaard",
+      "team": "Everton",
+      "team_short": "EVE",
+      "position": "MID",
+      "price_m": 4.8,
       "status": "injured",
       "selected_by_pct": 0.0,
       "ownership_pct": 0.0,
@@ -14394,6 +14399,27 @@
       "status": "injured",
       "selected_by_pct": 0.2,
       "ownership_pct": 0.2,
+      "ownership_tier": "punt",
+      "owned": false,
+      "predicted_points_per_gw": {
+        "gw6": null,
+        "gw7": null,
+        "gw8": null,
+        "gw9": null,
+        "gw10": null,
+        "gw11": null
+      }
+    },
+    {
+      "id": 135,
+      "name": "Yohanna",
+      "team": "Brighton",
+      "team_short": "BHA",
+      "position": "MID",
+      "price_m": 4.8,
+      "status": "injured",
+      "selected_by_pct": 0.0,
+      "ownership_pct": 0.0,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -14616,13 +14642,13 @@
       }
     },
     {
-      "id": 433,
-      "name": "Ugarte",
+      "id": 436,
+      "name": "Collyer",
       "team": "Man Utd",
       "team_short": "MUN",
       "position": "MID",
       "price_m": 5.0,
-      "status": "injured",
+      "status": "unavailable",
       "selected_by_pct": 0.0,
       "ownership_pct": 0.0,
       "ownership_tier": "punt",
@@ -14637,13 +14663,13 @@
       }
     },
     {
-      "id": 436,
-      "name": "Collyer",
+      "id": 433,
+      "name": "Ugarte",
       "team": "Man Utd",
       "team_short": "MUN",
       "position": "MID",
       "price_m": 5.0,
-      "status": "unavailable",
+      "status": "injured",
       "selected_by_pct": 0.0,
       "ownership_pct": 0.0,
       "ownership_tier": "punt",
@@ -14763,8 +14789,8 @@
       }
     },
     {
-      "id": 322,
-      "name": "Al-Hamadi",
+      "id": 317,
+      "name": "Hirst",
       "team": "Ipswich Town",
       "team_short": "IPS",
       "position": "FWD",
@@ -14784,15 +14810,15 @@
       }
     },
     {
-      "id": 317,
-      "name": "Hirst",
+      "id": 322,
+      "name": "Al-Hamadi",
       "team": "Ipswich Town",
       "team_short": "IPS",
       "position": "FWD",
       "price_m": 5.0,
       "status": "unavailable",
-      "selected_by_pct": 0.1,
-      "ownership_pct": 0.1,
+      "selected_by_pct": 0.0,
+      "ownership_pct": 0.0,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {
@@ -15085,8 +15111,8 @@
       "position": "FWD",
       "price_m": 4.5,
       "status": "unavailable",
-      "selected_by_pct": 1.0,
-      "ownership_pct": 1.0,
+      "selected_by_pct": 0.9,
+      "ownership_pct": 0.9,
       "ownership_tier": "punt",
       "owned": false,
       "predicted_points_per_gw": {

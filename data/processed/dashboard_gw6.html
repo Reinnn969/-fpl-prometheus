@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FPL Predictions GW6</title>
+  <style>
+:root {
+  color-scheme: light dark;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --radius: 14px;
+
+  /* light (default) */
+  --bg: #eef1f5;
+  --card: #ffffff;
+  --card-2: #f7f9fb;
+  --text: #1a1a1a;
+  --muted: #5f6b7a;
+  --border: #dbe0e6;
+  --head-bg: #eceff3;
+  --strip: #f4f6f9;
+  --input-bg: #ffffff;
+
+  --accent: #2e7d32;
+  --accent-text: #ffffff;
+  --accent-soft: #e4f0e5;
+  --danger: #c0392b;
+  --danger-text: #ffffff;
+  --danger-soft: #fbeae9;
+  --warn: #e65100;
+  --warn-soft: #fff3e0;
+
+  --cap: #1565c0;
+  --vc: #c2410c;
+
+  --gk: #1565c0;
+  --def: #2e7d32;
+  --mid: #c2410c;
+  --fwd: #c62828;
+  --setp: #455a64;
+  --risk: #c0392b;
+  --pill-text: #ffffff;
+
+  --home-bg: #d7ecd7;
+  --home-text: #1f5c2a;
+  --away-bg: #f7d9d6;
+  --away-text: #8e3a30;
+
+  --pitch-a: #2f8f5b;
+  --pitch-b: #2a8555;
+  --pitch-line: rgba(255, 255, 255, .55);
+  --pbox-bg: #ffffff;
+  --pbox-border: #c9d3dc;
+  --pbox-pts: #0b6e4f;
+
+  --bar-before: #b6c2cc;
+  --bar-after: #2e7d32;
+  --shadow: 0 1px 3px rgba(20, 30, 40, .10);
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #eef1f5; --card: #ffffff; --card-2: #f7f9fb;
+    --text: #1a1a1a; --muted: #5f6b7a; --border: #dbe0e6;
+    --head-bg: #eceff3; --strip: #f4f6f9; --input-bg: #ffffff;
+    --accent: #2e7d32; --accent-text: #ffffff; --accent-soft: #e4f0e5;
+    --danger: #c0392b; --danger-text: #ffffff; --danger-soft: #fbeae9;
+    --warn: #e65100; --warn-soft: #fff3e0;
+    --cap: #1565c0; --vc: #c2410c;
+    --gk: #1565c0; --def: #2e7d32; --mid: #c2410c; --fwd: #c62828;
+    --setp: #455a64; --risk: #c0392b; --pill-text: #ffffff;
+    --home-bg: #d7ecd7; --home-text: #1f5c2a;
+    --away-bg: #f7d9d6; --away-text: #8e3a30;
+    --pitch-a: #2f8f5b; --pitch-b: #2a8555;
+    --pitch-line: rgba(255, 255, 255, .55);
+    --pbox-bg: #ffffff; --pbox-border: #c9d3dc; --pbox-pts: #0b6e4f;
+    --bar-before: #b6c2cc; --bar-after: #2e7d32;
+    --shadow: 0 1px 3px rgba(20, 30, 40, .10);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14171c;
+    --card: #20242b;
+    --card-2: #262b33;
+    --text: #e8ecf1;
+    --muted: #9aa7b6;
+    --border: #333a44;
+    --head-bg: #2c323b;
+    --strip: #242930;
+    --input-bg: #20242b;
+
+    --accent: #7fce84;
+    --accent-text: #0d1f0e;
+    --accent-soft: #203324;
+    --danger: #ff8f85;
+    --danger-text: #2a0f0d;
+    --danger-soft: #3a211f;
+    --warn: #ffb35c;
+    --warn-soft: #3a2c1c;
+
+    --cap: #8fc8ff;
+    --vc: #ffb35c;
+
+    --gk: #8fc8ff;
+    --def: #a4d9a7;
+    --mid: #ffb35c;
+    --fwd: #ff9b95;
+    --setp: #9fb2c2;
+    --risk: #ff8f85;
+    --pill-text: #0d1117;
+
+    --home-bg: #214b28; --home-text: #a4d9a7;
+    --away-bg: #52231f; --away-text: #ffb0ab;
+
+    --pitch-a: #20583c; --pitch-b: #1c4f36;
+    --pitch-line: rgba(255, 255, 255, .45);
+    --pbox-bg: #2c333d; --pbox-border: #414b58; --pbox-pts: #8ee3b4;
+
+    --bar-before: #4c5a68; --bar-after: #7fce84;
+    --shadow: 0 2px 6px rgba(0, 0, 0, .45);
+  }
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  padding: 14px;
+  font-size: 16px;
+  line-height: 1.45;
+}
+header h1 { margin: 0 0 6px 0; font-size: 24px; letter-spacing: -.3px; }
+header .sub { color: var(--muted); font-size: 14px; margin-bottom: 18px; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+.card h2 { font-size: 17px; margin: 0 0 12px 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.card h2 .tag {
+  font-size: 12px; font-weight: 600; color: var(--muted);
+  background: var(--card-2); border: 1px solid var(--border);
+  padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+}
+
+.metric { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.metric .stat {
+  background: var(--card-2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 8px 12px; font-size: 13px; color: var(--muted);
+}
+.metric .stat b { color: var(--text); font-size: 15px; }
+
+.chip-callout {
+  border-radius: var(--radius); padding: 14px 16px; margin-bottom: 16px;
+  font-size: 16px; font-weight: 700; line-height: 1.4;
+  border: 1px solid var(--border); box-shadow: var(--shadow);
+}
+.chip-callout.recommend { background: var(--accent-soft); border-color: var(--accent); }
+.chip-callout.next { background: var(--warn-soft); border-color: var(--warn); }
+.chip-callout .sub { display: block; font-weight: 400; font-size: 13px; margin-top: 4px; color: var(--muted); }
+
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th {
+  background: var(--head-bg); text-align: left; padding: 9px 10px;
+  font-size: 13px; color: var(--muted); white-space: nowrap; position: sticky; top: 0;
+}
+td { padding: 9px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+tr:nth-child(even) td { background: var(--strip); }
+td.num, th.num { text-align: right; }
+
+.pill {
+  display: inline-block; padding: 2px 9px; border-radius: 999px;
+  font-size: 12px; font-weight: 800; color: var(--pill-text); white-space: nowrap;
+}
+.pill.GK { background: var(--gk); }
+.pill.DEF { background: var(--def); }
+.pill.MID { background: var(--mid); }
+.pill.FWD { background: var(--fwd); }
+.pill.H { background: var(--home-bg); color: var(--home-text); }
+.pill.A { background: var(--away-bg); color: var(--away-text); }
+.pill.setp { background: var(--setp); }
+.pill.risk { background: var(--risk); }
+.pill.tier {
+  background: var(--card-2); border: 1px solid var(--border);
+  color: var(--muted); font-weight: 700; font-size: 10px;
+}
+
+.badge-c {
+  display: inline-block; min-width: 20px; text-align: center;
+  background: var(--cap); color: var(--pill-text); border-radius: 6px;
+  padding: 1px 5px; font-size: 11px; font-weight: 800;
+}
+.badge-vc { background: var(--vc); }
+
+ul { margin: 6px 0; padding-left: 20px; }
+li { margin: 4px 0; }
+code { background: var(--card-2); border: 1px solid var(--border); padding: 1px 6px; border-radius: 5px; font-size: 13px; }
+
+.grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+
+.pitch-wrap { display: block; width: 100%; overflow-x: auto; }
+.pitch { width: 100%; height: auto; display: block; }
+.pbench { display: flex; flex-wrap: wrap; gap: 10px; }
+.bcard {
+  background: var(--card-2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 7px 11px; font-size: 13px;
+  display: flex; gap: 8px; align-items: center;
+}
+.bcard .pts { font-weight: 800; color: var(--pbox-pts); }
+.bench-head {
+  font-size: 12px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase;
+  color: var(--muted); margin: 14px 0 8px 0;
+}
+
+.bars { margin-top: 12px; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 8px; font-size: 12px; color: var(--muted); }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -2px; }
+svg text { font-family: var(--font); }
+
+    .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+    .filters label { font-size: 12px; display: block; margin-bottom: 2px; color: var(--muted); }
+    .filters select, .filters input, .filters button {
+      font-size: 16px; padding: 8px; border: 1px solid var(--border);
+      border-radius: 8px; background: var(--input-bg); color: var(--text);
+    }
+    .filters .field { display: flex; flex-direction: column; }
+    .filters .price { display: flex; gap: 6px; align-items: flex-end; }
+    .filters button { background: var(--accent); color: var(--accent-text); border: none; cursor: pointer; font-weight: 600; }
+    .filters button.ghost { background: var(--setp); color: var(--pill-text); }
+    #count { font-size: 13px; color: var(--muted); margin: 8px 2px 8px 0; }
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { min-width: 640px; }
+    th { cursor: pointer; user-select: none; }
+    th .arrow { font-size: 11px; color: var(--muted); }
+    input::placeholder { color: var(--muted); opacity: .8; }
+</style>
+</head>
+<body>
+<header>
+  <h1>FPL Predictions — Gameweek 6</h1>
+  <div class="sub">Generated offline from the local model. All 667 players.</div>
+</header>
+
+<div class="card">
+  <div class="filters">
+    <div class="field">
+      <label for="pos">Position</label>
+      <select id="pos">
+        <option value="all" selected>All</option>
+        <option value="1">Goalkeeper</option>
+        <option value="2">Defender</option>
+        <option value="3">Midfielder</option>
+        <option value="4">Forward</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Price range (£m)</label>
+      <div class="price">
+        <input type="number" id="minPrice" min="0" step="0.1" placeholder="Min">
+        <input type="number" id="maxPrice" min="0" step="0.1" placeholder="Max">
+      </div>
+    </div>
+    <div class="field">
+      <label for="search">Search name / team</label>
+      <input type="text" id="search" placeholder="e.g. Haaland or Man City">
+    </div>
+    <div class="field">
+      <label>&nbsp;</label>
+      <button type="button" id="reset">Reset</button>
+    </div>
+  </div>
+  <div id="count"></div>
+  <div class="table-wrap">
+    <table id="tbl">
+      <thead>
+        <tr>
+          <th data-k="label">Position <span class="arrow"></span></th>
+          <th data-k="name">Player <span class="arrow"></span></th>
+          <th data-k="team">Team <span class="arrow"></span></th>
+          <th data-k="price" class="num">Price <span class="arrow"></span></th>
+          <th data-k="pred" class="num">Pred pts <span class="arrow"></span></th>
+          <th data-k="opp">Opponent <span class="arrow"></span></th>
+          <th data-k="ha">H/A <span class="arrow"></span></th>
+          <th data-k="pen">Pen <span class="arrow"></span></th>
+          <th data-k="fk">FK <span class="arrow"></span></th>
+          <th data-k="chance" class="num">Chance <span class="arrow"></span></th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+var DATA = [
+{pos:3, name:'B.Fernandes', team:'Man Utd', price:11.9, pred:6.57, opp:'Spurs', ha:'H', label:'MIDFIELDER', pen:1, fk:1, chance:null},
+{pos:4, name:'Haaland', team:'Man City', price:15.6, pred:6.48, opp:'Liverpool', ha:'A', label:'FORWARD', pen:1, fk:0, chance:null},
+{pos:3, name:'Saka', team:'Arsenal', price:9.6, pred:6.24, opp:'Leeds', ha:'H', label:'MIDFIELDER', pen:1, fk:0, chance:null},
+{pos:4, name:'Barry', team:'Everton', price:5.7, pred:5.3, opp:'Hull City', ha:'A', label:'FORWARD', pen:1, fk:0, chance:null},
+{pos:3, name:'Dewsbury-Hall', team:'Everton', price:6.6, pred:5.05, opp:'Hull City', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Mbeumo', team:'Man Utd', price:7.9, pred:5.03, opp:'Spurs', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Tarkowski', team:'Everton', price:6.2, pred:4.89, opp:'Hull City', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Cunha', team:'Man Utd', price:7.9, pred:4.82, opp:'Spurs', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Groß', team:'Brighton', price:5.9, pred:4.76, opp:'Sunderland', ha:'A', label:'MIDFIELDER', pen:1, fk:1, chance:null},
+{pos:3, name:'King', team:'Fulham', price:5.6, pred:4.7, opp:'Ipswich Town', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Branthwaite', team:'Everton', price:5.5, pred:4.58, opp:'Hull City', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Gibbs-White', team:'Nott&#39;m Forest', price:8.0, pred:4.58, opp:'Crystal Palace', ha:'A', label:'MIDFIELDER', pen:1, fk:1, chance:100.0},
+{pos:1, name:'Pickford', team:'Everton', price:5.5, pred:4.48, opp:'Hull City', ha:'A', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:2, name:'Gabriel', team:'Arsenal', price:8.0, pred:4.35, opp:'Leeds', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Hall', team:'Newcastle', price:5.3, pred:4.25, opp:'Coventry City', ha:'A', label:'DEFENDER', pen:0, fk:1, chance:null},
+{pos:2, name:'De Cuyper', team:'Brighton', price:5.0, pred:4.2, opp:'Sunderland', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Rogers', team:'Chelsea', price:7.8, pred:4.2, opp:'Bournemouth', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Ødegaard', team:'Arsenal', price:6.8, pred:4.13, opp:'Leeds', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'E.Le Fée', team:'Sunderland', price:5.7, pred:4.1, opp:'Brighton', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Barnes', team:'Newcastle', price:6.1, pred:4.08, opp:'Coventry City', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Botman', team:'Newcastle', price:5.0, pred:4.06, opp:'Coventry City', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Castagne', team:'Fulham', price:4.5, pred:4.04, opp:'Ipswich Town', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Bobb', team:'Fulham', price:5.5, pred:3.96, opp:'Ipswich Town', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Vuskovic', team:'Brighton', price:5.0, pred:3.96, opp:'Sunderland', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Maitland-Niles', team:'Everton', price:4.5, pred:3.95, opp:'Hull City', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:4, name:'Gonzalo', team:'Fulham', price:6.0, pred:3.94, opp:'Ipswich Town', ha:'A', label:'FORWARD', pen:1, fk:0, chance:null},
+{pos:3, name:'Szoboszlai', team:'Liverpool', price:6.9, pred:3.88, opp:'Man City', ha:'H', label:'MIDFIELDER', pen:1, fk:1, chance:null},
+{pos:1, name:'Horníček', team:'Newcastle', price:5.0, pred:3.88, opp:'Coventry City', ha:'A', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:4, name:'Thiago', team:'Brentford', price:7.8, pred:3.85, opp:'Aston Villa', ha:'A', label:'FORWARD', pen:1, fk:0, chance:null},
+{pos:3, name:'Tielemans', team:'Man Utd', price:5.8, pred:3.84, opp:'Spurs', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:100.0},
+{pos:2, name:'Thiaw', team:'Newcastle', price:5.0, pred:3.82, opp:'Coventry City', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Iwobi', team:'Fulham', price:5.4, pred:3.82, opp:'Ipswich Town', ha:'A', label:'MIDFIELDER', pen:0, fk:1, chance:null},
+{pos:3, name:'Schade', team:'Brentford', price:6.2, pred:3.79, opp:'Aston Villa', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Boscagli', team:'Brighton', price:4.5, pred:3.76, opp:'Sunderland', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:4, name:'Wissa', team:'Newcastle', price:6.2, pred:3.75, opp:'Coventry City', ha:'A', label:'FORWARD', pen:0, fk:0, chance:null},
+{pos:3, name:'George', team:'Everton', price:5.5, pred:3.69, opp:'Hull City', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Gomez', team:'Brighton', price:5.0, pred:3.69, opp:'Sunderland', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:1, name:'Leno', team:'Fulham', price:4.5, pred:3.67, opp:'Ipswich Town', ha:'A', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:1, name:'Verbruggen', team:'Brighton', price:4.5, pred:3.66, opp:'Sunderland', ha:'A', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:4, name:'Kostoulas', team:'Brighton', price:5.6, pred:3.66, opp:'Sunderland', ha:'A', label:'FORWARD', pen:0, fk:0, chance:null},
+{pos:4, name:'Isak', team:'Liverpool', price:9.1, pred:3.64, opp:'Man City', ha:'H', label:'FORWARD', pen:0, fk:0, chance:75.0},
+{pos:3, name:'Cherki', team:'Man City', price:7.8, pred:3.64, opp:'Liverpool', ha:'A', label:'MIDFIELDER', pen:0, fk:1, chance:null},
+{pos:3, name:'Yalcouyé', team:'Brighton', price:4.5, pred:3.63, opp:'Sunderland', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Sávio', team:'Spurs', price:6.5, pred:3.63, opp:'Man Utd', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:100.0},
+{pos:3, name:'Enciso', team:'Ipswich Town', price:5.5, pred:3.62, opp:'Fulham', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:100.0},
+{pos:1, name:'Tzolakis', team:'Hull City', price:4.7, pred:3.61, opp:'Everton', ha:'H', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:3, name:'Armstrong', team:'Everton', price:5.0, pred:3.59, opp:'Hull City', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:100.0},
+{pos:3, name:'Belloumi', team:'Hull City', price:5.1, pred:3.58, opp:'Everton', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Bassey', team:'Fulham', price:4.5, pred:3.57, opp:'Ipswich Town', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:1, name:'Raya', team:'Arsenal', price:6.1, pred:3.57, opp:'Leeds', ha:'H', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:3, name:'Wirtz', team:'Liverpool', price:7.3, pred:3.55, opp:'Man City', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Rudoni', team:'Coventry City', price:4.9, pred:3.54, opp:'Newcastle', ha:'H', label:'MIDFIELDER', pen:0, fk:1, chance:100.0},
+{pos:2, name:'Davis', team:'Ipswich Town', price:4.0, pred:3.54, opp:'Fulham', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Robinson', team:'Fulham', price:4.5, pred:3.52, opp:'Ipswich Town', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Mitchell', team:'Crystal Palace', price:4.5, pred:3.48, opp:'Nott&#39;m Forest', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:4, name:'Emersonn', team:'Ipswich Town', price:5.5, pred:3.47, opp:'Fulham', ha:'H', label:'FORWARD', pen:0, fk:0, chance:100.0},
+{pos:3, name:'Willock', team:'Newcastle', price:5.0, pred:3.45, opp:'Coventry City', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Garner', team:'Everton', price:6.0, pred:3.44, opp:'Hull City', ha:'A', label:'MIDFIELDER', pen:0, fk:1, chance:100.0},
+{pos:3, name:'Xhaka', team:'Sunderland', price:5.5, pred:3.44, opp:'Brighton', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Calafiori', team:'Arsenal', price:5.9, pred:3.44, opp:'Leeds', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Lewis-Potter', team:'Brentford', price:5.5, pred:3.42, opp:'Aston Villa', ha:'A', label:'MIDFIELDER', pen:0, fk:1, chance:null},
+{pos:3, name:'Tavernier', team:'Bournemouth', price:6.1, pred:3.42, opp:'Chelsea', ha:'A', label:'MIDFIELDER', pen:0, fk:1, chance:null},
+{pos:3, name:'Ayari', team:'Brighton', price:5.4, pred:3.41, opp:'Sunderland', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:100.0},
+{pos:1, name:'Lammens', team:'Man Utd', price:4.9, pred:3.35, opp:'Spurs', ha:'H', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:1, name:'Kelleher', team:'Brentford', price:5.0, pred:3.33, opp:'Aston Villa', ha:'A', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:4, name:'Havertz', team:'Arsenal', price:7.6, pred:3.33, opp:'Leeds', ha:'H', label:'FORWARD', pen:0, fk:0, chance:75.0},
+{pos:3, name:'Palmer', team:'Chelsea', price:9.7, pred:3.31, opp:'Bournemouth', ha:'H', label:'MIDFIELDER', pen:1, fk:0, chance:75.0},
+{pos:3, name:'Neto', team:'Chelsea', price:6.5, pred:3.29, opp:'Bournemouth', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Affengruber', team:'Fulham', price:4.5, pred:3.28, opp:'Ipswich Town', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:4, name:'McBurnie', team:'Hull City', price:5.5, pred:3.28, opp:'Everton', ha:'H', label:'FORWARD', pen:1, fk:0, chance:null},
+{pos:3, name:'Charles', team:'Fulham', price:5.0, pred:3.24, opp:'Ipswich Town', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Andrés', team:'Brighton', price:5.5, pred:3.22, opp:'Sunderland', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Johnson', team:'Everton', price:5.9, pred:3.22, opp:'Hull City', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Kamada', team:'Crystal Palace', price:5.0, pred:3.2, opp:'Nott&#39;m Forest', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Rashford', team:'Man Utd', price:7.0, pred:3.2, opp:'Spurs', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:75.0},
+{pos:3, name:'Buendía', team:'Aston Villa', price:5.9, pred:3.19, opp:'Brentford', ha:'H', label:'MIDFIELDER', pen:1, fk:1, chance:null},
+{pos:2, name:'Ajayi', team:'Hull City', price:4.2, pred:3.18, opp:'Everton', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:100.0},
+{pos:2, name:'Guéhi', team:'Man City', price:6.0, pred:3.17, opp:'Liverpool', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Mukiele', team:'Sunderland', price:5.4, pred:3.17, opp:'Brighton', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:100.0},
+{pos:2, name:'Dasilva', team:'Coventry City', price:4.0, pred:3.15, opp:'Newcastle', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Semenyo', team:'Man City', price:8.4, pred:3.15, opp:'Liverpool', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:75.0},
+{pos:2, name:'Thomas', team:'Coventry City', price:4.0, pred:3.14, opp:'Newcastle', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Egan', team:'Hull City', price:4.1, pred:3.13, opp:'Everton', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Richards', team:'Crystal Palace', price:4.9, pred:3.13, opp:'Nott&#39;m Forest', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Wharton', team:'Crystal Palace', price:5.4, pred:3.13, opp:'Nott&#39;m Forest', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:100.0},
+{pos:3, name:'Grealish', team:'Everton', price:6.5, pred:3.13, opp:'Hull City', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:100.0},
+{pos:2, name:'Giles', team:'Hull City', price:4.0, pred:3.12, opp:'Everton', ha:'H', label:'DEFENDER', pen:0, fk:1, chance:null},
+{pos:3, name:'Barcola', team:'Liverpool', price:8.0, pred:3.1, opp:'Man City', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:4, name:'Brobbey', team:'Sunderland', price:5.7, pred:3.1, opp:'Brighton', ha:'H', label:'FORWARD', pen:0, fk:0, chance:75.0},
+{pos:3, name:'Yeremy', team:'Crystal Palace', price:5.5, pred:3.09, opp:'Nott&#39;m Forest', ha:'H', label:'MIDFIELDER', pen:0, fk:1, chance:null},
+{pos:2, name:'Gvardiol', team:'Man City', price:5.7, pred:3.09, opp:'Liverpool', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:1, name:'Rushworth', team:'Coventry City', price:4.5, pred:3.08, opp:'Newcastle', ha:'H', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:3, name:'Enzo', team:'Man City', price:6.9, pred:3.07, opp:'Liverpool', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:1, name:'Suzuki', team:'Aston Villa', price:5.0, pred:3.07, opp:'Brentford', ha:'H', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:2, name:'Virgil', team:'Liverpool', price:6.5, pred:3.06, opp:'Man City', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Slater', team:'Hull City', price:4.5, pred:3.05, opp:'Everton', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:4, name:'N.Jackson', team:'Aston Villa', price:6.5, pred:3.05, opp:'Brentford', ha:'H', label:'FORWARD', pen:0, fk:0, chance:null},
+{pos:2, name:'Dalot', team:'Man Utd', price:4.9, pred:3.05, opp:'Spurs', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Ndiaye', team:'Man City', price:5.8, pred:3.03, opp:'Liverpool', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:1, name:'Donnarumma', team:'Man City', price:5.5, pred:3.0, opp:'Liverpool', ha:'A', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:3, name:'McAtee', team:'Nott&#39;m Forest', price:5.5, pred:2.98, opp:'Crystal Palace', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Timber', team:'Crystal Palace', price:5.0, pred:2.98, opp:'Nott&#39;m Forest', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Stach', team:'Leeds', price:6.0, pred:2.97, opp:'Arsenal', ha:'A', label:'MIDFIELDER', pen:0, fk:1, chance:null},
+{pos:2, name:'Murillo', team:'Nott&#39;m Forest', price:5.5, pred:2.96, opp:'Crystal Palace', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:100.0},
+{pos:4, name:'João Pedro', team:'Chelsea', price:7.7, pred:2.95, opp:'Bournemouth', ha:'H', label:'FORWARD', pen:0, fk:0, chance:75.0},
+{pos:3, name:'Anthony', team:'Brentford', price:5.9, pred:2.94, opp:'Aston Villa', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:4, name:'Marmoush', team:'Spurs', price:7.0, pred:2.93, opp:'Man Utd', ha:'A', label:'FORWARD', pen:0, fk:0, chance:null},
+{pos:3, name:'Anderson', team:'Man City', price:6.3, pred:2.92, opp:'Liverpool', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:100.0},
+{pos:2, name:'Maguire', team:'Man Utd', price:4.8, pred:2.92, opp:'Spurs', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:3, name:'McGinn', team:'Aston Villa', price:5.4, pred:2.91, opp:'Brentford', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:2, name:'F.Kadıoğlu', team:'Brighton', price:4.4, pred:2.91, opp:'Sunderland', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:100.0},
+{pos:3, name:'Rice', team:'Arsenal', price:7.4, pred:2.9, opp:'Leeds', ha:'H', label:'MIDFIELDER', pen:0, fk:1, chance:75.0},
+{pos:3, name:'Janelt', team:'Brentford', price:5.0, pred:2.9, opp:'Aston Villa', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Berge', team:'Fulham', price:4.9, pred:2.89, opp:'Ipswich Town', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Manzambi', team:'Aston Villa', price:5.9, pred:2.89, opp:'Brentford', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:100.0},
+{pos:1, name:'Sels', team:'Nott&#39;m Forest', price:5.0, pred:2.89, opp:'Crystal Palace', ha:'A', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:2, name:'N.Williams', team:'Nott&#39;m Forest', price:5.0, pred:2.88, opp:'Crystal Palace', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:1, name:'Benitez', team:'Crystal Palace', price:4.5, pred:2.87, opp:'Nott&#39;m Forest', ha:'H', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:1, name:'Roefs', team:'Sunderland', price:4.9, pred:2.87, opp:'Brighton', ha:'H', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:2, name:'Meunier', team:'Sunderland', price:4.5, pred:2.87, opp:'Brighton', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:100.0},
+{pos:1, name:'Martinez', team:'Chelsea', price:5.0, pred:2.85, opp:'Bournemouth', ha:'H', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:4, name:'Strand Larsen', team:'Crystal Palace', price:6.0, pred:2.84, opp:'Nott&#39;m Forest', ha:'H', label:'FORWARD', pen:0, fk:0, chance:null},
+{pos:2, name:'Hill', team:'Bournemouth', price:5.5, pred:2.83, opp:'Chelsea', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Mykolenko', team:'Everton', price:4.6, pred:2.83, opp:'Hull City', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:75.0},
+{pos:4, name:'Evanilson', team:'Bournemouth', price:6.0, pred:2.82, opp:'Chelsea', ha:'A', label:'FORWARD', pen:0, fk:0, chance:null},
+{pos:2, name:'Martinez', team:'Man Utd', price:4.9, pred:2.82, opp:'Spurs', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:100.0},
+{pos:2, name:'Rúben', team:'Man City', price:5.5, pred:2.82, opp:'Liverpool', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Kamara', team:'Aston Villa', price:5.0, pred:2.8, opp:'Brentford', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:100.0},
+{pos:1, name:'A.Becker', team:'Liverpool', price:5.5, pred:2.8, opp:'Man City', ha:'H', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:3, name:'Mainoo', team:'Man Utd', price:5.5, pred:2.79, opp:'Spurs', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:75.0},
+{pos:4, name:'Calvert-Lewin', team:'Leeds', price:6.0, pred:2.78, opp:'Arsenal', ha:'A', label:'FORWARD', pen:1, fk:0, chance:null},
+{pos:2, name:'Mendy', team:'Hull City', price:4.1, pred:2.77, opp:'Everton', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:100.0},
+{pos:2, name:'Ajer', team:'Brentford', price:4.5, pred:2.75, opp:'Aston Villa', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:1, name:'Trafford', team:'Leeds', price:5.0, pred:2.72, opp:'Arsenal', ha:'A', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:2, name:'Pinnock', team:'Coventry City', price:4.5, pred:2.72, opp:'Newcastle', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Shaw', team:'Man Utd', price:4.3, pred:2.71, opp:'Spurs', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:100.0},
+{pos:3, name:'Palacios', team:'Fulham', price:5.4, pred:2.71, opp:'Ipswich Town', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Rayan', team:'Bournemouth', price:6.3, pred:2.7, opp:'Chelsea', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Khalaili', team:'Crystal Palace', price:5.0, pred:2.67, opp:'Nott&#39;m Forest', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:75.0},
+{pos:2, name:'Lacroix', team:'Chelsea', price:5.9, pred:2.66, opp:'Bournemouth', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:1, name:'Scherpen', team:'Ipswich Town', price:4.5, pred:2.64, opp:'Fulham', ha:'H', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:3, name:'Gakpo', team:'Liverpool', price:7.2, pred:2.63, opp:'Man City', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:75.0},
+{pos:2, name:'Canvot', team:'Crystal Palace', price:4.8, pred:2.62, opp:'Nott&#39;m Forest', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Bogle', team:'Leeds', price:4.6, pred:2.61, opp:'Arsenal', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:3, name:'M.Sangaré', team:'Brentford', price:5.6, pred:2.6, opp:'Aston Villa', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:1, name:'Kinsky', team:'Spurs', price:4.5, pred:2.59, opp:'Man Utd', ha:'A', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:2, name:'Truffert', team:'Bournemouth', price:5.4, pred:2.57, opp:'Chelsea', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:2, name:'O&#39;Shea', team:'Ipswich Town', price:4.0, pred:2.57, opp:'Fulham', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Coyle', team:'Hull City', price:4.0, pred:2.56, opp:'Everton', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:100.0},
+{pos:3, name:'Tonali', team:'Spurs', price:5.3, pred:2.56, opp:'Man Utd', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:100.0},
+{pos:3, name:'Bruno G.', team:'Arsenal', price:6.7, pred:2.54, opp:'Leeds', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:100.0},
+{pos:2, name:'Lindelöf', team:'Aston Villa', price:4.5, pred:2.54, opp:'Brentford', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Silva', team:'Bournemouth', price:5.0, pred:2.53, opp:'Chelsea', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:1, name:'Travers', team:'Everton', price:5.0, pred:2.52, opp:'Hull City', ha:'A', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:3, name:'Palacios', team:'Ipswich Town', price:5.0, pred:2.5, opp:'Fulham', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Schuster', team:'Brentford', price:4.5, pred:2.5, opp:'Aston Villa', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:1, name:'Pope', team:'Newcastle', price:4.9, pred:2.5, opp:'Coventry City', ha:'A', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:2, name:'Andersen', team:'Fulham', price:5.0, pred:2.48, opp:'Ipswich Town', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:100.0},
+{pos:3, name:'Clarke', team:'Ipswich Town', price:5.4, pred:2.48, opp:'Fulham', ha:'H', label:'MIDFIELDER', pen:1, fk:0, chance:null},
+{pos:3, name:'N.Angulo', team:'Sunderland', price:5.0, pred:2.48, opp:'Brighton', ha:'H', label:'MIDFIELDER', pen:0, fk:1, chance:null},
+{pos:3, name:'Cho', team:'Hull City', price:5.0, pred:2.47, opp:'Everton', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Grimes', team:'Coventry City', price:4.9, pred:2.47, opp:'Newcastle', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Kayode', team:'Brentford', price:4.6, pred:2.46, opp:'Aston Villa', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:4, name:'Delap', team:'Nott&#39;m Forest', price:5.6, pred:2.46, opp:'Crystal Palace', ha:'A', label:'FORWARD', pen:0, fk:0, chance:null},
+{pos:2, name:'J.Timber', team:'Arsenal', price:6.5, pred:2.45, opp:'Leeds', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:100.0},
+{pos:3, name:'Tzolis', team:'Arsenal', price:6.3, pred:2.45, opp:'Leeds', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:75.0},
+{pos:3, name:'Ndoye', team:'Nott&#39;m Forest', price:5.5, pred:2.44, opp:'Crystal Palace', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'J.Murphy', team:'Newcastle', price:5.9, pred:2.43, opp:'Coventry City', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Munoz', team:'Liverpool', price:6.5, pred:2.42, opp:'Man City', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Diop', team:'Ipswich Town', price:4.0, pred:2.41, opp:'Fulham', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:1, name:'Petrović', team:'Bournemouth', price:4.5, pred:2.41, opp:'Chelsea', ha:'A', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:3, name:'Bentancur', team:'Spurs', price:5.5, pred:2.4, opp:'Man Utd', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Van de Ven', team:'Spurs', price:5.0, pred:2.4, opp:'Man Utd', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:100.0},
+{pos:4, name:'Fernandez-Pardo', team:'Newcastle', price:6.0, pred:2.38, opp:'Coventry City', ha:'A', label:'FORWARD', pen:0, fk:0, chance:null},
+{pos:3, name:'Lukić', team:'Ipswich Town', price:4.9, pred:2.38, opp:'Fulham', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Steur', team:'Newcastle', price:4.9, pred:2.36, opp:'Coventry City', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Muharemović', team:'Leeds', price:5.0, pred:2.36, opp:'Arsenal', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Mings', team:'Aston Villa', price:4.5, pred:2.34, opp:'Brentford', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Robertson', team:'Spurs', price:4.4, pred:2.34, opp:'Man Utd', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Araujo', team:'Liverpool', price:5.4, pred:2.33, opp:'Man City', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Thomas', team:'Hull City', price:5.5, pred:2.33, opp:'Everton', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:1, name:'King', team:'Everton', price:4.5, pred:2.32, opp:'Hull City', ha:'A', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:2, name:'Fofana', team:'Chelsea', price:5.0, pred:2.32, opp:'Bournemouth', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:100.0},
+{pos:1, name:'Gillespie', team:'Newcastle', price:4.5, pred:2.32, opp:'Coventry City', ha:'A', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:3, name:'L.Miley', team:'Newcastle', price:5.5, pred:2.31, opp:'Coventry City', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:75.0},
+{pos:2, name:'Schär', team:'Newcastle', price:4.9, pred:2.31, opp:'Coventry City', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:100.0},
+{pos:3, name:'Sadiki', team:'Sunderland', price:4.9, pred:2.31, opp:'Brighton', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Mfuni', team:'Coventry City', price:4.0, pred:2.31, opp:'Newcastle', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:1, name:'Walton', team:'Ipswich Town', price:4.4, pred:2.3, opp:'Fulham', ha:'H', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:4, name:'Nketiah', team:'Crystal Palace', price:5.5, pred:2.29, opp:'Nott&#39;m Forest', ha:'H', label:'FORWARD', pen:0, fk:0, chance:100.0},
+{pos:2, name:'Danso', team:'Sunderland', price:5.0, pred:2.27, opp:'Brighton', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Barkley', team:'Aston Villa', price:5.0, pred:2.27, opp:'Brentford', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:4, name:'Flemming', team:'Ipswich Town', price:5.5, pred:2.27, opp:'Fulham', ha:'H', label:'FORWARD', pen:0, fk:0, chance:null},
+{pos:2, name:'Muñoz', team:'Nott&#39;m Forest', price:5.4, pred:2.25, opp:'Crystal Palace', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Schlager', team:'Nott&#39;m Forest', price:5.0, pred:2.25, opp:'Crystal Palace', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:1, name:'Steele', team:'Brighton', price:4.0, pred:2.24, opp:'Sunderland', ha:'A', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:3, name:'Mason-Clark', team:'Coventry City', price:5.3, pred:2.23, opp:'Newcastle', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:100.0},
+{pos:1, name:'Lecomte', team:'Fulham', price:4.0, pred:2.23, opp:'Ipswich Town', ha:'A', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:2, name:'Kerkez', team:'Liverpool', price:5.3, pred:2.22, opp:'Man City', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Kudus', team:'Spurs', price:6.5, pred:2.22, opp:'Man Utd', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:100.0},
+{pos:3, name:'Touré', team:'Newcastle', price:5.8, pred:2.21, opp:'Coventry City', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Van Hecke', team:'Spurs', price:4.9, pred:2.2, opp:'Man Utd', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:75.0},
+{pos:3, name:'Lewis-Skelly', team:'Arsenal', price:5.4, pred:2.18, opp:'Leeds', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'N.Gonzalez', team:'Newcastle', price:5.5, pred:2.18, opp:'Coventry City', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:100.0},
+{pos:2, name:'White', team:'Arsenal', price:5.5, pred:2.18, opp:'Leeds', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:75.0},
+{pos:2, name:'Justin', team:'Leeds', price:4.5, pred:2.18, opp:'Arsenal', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Mac Allister', team:'Liverpool', price:5.4, pred:2.17, opp:'Man City', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:1, name:'Matthews', team:'Crystal Palace', price:4.0, pred:2.17, opp:'Nott&#39;m Forest', ha:'H', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:2, name:'Matheus N.', team:'Man City', price:5.9, pred:2.17, opp:'Liverpool', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:100.0},
+{pos:1, name:'Meslier', team:'Arsenal', price:4.9, pred:2.16, opp:'Leeds', ha:'H', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:1, name:'Arrizabalaga', team:'Arsenal', price:4.9, pred:2.16, opp:'Leeds', ha:'H', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:3, name:'Hackney', team:'Everton', price:5.4, pred:2.16, opp:'Hull City', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:100.0},
+{pos:2, name:'Ballard', team:'Sunderland', price:4.9, pred:2.15, opp:'Brighton', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:75.0},
+{pos:2, name:'Chilwell', team:'Crystal Palace', price:4.5, pred:2.15, opp:'Nott&#39;m Forest', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Dunk', team:'Brighton', price:4.5, pred:2.14, opp:'Sunderland', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:75.0},
+{pos:3, name:'O.Dango', team:'Brentford', price:6.3, pred:2.14, opp:'Aston Villa', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:1, name:'Phillips', team:'Hull City', price:4.0, pred:2.13, opp:'Everton', ha:'H', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:3, name:'Stroud', team:'Hull City', price:5.0, pred:2.13, opp:'Everton', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Onyeka', team:'Coventry City', price:4.9, pred:2.12, opp:'Newcastle', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:100.0},
+{pos:2, name:'Mosquera', team:'Arsenal', price:5.3, pred:2.12, opp:'Leeds', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:100.0},
+{pos:4, name:'Isidor', team:'Sunderland', price:5.5, pred:2.11, opp:'Brighton', ha:'H', label:'FORWARD', pen:0, fk:0, chance:null},
+{pos:4, name:'Igor Jesus', team:'Nott&#39;m Forest', price:5.8, pred:2.11, opp:'Crystal Palace', ha:'A', label:'FORWARD', pen:0, fk:0, chance:null},
+{pos:3, name:'Okafor', team:'Leeds', price:5.8, pred:2.1, opp:'Arsenal', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Gourna-Douath', team:'Hull City', price:5.0, pred:2.1, opp:'Everton', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:1, name:'Wilson', team:'Coventry City', price:4.4, pred:2.09, opp:'Newcastle', ha:'H', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:2, name:'O&#39;Brien', team:'Everton', price:4.8, pred:2.09, opp:'Hull City', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Lavia', team:'Chelsea', price:5.0, pred:2.07, opp:'Bournemouth', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Chavarria', team:'Chelsea', price:4.9, pred:2.06, opp:'Bournemouth', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:4, name:'Gyökeres', team:'Arsenal', price:7.1, pred:2.06, opp:'Leeds', ha:'H', label:'FORWARD', pen:0, fk:0, chance:null},
+{pos:3, name:'Dorgu', team:'Man Utd', price:5.8, pred:2.05, opp:'Spurs', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:75.0},
+{pos:2, name:'Keane', team:'Everton', price:4.8, pred:2.05, opp:'Hull City', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:1, name:'Button', team:'Ipswich Town', price:4.0, pred:2.04, opp:'Fulham', ha:'H', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:1, name:'Palmer', team:'Ipswich Town', price:4.0, pred:2.04, opp:'Fulham', ha:'H', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:3, name:'Tel', team:'Spurs', price:5.7, pred:2.03, opp:'Man Utd', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Maeda', team:'Ipswich Town', price:5.3, pred:2.03, opp:'Fulham', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Doku', team:'Man City', price:7.4, pred:2.02, opp:'Liverpool', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:100.0},
+{pos:2, name:'Sessegnon', team:'Fulham', price:4.3, pred:2.02, opp:'Ipswich Town', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:100.0},
+{pos:3, name:'Yirenkyi', team:'Coventry City', price:4.8, pred:2.02, opp:'Newcastle', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Colwill', team:'Chelsea', price:4.8, pred:2.01, opp:'Bournemouth', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Ampadu', team:'Leeds', price:5.4, pred:2.01, opp:'Arsenal', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:1, name:'Penders', team:'Chelsea', price:4.4, pred:2.01, opp:'Bournemouth', ha:'H', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:2, name:'Herrington', team:'Hull City', price:4.0, pred:2.01, opp:'Everton', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Wan-Bissaka', team:'Aston Villa', price:4.5, pred:2.01, opp:'Brentford', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Reinildo', team:'Sunderland', price:4.4, pred:2.01, opp:'Brighton', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:100.0},
+{pos:1, name:'Bentley', team:'Coventry City', price:4.0, pred:2.01, opp:'Newcastle', ha:'H', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:3, name:'Tchaouna', team:'Coventry City', price:5.4, pred:2.0, opp:'Newcastle', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Ahanor', team:'Crystal Palace', price:4.5, pred:2.0, opp:'Nott&#39;m Forest', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Yarmoliuk', team:'Brentford', price:4.8, pred:2.0, opp:'Aston Villa', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:4, name:'Thomas-Asante', team:'Coventry City', price:5.0, pred:1.99, opp:'Newcastle', ha:'H', label:'FORWARD', pen:0, fk:0, chance:null},
+{pos:3, name:'Fernandes', team:'Spurs', price:5.7, pred:1.99, opp:'Man Utd', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Sarr', team:'Crystal Palace', price:6.2, pred:1.98, opp:'Nott&#39;m Forest', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:100.0},
+{pos:3, name:'Dibling', team:'Everton', price:5.4, pred:1.98, opp:'Hull City', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Svoboda', team:'Brighton', price:5.0, pred:1.98, opp:'Sunderland', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Costinha', team:'Brighton', price:4.5, pred:1.98, opp:'Sunderland', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:2, name:'J.Cuenca', team:'Fulham', price:4.5, pred:1.97, opp:'Ipswich Town', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:1, name:'Ellborg', team:'Sunderland', price:4.4, pred:1.97, opp:'Brighton', ha:'H', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:3, name:'Damsgaard', team:'Brentford', price:5.4, pred:1.97, opp:'Aston Villa', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:75.0},
+{pos:3, name:'Adams', team:'Bournemouth', price:5.0, pred:1.97, opp:'Chelsea', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:100.0},
+{pos:2, name:'Konsa', team:'Arsenal', price:4.6, pred:1.95, opp:'Leeds', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:75.0},
+{pos:2, name:'Yoro', team:'Man Utd', price:4.8, pred:1.95, opp:'Spurs', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:1, name:'Wright', team:'Aston Villa', price:4.0, pred:1.94, opp:'Brentford', ha:'H', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:3, name:'George Hemmings', team:'Aston Villa', price:4.5, pred:1.94, opp:'Brentford', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Estêvão', team:'Chelsea', price:6.3, pred:1.93, opp:'Bournemouth', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Cash', team:'Aston Villa', price:4.4, pred:1.92, opp:'Brentford', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:100.0},
+{pos:2, name:'Tete', team:'Fulham', price:4.4, pred:1.92, opp:'Ipswich Town', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:100.0},
+{pos:3, name:'Crooks', team:'Hull City', price:4.4, pred:1.92, opp:'Everton', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:100.0},
+{pos:2, name:'Diomande', team:'Nott&#39;m Forest', price:5.4, pred:1.92, opp:'Crystal Palace', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Jair Cunha', team:'Nott&#39;m Forest', price:4.5, pred:1.91, opp:'Crystal Palace', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:100.0},
+{pos:3, name:'Eze', team:'Arsenal', price:6.2, pred:1.91, opp:'Leeds', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Hato', team:'Chelsea', price:4.5, pred:1.9, opp:'Bournemouth', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:4, name:'Šeško', team:'Man Utd', price:7.0, pred:1.9, opp:'Spurs', ha:'H', label:'FORWARD', pen:0, fk:0, chance:75.0},
+{pos:2, name:'Gusto', team:'Chelsea', price:4.9, pred:1.9, opp:'Bournemouth', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:3, name:'O&#39;Riley', team:'Brighton', price:5.4, pred:1.9, opp:'Sunderland', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Gomes', team:'Aston Villa', price:5.5, pred:1.88, opp:'Brentford', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:100.0},
+{pos:3, name:'Merino', team:'Arsenal', price:5.7, pred:1.88, opp:'Leeds', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Kevin', team:'Fulham', price:5.3, pred:1.88, opp:'Ipswich Town', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Fofana', team:'Sunderland', price:5.5, pred:1.88, opp:'Brighton', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Mount', team:'Man Utd', price:5.4, pred:1.88, opp:'Spurs', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:100.0},
+{pos:2, name:'Greaves', team:'Ipswich Town', price:3.9, pred:1.87, opp:'Fulham', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Madueke', team:'Arsenal', price:6.2, pred:1.87, opp:'Leeds', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:1, name:'John', team:'Nott&#39;m Forest', price:4.5, pred:1.87, opp:'Crystal Palace', ha:'A', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:1, name:'Benda', team:'Nott&#39;m Forest', price:4.5, pred:1.87, opp:'Crystal Palace', ha:'A', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:4, name:'Solanke', team:'Spurs', price:5.8, pred:1.86, opp:'Man Utd', ha:'A', label:'FORWARD', pen:1, fk:0, chance:null},
+{pos:4, name:'Muniz', team:'Fulham', price:5.4, pred:1.86, opp:'Ipswich Town', ha:'A', label:'FORWARD', pen:0, fk:0, chance:null},
+{pos:2, name:'Hume', team:'Sunderland', price:4.3, pred:1.86, opp:'Brighton', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Elvedi', team:'Leeds', price:4.5, pred:1.85, opp:'Arsenal', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Larsson', team:'Fulham', price:5.0, pred:1.85, opp:'Ipswich Town', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:4, name:'David', team:'Brighton', price:5.9, pred:1.85, opp:'Sunderland', ha:'A', label:'FORWARD', pen:0, fk:0, chance:null},
+{pos:2, name:'Heaven', team:'Man Utd', price:4.3, pred:1.84, opp:'Spurs', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:1, name:'Rulli', team:'Man City', price:5.0, pred:1.83, opp:'Liverpool', ha:'A', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:3, name:'Mbaye', team:'Aston Villa', price:6.0, pred:1.83, opp:'Brentford', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Ouattara', team:'Ipswich Town', price:4.0, pred:1.83, opp:'Fulham', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Smith Rowe', team:'Fulham', price:5.3, pred:1.82, opp:'Ipswich Town', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Gallagher', team:'Spurs', price:5.3, pred:1.82, opp:'Man Utd', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Hadjam', team:'Brighton', price:4.5, pred:1.82, opp:'Sunderland', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Coppola', team:'Brighton', price:4.5, pred:1.82, opp:'Sunderland', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Gravenberch', team:'Liverpool', price:5.8, pred:1.81, opp:'Man City', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:1, name:'Valdimarsson', team:'Brentford', price:4.5, pred:1.81, opp:'Aston Villa', ha:'A', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:4, name:'Georginio', team:'Brighton', price:5.3, pred:1.81, opp:'Sunderland', ha:'A', label:'FORWARD', pen:0, fk:0, chance:100.0},
+{pos:2, name:'Struijk', team:'Brighton', price:4.9, pred:1.8, opp:'Sunderland', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:75.0},
+{pos:1, name:'Bettinelli', team:'Man City', price:4.5, pred:1.8, opp:'Liverpool', ha:'A', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:2, name:'Aina', team:'Nott&#39;m Forest', price:4.4, pred:1.79, opp:'Crystal Palace', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:4, name:'Welbeck', team:'Chelsea', price:5.9, pred:1.79, opp:'Bournemouth', ha:'H', label:'FORWARD', pen:0, fk:0, chance:100.0},
+{pos:2, name:'Pivas', team:'Newcastle', price:4.0, pred:1.79, opp:'Coventry City', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Maddison', team:'Spurs', price:6.3, pred:1.78, opp:'Man Utd', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:100.0},
+{pos:2, name:'Khusanov', team:'Man City', price:5.4, pred:1.78, opp:'Liverpool', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:1, name:'Darlow', team:'Man Utd', price:4.5, pred:1.78, opp:'Spurs', ha:'H', label:'GOALKEEPER', pen:0, fk:0, chance:75.0},
+{pos:1, name:'Mamardashvili', team:'Liverpool', price:4.8, pred:1.78, opp:'Man City', ha:'H', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:3, name:'Guessand', team:'Crystal Palace', price:5.4, pred:1.77, opp:'Nott&#39;m Forest', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Osorio', team:'Crystal Palace', price:5.5, pred:1.77, opp:'Nott&#39;m Forest', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Smith', team:'Bournemouth', price:4.5, pred:1.77, opp:'Chelsea', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Amass', team:'Man Utd', price:4.0, pred:1.77, opp:'Spurs', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Zubimendi', team:'Arsenal', price:5.3, pred:1.77, opp:'Leeds', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Gray', team:'Spurs', price:4.9, pred:1.76, opp:'Man Utd', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Osman', team:'Brighton', price:5.0, pred:1.76, opp:'Sunderland', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Jacquet', team:'Liverpool', price:5.0, pred:1.76, opp:'Man City', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:75.0},
+{pos:3, name:'Lerma', team:'Crystal Palace', price:4.8, pred:1.76, opp:'Nott&#39;m Forest', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Iroegbunam', team:'Hull City', price:5.0, pred:1.75, opp:'Everton', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:100.0},
+{pos:3, name:'Andrey Santos', team:'Man Utd', price:4.8, pred:1.74, opp:'Spurs', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Acheampong', team:'Chelsea', price:4.5, pred:1.74, opp:'Bournemouth', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:1, name:'Di Gregorio', team:'Bournemouth', price:4.5, pred:1.74, opp:'Chelsea', ha:'A', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:2, name:'Hincapie', team:'Arsenal', price:5.2, pred:1.74, opp:'Leeds', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Mingueza', team:'Crystal Palace', price:4.4, pred:1.73, opp:'Nott&#39;m Forest', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Tanaka', team:'Leeds', price:4.9, pred:1.73, opp:'Arsenal', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Barco', team:'Chelsea', price:5.4, pred:1.72, opp:'Bournemouth', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Philogene', team:'Ipswich Town', price:5.4, pred:1.72, opp:'Fulham', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:100.0},
+{pos:3, name:'Lacey', team:'Man Utd', price:4.9, pred:1.72, opp:'Spurs', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'McNeil', team:'Crystal Palace', price:5.3, pred:1.72, opp:'Nott&#39;m Forest', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:1, name:'Balcombe', team:'Brentford', price:4.0, pred:1.71, opp:'Aston Villa', ha:'A', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:2, name:'Ruggeri', team:'Aston Villa', price:4.5, pred:1.71, opp:'Brentford', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:2, name:'James', team:'Chelsea', price:5.3, pred:1.71, opp:'Bournemouth', ha:'H', label:'DEFENDER', pen:0, fk:1, chance:75.0},
+{pos:1, name:'Austin', team:'Spurs', price:4.0, pred:1.71, opp:'Man Utd', ha:'A', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:1, name:'Dubravka', team:'Spurs', price:4.0, pred:1.71, opp:'Man Utd', ha:'A', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:4, name:'Zirkzee', team:'Man Utd', price:5.3, pred:1.7, opp:'Spurs', ha:'H', label:'FORWARD', pen:0, fk:0, chance:null},
+{pos:3, name:'Baleba', team:'Man Utd', price:4.9, pred:1.7, opp:'Spurs', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:100.0},
+{pos:3, name:'J.Fletcher', team:'Man Utd', price:4.9, pred:1.7, opp:'Spurs', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Bamba', team:'Newcastle', price:4.9, pred:1.7, opp:'Coventry City', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Alcaraz', team:'Everton', price:4.9, pred:1.69, opp:'Hull City', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Ángel', team:'Fulham', price:5.0, pred:1.67, opp:'Ipswich Town', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Gudmundsson', team:'Leeds', price:4.5, pred:1.67, opp:'Arsenal', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:100.0},
+{pos:2, name:'Hickey', team:'Brentford', price:4.5, pred:1.66, opp:'Aston Villa', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:1, name:'Davies', team:'Liverpool', price:4.0, pred:1.65, opp:'Man City', ha:'H', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:1, name:'Woodman', team:'Liverpool', price:4.0, pred:1.65, opp:'Man City', ha:'H', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:1, name:'Forster', team:'Bournemouth', price:4.0, pred:1.64, opp:'Chelsea', ha:'A', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:3, name:'Garnacho', team:'Aston Villa', price:5.8, pred:1.64, opp:'Brentford', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Fletcher', team:'Man Utd', price:4.4, pred:1.63, opp:'Spurs', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Bendito Mantato', team:'Man Utd', price:4.4, pred:1.63, opp:'Spurs', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Núñez', team:'Ipswich Town', price:4.9, pred:1.63, opp:'Fulham', ha:'H', label:'MIDFIELDER', pen:0, fk:1, chance:null},
+{pos:3, name:'Oriola', team:'Brighton', price:4.5, pred:1.62, opp:'Sunderland', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Ibrahim', team:'Brighton', price:4.5, pred:1.62, opp:'Sunderland', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Gelhardt', team:'Hull City', price:5.0, pred:1.62, opp:'Everton', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:100.0},
+{pos:2, name:'McNair', team:'Hull City', price:4.0, pred:1.62, opp:'Everton', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:100.0},
+{pos:3, name:'Gboho', team:'Coventry City', price:5.5, pred:1.6, opp:'Newcastle', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Gozo', team:'Crystal Palace', price:4.9, pred:1.6, opp:'Nott&#39;m Forest', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Hamer', team:'Coventry City', price:5.4, pred:1.6, opp:'Newcastle', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Hughes', team:'Crystal Palace', price:4.4, pred:1.6, opp:'Nott&#39;m Forest', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:2, name:'McCarthy', team:'Hull City', price:4.0, pred:1.59, opp:'Everton', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Methalie', team:'Sunderland', price:4.5, pred:1.59, opp:'Brighton', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:100.0},
+{pos:2, name:'Livramento', team:'Newcastle', price:4.9, pred:1.59, opp:'Coventry City', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:75.0},
+{pos:4, name:'Akpom', team:'Ipswich Town', price:5.0, pred:1.59, opp:'Fulham', ha:'H', label:'FORWARD', pen:0, fk:0, chance:null},
+{pos:3, name:'Doucouré', team:'Crystal Palace', price:4.8, pred:1.57, opp:'Nott&#39;m Forest', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Mouzakitis', team:'Hull City', price:5.0, pred:1.57, opp:'Everton', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Senesi', team:'Spurs', price:5.8, pred:1.57, opp:'Man Utd', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Graham', team:'Everton', price:4.5, pred:1.57, opp:'Hull City', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Thompson', team:'Newcastle', price:4.5, pred:1.56, opp:'Coventry City', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Mills', team:'Newcastle', price:4.5, pred:1.56, opp:'Coventry City', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Miley', team:'Newcastle', price:4.5, pred:1.56, opp:'Coventry City', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Hjertø-Dahl', team:'Hull City', price:4.9, pred:1.56, opp:'Everton', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Zepa', team:'Fulham', price:4.4, pred:1.55, opp:'Ipswich Town', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Reed', team:'Fulham', price:4.4, pred:1.55, opp:'Ipswich Town', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Carvalho', team:'Brentford', price:5.0, pred:1.55, opp:'Aston Villa', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:100.0},
+{pos:4, name:'Simms', team:'Coventry City', price:4.9, pred:1.55, opp:'Newcastle', ha:'H', label:'FORWARD', pen:0, fk:0, chance:null},
+{pos:3, name:'Ömür', team:'Hull City', price:4.9, pred:1.55, opp:'Everton', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Torp', team:'Coventry City', price:5.3, pred:1.55, opp:'Newcastle', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Florentino', team:'Ipswich Town', price:4.8, pred:1.55, opp:'Fulham', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:100.0},
+{pos:3, name:'Henderson', team:'Chelsea', price:4.9, pred:1.55, opp:'Bournemouth', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:100.0},
+{pos:2, name:'Tomiyasu', team:'Crystal Palace', price:4.4, pred:1.55, opp:'Nott&#39;m Forest', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:75.0},
+{pos:4, name:'Abraham', team:'Aston Villa', price:5.5, pred:1.53, opp:'Brentford', ha:'H', label:'FORWARD', pen:0, fk:0, chance:100.0},
+{pos:3, name:'Drakes-Thomas', team:'Crystal Palace', price:4.4, pred:1.53, opp:'Nott&#39;m Forest', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Bijol', team:'Leeds', price:5.0, pred:1.53, opp:'Arsenal', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Scott', team:'Bournemouth', price:6.1, pred:1.52, opp:'Chelsea', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:50.0},
+{pos:4, name:'Vaz', team:'Hull City', price:5.0, pred:1.51, opp:'Everton', ha:'H', label:'FORWARD', pen:0, fk:0, chance:null},
+{pos:2, name:'Frimpong', team:'Liverpool', price:5.3, pred:1.51, opp:'Man City', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Zambrano', team:'Hull City', price:4.5, pred:1.51, opp:'Everton', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:100.0},
+{pos:3, name:'Dowell', team:'Hull City', price:4.4, pred:1.49, opp:'Everton', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Hudson-Odoi', team:'Nott&#39;m Forest', price:5.8, pred:1.49, opp:'Crystal Palace', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:100.0},
+{pos:3, name:'Quenda', team:'Chelsea', price:5.3, pred:1.49, opp:'Bournemouth', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:100.0},
+{pos:3, name:'Christie', team:'Bournemouth', price:5.0, pred:1.49, opp:'Chelsea', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:100.0},
+{pos:2, name:'Furlong', team:'Ipswich Town', price:3.9, pred:1.48, opp:'Fulham', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:2, name:'van Ewijk', team:'Coventry City', price:4.0, pred:1.48, opp:'Newcastle', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:75.0},
+{pos:3, name:'Allan', team:'Man City', price:6.0, pred:1.48, opp:'Liverpool', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Harwood-Bellis', team:'Aston Villa', price:4.5, pred:1.48, opp:'Brentford', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Alderete', team:'Sunderland', price:4.8, pred:1.47, opp:'Brighton', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:100.0},
+{pos:2, name:'Latibeaudiere', team:'Coventry City', price:4.0, pred:1.47, opp:'Newcastle', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Matusiwa', team:'Ipswich Town', price:4.9, pred:1.47, opp:'Fulham', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:100.0},
+{pos:2, name:'Anselmino', team:'Chelsea', price:4.5, pred:1.47, opp:'Bournemouth', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:100.0},
+{pos:2, name:'Mazraoui', team:'Man Utd', price:4.4, pred:1.47, opp:'Spurs', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:75.0},
+{pos:2, name:'Kipré', team:'Ipswich Town', price:3.9, pred:1.46, opp:'Fulham', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:3, name:'McAteer', team:'Ipswich Town', price:4.4, pred:1.46, opp:'Fulham', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Mehmeti', team:'Ipswich Town', price:4.8, pred:1.45, opp:'Fulham', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:2, name:'O&#39;Reilly', team:'Man City', price:6.3, pred:1.45, opp:'Liverpool', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:75.0},
+{pos:2, name:'Bidwell', team:'Coventry City', price:4.0, pred:1.45, opp:'Newcastle', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Udogie', team:'Spurs', price:4.4, pred:1.44, opp:'Man Utd', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:100.0},
+{pos:2, name:'Diouf', team:'Brentford', price:4.5, pred:1.43, opp:'Aston Villa', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Sakamoto', team:'Coventry City', price:4.8, pred:1.43, opp:'Newcastle', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Cook', team:'Bournemouth', price:5.0, pred:1.42, opp:'Chelsea', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Bergvall', team:'Spurs', price:5.3, pred:1.42, opp:'Man Utd', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:4, name:'Kusi-Asare', team:'Fulham', price:4.5, pred:1.42, opp:'Ipswich Town', ha:'A', label:'FORWARD', pen:0, fk:0, chance:null},
+{pos:2, name:'Pedro Porro', team:'Spurs', price:5.4, pred:1.42, opp:'Man Utd', ha:'A', label:'DEFENDER', pen:0, fk:1, chance:75.0},
+{pos:4, name:'Salia', team:'Newcastle', price:4.5, pred:1.41, opp:'Coventry City', ha:'A', label:'FORWARD', pen:0, fk:0, chance:null},
+{pos:4, name:'Wood', team:'Nott&#39;m Forest', price:5.8, pred:1.41, opp:'Crystal Palace', ha:'A', label:'FORWARD', pen:0, fk:0, chance:null},
+{pos:3, name:'Bouaddi', team:'Man City', price:5.5, pred:1.41, opp:'Liverpool', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Talbi', team:'Sunderland', price:5.3, pred:1.4, opp:'Brighton', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Bogarde', team:'Aston Villa', price:4.9, pred:1.39, opp:'Brentford', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Ngumoha', team:'Liverpool', price:5.7, pred:1.39, opp:'Man City', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Rowe', team:'Aston Villa', price:4.0, pred:1.38, opp:'Brentford', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:2, name:'A.García', team:'Aston Villa', price:4.0, pred:1.38, opp:'Brentford', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Netz', team:'Nott&#39;m Forest', price:4.4, pred:1.38, opp:'Crystal Palace', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Shepherd', team:'Coventry City', price:4.4, pred:1.38, opp:'Newcastle', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Henry', team:'Brentford', price:4.4, pred:1.35, opp:'Aston Villa', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Rigg', team:'Sunderland', price:4.9, pred:1.35, opp:'Brighton', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:2, name:'O&#39;Nien', team:'Sunderland', price:3.9, pred:1.35, opp:'Brighton', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:1, name:'Cairns', team:'Leeds', price:4.0, pred:1.34, opp:'Arsenal', ha:'A', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:1, name:'Zetterer', team:'Leeds', price:4.0, pred:1.34, opp:'Arsenal', ha:'A', label:'GOALKEEPER', pen:0, fk:0, chance:null},
+{pos:3, name:'Nicoll-Jazuli', team:'Chelsea', price:4.5, pred:1.34, opp:'Bournemouth', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Jocelin.T', team:'Sunderland', price:5.0, pred:1.34, opp:'Brighton', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Tsimikas', team:'Liverpool', price:4.9, pred:1.33, opp:'Man City', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Ji-soo', team:'Brentford', price:4.4, pred:1.33, opp:'Aston Villa', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:4, name:'Cherif', team:'Coventry City', price:5.0, pred:1.33, opp:'Newcastle', ha:'H', label:'FORWARD', pen:0, fk:0, chance:null},
+{pos:3, name:'Burrowes', team:'Aston Villa', price:4.5, pred:1.33, opp:'Brentford', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Aït-Nouri', team:'Man City', price:5.2, pred:1.31, opp:'Liverpool', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:3, name:'I.Sangaré', team:'Nott&#39;m Forest', price:4.8, pred:1.31, opp:'Crystal Palace', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:100.0},
+{pos:4, name:'Wilson', team:'Brentford', price:5.4, pred:1.3, opp:'Aston Villa', ha:'A', label:'FORWARD', pen:0, fk:0, chance:null},
+{pos:4, name:'Walle Egeli', team:'Ipswich Town', price:4.5, pred:1.3, opp:'Fulham', ha:'H', label:'FORWARD', pen:0, fk:0, chance:null},
+{pos:2, name:'Lewis', team:'Man City', price:4.4, pred:1.29, opp:'Liverpool', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Ahoka', team:'Sunderland', price:4.5, pred:1.28, opp:'Brighton', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Kovačić', team:'Man City', price:5.3, pred:1.27, opp:'Liverpool', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:4, name:'Rodríguez', team:'Bournemouth', price:6.0, pred:1.26, opp:'Chelsea', ha:'A', label:'FORWARD', pen:0, fk:0, chance:100.0},
+{pos:3, name:'Alysson', team:'Aston Villa', price:5.0, pred:1.26, opp:'Brentford', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:75.0},
+{pos:3, name:'Brooks', team:'Bournemouth', price:5.0, pred:1.26, opp:'Chelsea', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:100.0},
+{pos:3, name:'Dominguez', team:'Nott&#39;m Forest', price:4.9, pred:1.25, opp:'Crystal Palace', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Fredrick', team:'Brentford', price:4.0, pred:1.25, opp:'Aston Villa', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Norton-Cuffy', team:'Hull City', price:4.0, pred:1.25, opp:'Everton', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:75.0},
+{pos:4, name:'Kalimuendo', team:'Nott&#39;m Forest', price:5.4, pred:1.24, opp:'Crystal Palace', ha:'A', label:'FORWARD', pen:0, fk:0, chance:null},
+{pos:2, name:'Vitor Reis', team:'Man City', price:4.5, pred:1.23, opp:'Liverpool', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Aaronson', team:'Leeds', price:5.3, pred:1.23, opp:'Arsenal', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Tosin', team:'Spurs', price:4.4, pred:1.22, opp:'Man Utd', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Gomez', team:'Liverpool', price:4.9, pred:1.22, opp:'Man City', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:100.0},
+{pos:3, name:'Koumas', team:'Liverpool', price:5.0, pred:1.21, opp:'Man City', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Targett', team:'Hull City', price:4.0, pred:1.21, opp:'Everton', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:75.0},
+{pos:2, name:'O.Richards', team:'Nott&#39;m Forest', price:4.0, pred:1.21, opp:'Crystal Palace', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Diakité', team:'Bournemouth', price:4.9, pred:1.2, opp:'Chelsea', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Gannon-Doak', team:'Bournemouth', price:4.9, pred:1.19, opp:'Chelsea', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Dowman', team:'Arsenal', price:5.3, pred:1.17, opp:'Leeds', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:75.0},
+{pos:3, name:'Gittens', team:'Chelsea', price:5.8, pred:1.17, opp:'Bournemouth', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:75.0},
+{pos:4, name:'Mheuka', team:'Chelsea', price:4.5, pred:1.17, opp:'Bournemouth', ha:'H', label:'FORWARD', pen:0, fk:0, chance:null},
+{pos:3, name:'Nyoni', team:'Liverpool', price:4.9, pred:1.17, opp:'Man City', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Nunes', team:'Brentford', price:4.5, pred:1.16, opp:'Aston Villa', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:4, name:'Nmecha', team:'Leeds', price:5.4, pred:1.16, opp:'Arsenal', ha:'A', label:'FORWARD', pen:0, fk:0, chance:null},
+{pos:2, name:'Sanchez', team:'Bournemouth', price:4.4, pred:1.14, opp:'Chelsea', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Tóth.A', team:'Bournemouth', price:4.9, pred:1.14, opp:'Chelsea', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Braithwaite', team:'Man City', price:4.0, pred:1.14, opp:'Liverpool', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Yates', team:'Nott&#39;m Forest', price:4.5, pred:1.14, opp:'Crystal Palace', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:100.0},
+{pos:4, name:'J.Angulo', team:'Sunderland', price:4.5, pred:1.13, opp:'Brighton', ha:'H', label:'FORWARD', pen:0, fk:0, chance:null},
+{pos:2, name:'Byfield', team:'Spurs', price:4.0, pred:1.13, opp:'Man Utd', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Rowswell', team:'Spurs', price:4.0, pred:1.13, opp:'Man Utd', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Davies', team:'Spurs', price:3.9, pred:1.11, opp:'Man Utd', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:3, name:'McAidoo', team:'Man City', price:4.4, pred:1.1, opp:'Liverpool', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Williams-Barnett', team:'Spurs', price:4.5, pred:1.09, opp:'Man Utd', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Endo', team:'Liverpool', price:4.9, pred:1.08, opp:'Man City', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:100.0},
+{pos:3, name:'Samba', team:'Man City', price:4.5, pred:1.08, opp:'Liverpool', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Lucky', team:'Liverpool', price:4.0, pred:1.07, opp:'Man City', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Olusesi', team:'Spurs', price:4.4, pred:1.07, opp:'Man Utd', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Soler', team:'Bournemouth', price:4.0, pred:1.06, opp:'Chelsea', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:100.0},
+{pos:4, name:'Jebbison', team:'Bournemouth', price:5.0, pred:1.04, opp:'Chelsea', ha:'A', label:'FORWARD', pen:0, fk:0, chance:null},
+{pos:3, name:'James', team:'Leeds', price:4.9, pred:1.03, opp:'Arsenal', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'McConnell', team:'Liverpool', price:4.4, pred:1.01, opp:'Man City', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Bard', team:'Leeds', price:4.5, pred:0.98, opp:'Arsenal', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Bahoya', team:'Leeds', price:5.0, pred:0.95, opp:'Arsenal', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Gruev', team:'Leeds', price:5.0, pred:0.92, opp:'Arsenal', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:100.0},
+{pos:3, name:'Longstaff', team:'Leeds', price:4.8, pred:0.88, opp:'Arsenal', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:4, name:'Danns', team:'Liverpool', price:4.5, pred:0.88, opp:'Man City', ha:'H', label:'FORWARD', pen:0, fk:0, chance:100.0},
+{pos:2, name:'Lienou', team:'Leeds', price:4.0, pred:0.83, opp:'Arsenal', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:null},
+{pos:3, name:'Cresswell', team:'Leeds', price:4.5, pred:0.81, opp:'Arsenal', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:null},
+{pos:2, name:'Palestra', team:'Chelsea', price:5.3, pred:0.8, opp:'Bournemouth', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:50.0},
+{pos:3, name:'Caicedo', team:'Chelsea', price:5.3, pred:0.72, opp:'Bournemouth', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:50.0},
+{pos:1, name:'Cartwright', team:'Hull City', price:4.0, pred:0.0, opp:'Everton', ha:'H', label:'GOALKEEPER', pen:0, fk:0, chance:0.0},
+{pos:1, name:'Dennis', team:'Bournemouth', price:4.0, pred:0.0, opp:'Chelsea', ha:'A', label:'GOALKEEPER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Szmodics', team:'Ipswich Town', price:5.0, pred:0.0, opp:'Fulham', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:1, name:'Vicario', team:'Spurs', price:4.5, pred:0.0, opp:'Man Utd', ha:'A', label:'GOALKEEPER', pen:0, fk:0, chance:0.0},
+{pos:2, name:'Milosavljević', team:'Bournemouth', price:4.9, pred:0.0, opp:'Chelsea', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:4, name:'Hirst', team:'Ipswich Town', price:5.0, pred:0.0, opp:'Fulham', ha:'H', label:'FORWARD', pen:0, fk:0, chance:0.0},
+{pos:2, name:'J.Araujo', team:'Bournemouth', price:4.4, pred:0.0, opp:'Chelsea', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:1, name:'Lo-Tutala', team:'Hull City', price:4.0, pred:0.0, opp:'Everton', ha:'H', label:'GOALKEEPER', pen:0, fk:0, chance:0.0},
+{pos:2, name:'Romero', team:'Spurs', price:5.0, pred:0.0, opp:'Man Utd', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:4, name:'Al-Hamadi', team:'Ipswich Town', price:5.0, pred:0.0, opp:'Fulham', ha:'H', label:'FORWARD', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Goretzka', team:'Aston Villa', price:5.9, pred:0.0, opp:'Brentford', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:1, name:'Van Oevelen', team:'Ipswich Town', price:4.5, pred:0.0, opp:'Fulham', ha:'H', label:'GOALKEEPER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Kluivert', team:'Bournemouth', price:6.0, pred:0.0, opp:'Chelsea', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Cairney', team:'Fulham', price:4.9, pred:0.0, opp:'Ipswich Town', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:1, name:'Butland', team:'Hull City', price:4.4, pred:0.0, opp:'Everton', ha:'H', label:'GOALKEEPER', pen:0, fk:0, chance:0.0},
+{pos:2, name:'De Fougerolles', team:'Fulham', price:4.0, pred:0.0, opp:'Ipswich Town', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:2, name:'Milenković', team:'Nott&#39;m Forest', price:5.4, pred:0.0, opp:'Crystal Palace', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:2, name:'Aznou', team:'Everton', price:4.0, pred:0.0, opp:'Hull City', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:4, name:'Enes Ünal', team:'Bournemouth', price:5.5, pred:0.0, opp:'Chelsea', ha:'A', label:'FORWARD', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Kroupi.Jr', team:'Bournemouth', price:7.4, pred:0.0, opp:'Chelsea', ha:'A', label:'MIDFIELDER', pen:1, fk:0, chance:0.0},
+{pos:2, name:'Savona', team:'Nott&#39;m Forest', price:4.5, pred:0.0, opp:'Crystal Palace', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Röhl', team:'Everton', price:4.9, pred:0.0, opp:'Hull City', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:2, name:'Abbott', team:'Nott&#39;m Forest', price:4.0, pred:0.0, opp:'Crystal Palace', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:2, name:'Bornauw', team:'Leeds', price:4.5, pred:0.0, opp:'Arsenal', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:2, name:'Bindon', team:'Nott&#39;m Forest', price:4.0, pred:0.0, opp:'Crystal Palace', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Adli', team:'Bournemouth', price:4.9, pred:0.0, opp:'Chelsea', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:4, name:'Beto', team:'Everton', price:5.4, pred:0.0, opp:'Hull City', ha:'A', label:'FORWARD', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Hutchinson', team:'Nott&#39;m Forest', price:5.4, pred:0.0, opp:'Crystal Palace', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Bakwa', team:'Nott&#39;m Forest', price:5.5, pred:0.0, opp:'Crystal Palace', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:2, name:'Saliba', team:'Arsenal', price:5.9, pred:0.0, opp:'Leeds', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:1, name:'McNally', team:'Fulham', price:4.0, pred:0.0, opp:'Ipswich Town', ha:'A', label:'GOALKEEPER', pen:0, fk:0, chance:0.0},
+{pos:4, name:'Burstow', team:'Hull City', price:4.5, pred:0.0, opp:'Everton', ha:'H', label:'FORWARD', pen:0, fk:0, chance:0.0},
+{pos:2, name:'Rodon', team:'Leeds', price:4.3, pred:0.0, opp:'Arsenal', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:1, name:'Perri', team:'Leeds', price:4.5, pred:0.0, opp:'Arsenal', ha:'A', label:'GOALKEEPER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Wilson', team:'Leeds', price:6.2, pred:0.0, opp:'Arsenal', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:2, name:'Spence', team:'Spurs', price:4.5, pred:0.0, opp:'Man Utd', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Humphreys', team:'Ipswich Town', price:4.5, pred:0.0, opp:'Fulham', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Lynch', team:'Aston Villa', price:4.5, pred:0.0, opp:'Brentford', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Martinelli', team:'Arsenal', price:6.3, pred:0.0, opp:'Leeds', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Fatawu', team:'Ipswich Town', price:5.4, pred:0.0, opp:'Fulham', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:1, name:'M.Bizot', team:'Aston Villa', price:4.5, pred:0.0, opp:'Brentford', ha:'H', label:'GOALKEEPER', pen:0, fk:0, chance:0.0},
+{pos:2, name:'Maatsen', team:'Aston Villa', price:4.4, pred:0.0, opp:'Brentford', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:2, name:'Jacob', team:'Hull City', price:4.0, pred:0.0, opp:'Everton', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:2, name:'Pau', team:'Aston Villa', price:4.4, pred:0.0, opp:'Brentford', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Millar', team:'Hull City', price:5.0, pred:0.0, opp:'Everton', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:2, name:'Digne', team:'Aston Villa', price:4.5, pred:0.0, opp:'Brentford', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:2, name:'Seelt', team:'Sunderland', price:4.5, pred:0.0, opp:'Brighton', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:2, name:'Hjelde', team:'Sunderland', price:4.0, pred:0.0, opp:'Brighton', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Matazo', team:'Hull City', price:4.5, pred:0.0, opp:'Everton', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:2, name:'Masuaku', team:'Sunderland', price:4.0, pred:0.0, opp:'Brighton', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:4, name:'G.Jesus', team:'Arsenal', price:5.9, pred:0.0, opp:'Leeds', ha:'H', label:'FORWARD', pen:0, fk:0, chance:0.0},
+{pos:1, name:'Patterson', team:'Sunderland', price:4.0, pred:0.0, opp:'Brighton', ha:'H', label:'GOALKEEPER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Diarra', team:'Sunderland', price:5.3, pred:0.0, opp:'Brighton', ha:'H', label:'MIDFIELDER', pen:1, fk:0, chance:0.0},
+{pos:3, name:'Nelson', team:'Arsenal', price:5.5, pred:0.0, opp:'Leeds', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Fábio Vieira', team:'Arsenal', price:5.5, pred:0.0, opp:'Leeds', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Adingra', team:'Sunderland', price:4.9, pred:0.0, opp:'Brighton', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Mundle', team:'Sunderland', price:4.9, pred:0.0, opp:'Brighton', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Kamara', team:'Hull City', price:5.0, pred:0.0, opp:'Everton', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Akintola', team:'Hull City', price:5.0, pred:0.0, opp:'Everton', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:4, name:'Ansah', team:'Hull City', price:5.0, pred:0.0, opp:'Everton', ha:'H', label:'FORWARD', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Nwaneri', team:'Arsenal', price:5.4, pred:0.0, opp:'Leeds', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:2, name:'Johnson', team:'Ipswich Town', price:4.0, pred:0.0, opp:'Fulham', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:2, name:'Nedeljkovic', team:'Aston Villa', price:4.0, pred:0.0, opp:'Brentford', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:2, name:'Phillips', team:'Spurs', price:4.5, pred:0.0, opp:'Man Utd', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Taylor', team:'Ipswich Town', price:4.4, pred:0.0, opp:'Fulham', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:2, name:'Souza', team:'Spurs', price:4.0, pred:0.0, opp:'Man Utd', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Gyabi', team:'Hull City', price:4.4, pred:0.0, opp:'Everton', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Xavi', team:'Spurs', price:5.9, pred:0.0, opp:'Man Utd', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:2, name:'Morato', team:'Nott&#39;m Forest', price:5.0, pred:0.0, opp:'Crystal Palace', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:4, name:'Madjo', team:'Aston Villa', price:5.4, pred:0.0, opp:'Brentford', ha:'H', label:'FORWARD', pen:0, fk:0, chance:0.0},
+{pos:2, name:'Hughes', team:'Hull City', price:3.9, pred:0.0, opp:'Everton', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:4, name:'Watkins', team:'Aston Villa', price:7.8, pred:0.0, opp:'Brentford', ha:'H', label:'FORWARD', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Odobert', team:'Spurs', price:5.5, pred:0.0, opp:'Man Utd', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'P.M.Sarr', team:'Spurs', price:4.9, pred:0.0, opp:'Man Utd', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Burns', team:'Ipswich Town', price:5.0, pred:0.0, opp:'Fulham', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Bailey', team:'Aston Villa', price:5.4, pred:0.0, opp:'Brentford', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Kulusevski', team:'Spurs', price:6.5, pred:0.0, opp:'Man Utd', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:2, name:'Drameh', team:'Hull City', price:4.0, pred:0.0, opp:'Everton', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Moore', team:'Spurs', price:5.0, pred:0.0, opp:'Man Utd', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Iling Jr', team:'Aston Villa', price:5.0, pred:0.0, opp:'Brentford', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Onana', team:'Aston Villa', price:4.9, pred:0.0, opp:'Brentford', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:4, name:'Destan', team:'Hull City', price:4.5, pred:0.0, opp:'Everton', ha:'H', label:'FORWARD', pen:0, fk:0, chance:0.0},
+{pos:4, name:'Richarlison', team:'Spurs', price:5.9, pred:0.0, opp:'Man Utd', ha:'A', label:'FORWARD', pen:0, fk:0, chance:0.0},
+{pos:4, name:'Scarlett', team:'Spurs', price:4.5, pred:0.0, opp:'Man Utd', ha:'A', label:'FORWARD', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Mudryk', team:'Spurs', price:5.3, pred:0.0, opp:'Man Utd', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Ogbene', team:'Ipswich Town', price:4.9, pred:0.0, opp:'Fulham', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Bajcetic', team:'Liverpool', price:5.0, pred:0.0, opp:'Man City', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:2, name:'Collins', team:'Brentford', price:5.4, pred:0.0, opp:'Aston Villa', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:1, name:'Pecsi', team:'Liverpool', price:4.0, pred:0.0, opp:'Man City', ha:'H', label:'GOALKEEPER', pen:0, fk:0, chance:0.0},
+{pos:2, name:'Bradley', team:'Liverpool', price:5.0, pred:0.0, opp:'Man City', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Echeverri', team:'Man City', price:4.9, pred:0.0, opp:'Liverpool', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Phillips', team:'Man City', price:5.0, pred:0.0, opp:'Liverpool', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Mukasa', team:'Man City', price:4.5, pred:0.0, opp:'Liverpool', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Monga', team:'Man City', price:4.9, pred:0.0, opp:'Liverpool', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:2, name:'Woolfenden', team:'Coventry City', price:3.9, pred:0.0, opp:'Newcastle', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Esse', team:'Crystal Palace', price:5.0, pred:0.0, opp:'Nott&#39;m Forest', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'M.França', team:'Crystal Palace', price:4.9, pred:0.0, opp:'Nott&#39;m Forest', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:1, name:'Jaros', team:'Liverpool', price:4.0, pred:0.0, opp:'Man City', ha:'H', label:'GOALKEEPER', pen:0, fk:0, chance:0.0},
+{pos:2, name:'Kesler-Hayden', team:'Coventry City', price:3.9, pred:0.0, opp:'Newcastle', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Rodrigo', team:'Man City', price:6.5, pred:0.0, opp:'Liverpool', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'J.Rak-Sakyi', team:'Crystal Palace', price:4.9, pred:0.0, opp:'Nott&#39;m Forest', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:2, name:'Kitching', team:'Coventry City', price:4.0, pred:0.0, opp:'Newcastle', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:1, name:'Dovin', team:'Coventry City', price:4.0, pred:0.0, opp:'Newcastle', ha:'H', label:'GOALKEEPER', pen:0, fk:0, chance:0.0},
+{pos:2, name:'Cardines', team:'Crystal Palace', price:4.5, pred:0.0, opp:'Nott&#39;m Forest', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:1, name:'Bayindir', team:'Man Utd', price:4.5, pred:0.0, opp:'Spurs', ha:'H', label:'GOALKEEPER', pen:0, fk:0, chance:0.0},
+{pos:1, name:'Heaton', team:'Man Utd', price:4.0, pred:0.0, opp:'Spurs', ha:'H', label:'GOALKEEPER', pen:0, fk:0, chance:0.0},
+{pos:2, name:'De Ligt', team:'Man Utd', price:4.9, pred:0.0, opp:'Spurs', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:4, name:'Emegha', team:'Chelsea', price:4.9, pred:0.0, opp:'Bournemouth', ha:'H', label:'FORWARD', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Morita', team:'Hull City', price:4.9, pred:0.0, opp:'Everton', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Reijnders', team:'Man City', price:6.0, pred:0.0, opp:'Liverpool', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:2, name:'Brau', team:'Coventry City', price:4.0, pred:0.0, opp:'Newcastle', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:2, name:'Van den Berg', team:'Brentford', price:4.9, pred:0.0, opp:'Aston Villa', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Chiesa', team:'Liverpool', price:5.3, pred:0.0, opp:'Man City', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:4, name:'Ekitiké', team:'Liverpool', price:7.4, pred:0.0, opp:'Man City', ha:'H', label:'FORWARD', pen:0, fk:0, chance:0.0},
+{pos:3, name:'C.Jones', team:'Liverpool', price:5.5, pred:0.0, opp:'Man City', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Elliott', team:'Liverpool', price:5.4, pred:0.0, opp:'Man City', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:2, name:'Disasi', team:'Crystal Palace', price:4.5, pred:0.0, opp:'Nott&#39;m Forest', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:4, name:'Awoniyi', team:'Coventry City', price:5.4, pred:0.0, opp:'Newcastle', ha:'H', label:'FORWARD', pen:0, fk:0, chance:0.0},
+{pos:4, name:'Bassette', team:'Coventry City', price:4.5, pred:0.0, opp:'Newcastle', ha:'H', label:'FORWARD', pen:0, fk:0, chance:0.0},
+{pos:4, name:'Markelo', team:'Coventry City', price:5.0, pred:0.0, opp:'Newcastle', ha:'H', label:'FORWARD', pen:0, fk:0, chance:0.0},
+{pos:1, name:'Henderson', team:'Crystal Palace', price:4.9, pred:0.0, opp:'Nott&#39;m Forest', ha:'H', label:'GOALKEEPER', pen:0, fk:0, chance:0.0},
+{pos:4, name:'Wright', team:'Coventry City', price:5.3, pred:0.0, opp:'Newcastle', ha:'H', label:'FORWARD', pen:1, fk:0, chance:0.0},
+{pos:3, name:'Andrews', team:'Coventry City', price:4.5, pred:0.0, opp:'Newcastle', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:2, name:'Amenda', team:'Coventry City', price:4.0, pred:0.0, opp:'Newcastle', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Borges Rodrigues', team:'Coventry City', price:4.5, pred:0.0, opp:'Newcastle', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:2, name:'Sosa', team:'Crystal Palace', price:4.5, pred:0.0, opp:'Nott&#39;m Forest', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:2, name:'Chadi Riad', team:'Crystal Palace', price:4.3, pred:0.0, opp:'Nott&#39;m Forest', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:2, name:'Ramsay', team:'Liverpool', price:4.0, pred:0.0, opp:'Man City', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Eccles', team:'Coventry City', price:4.8, pred:0.0, opp:'Newcastle', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:2, name:'Alleyne', team:'Man City', price:5.0, pred:0.0, opp:'Liverpool', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:2, name:'Leoni', team:'Liverpool', price:4.0, pred:0.0, opp:'Man City', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Devenny', team:'Crystal Palace', price:5.0, pred:0.0, opp:'Nott&#39;m Forest', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Foden', team:'Man City', price:6.9, pred:0.0, opp:'Liverpool', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:4, name:'Marc Guiu', team:'Chelsea', price:5.0, pred:0.0, opp:'Bournemouth', ha:'H', label:'FORWARD', pen:0, fk:0, chance:0.0},
+{pos:3, name:'D.Essugo', team:'Chelsea', price:4.5, pred:0.0, opp:'Bournemouth', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:2, name:'Fredricson', team:'Man Utd', price:4.0, pred:0.0, opp:'Spurs', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:4, name:'Woltemade', team:'Newcastle', price:5.9, pred:0.0, opp:'Coventry City', ha:'A', label:'FORWARD', pen:0, fk:0, chance:0.0},
+{pos:4, name:'Uche', team:'Crystal Palace', price:5.0, pred:0.0, opp:'Nott&#39;m Forest', ha:'H', label:'FORWARD', pen:0, fk:0, chance:0.0},
+{pos:2, name:'A.Murphy', team:'Newcastle', price:4.0, pred:0.0, opp:'Coventry City', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:2, name:'Igor', team:'Brighton', price:4.5, pred:0.0, opp:'Sunderland', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Elanga', team:'Newcastle', price:6.1, pred:0.0, opp:'Coventry City', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'J.Ramsey', team:'Newcastle', price:4.8, pred:0.0, opp:'Coventry City', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:4, name:'Mateo Joseph', team:'Leeds', price:4.5, pred:0.0, opp:'Arsenal', ha:'A', label:'FORWARD', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Joelinton', team:'Newcastle', price:5.4, pred:0.0, opp:'Coventry City', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:4, name:'Piroe', team:'Leeds', price:5.0, pred:0.0, opp:'Arsenal', ha:'A', label:'FORWARD', pen:0, fk:0, chance:0.0},
+{pos:4, name:'Furo', team:'Brentford', price:4.5, pred:0.0, opp:'Aston Villa', ha:'A', label:'FORWARD', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Dasilva', team:'Brentford', price:4.9, pred:0.0, opp:'Aston Villa', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:2, name:'M.Sarr', team:'Chelsea', price:4.5, pred:0.0, opp:'Bournemouth', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:4, name:'Osula', team:'Newcastle', price:5.8, pred:0.0, opp:'Coventry City', ha:'A', label:'FORWARD', pen:1, fk:0, chance:0.0},
+{pos:4, name:'Neave', team:'Newcastle', price:4.5, pred:0.0, opp:'Coventry City', ha:'A', label:'FORWARD', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Milambo', team:'Brentford', price:5.0, pred:0.0, opp:'Aston Villa', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:2, name:'Dedić', team:'Newcastle', price:4.5, pred:0.0, opp:'Coventry City', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:2, name:'Shahar', team:'Newcastle', price:4.0, pred:0.0, opp:'Coventry City', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Harrison', team:'Leeds', price:5.0, pred:0.0, opp:'Arsenal', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Gnonto', team:'Leeds', price:5.0, pred:0.0, opp:'Arsenal', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Nørgaard', team:'Everton', price:4.8, pred:0.0, opp:'Hull City', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:2, name:'Patterson', team:'Everton', price:4.5, pred:0.0, opp:'Hull City', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Mitoma', team:'Brighton', price:5.9, pred:0.0, opp:'Sunderland', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:2, name:'Burn', team:'Newcastle', price:4.8, pred:0.0, opp:'Coventry City', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Minteh', team:'Brighton', price:5.8, pred:0.0, opp:'Sunderland', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Hinshelwood', team:'Brighton', price:5.9, pred:0.0, opp:'Sunderland', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:2, name:'B.Badiashile', team:'Chelsea', price:4.5, pred:0.0, opp:'Bournemouth', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:2, name:'Chalobah', team:'Chelsea', price:5.5, pred:0.0, opp:'Bournemouth', ha:'H', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:1, name:'Jörgensen', team:'Chelsea', price:5.0, pred:0.0, opp:'Bournemouth', ha:'H', label:'GOALKEEPER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Amad', team:'Man Utd', price:5.7, pred:0.0, opp:'Spurs', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:1, name:'Sánchez', team:'Chelsea', price:4.9, pred:0.0, opp:'Bournemouth', ha:'H', label:'GOALKEEPER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Ugarte', team:'Man Utd', price:5.0, pred:0.0, opp:'Spurs', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:4, name:'Mateta', team:'Crystal Palace', price:6.3, pred:0.0, opp:'Nott&#39;m Forest', ha:'H', label:'FORWARD', pen:1, fk:0, chance:0.0},
+{pos:3, name:'Azeez', team:'Brighton', price:5.5, pred:0.0, opp:'Sunderland', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Collyer', team:'Man Utd', price:5.0, pred:0.0, opp:'Spurs', ha:'H', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Cozier-Duberry', team:'Brighton', price:5.0, pred:0.0, opp:'Sunderland', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:4, name:'Ferguson', team:'Brighton', price:5.0, pred:0.0, opp:'Sunderland', ha:'A', label:'FORWARD', pen:0, fk:0, chance:0.0},
+{pos:4, name:'Tzimas', team:'Brighton', price:5.4, pred:0.0, opp:'Sunderland', ha:'A', label:'FORWARD', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Yohanna', team:'Brighton', price:4.8, pred:0.0, opp:'Sunderland', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:4, name:'Obi', team:'Man Utd', price:4.5, pred:0.0, opp:'Spurs', ha:'H', label:'FORWARD', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Watson', team:'Brighton', price:5.0, pred:0.0, opp:'Sunderland', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Howell', team:'Brighton', price:4.5, pred:0.0, opp:'Sunderland', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:2, name:'Wieffer', team:'Brighton', price:4.9, pred:0.0, opp:'Sunderland', ha:'A', label:'DEFENDER', pen:0, fk:0, chance:0.0},
+{pos:1, name:'Jaouen', team:'Newcastle', price:4.4, pred:0.0, opp:'Coventry City', ha:'A', label:'GOALKEEPER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Buonanotte', team:'Brighton', price:5.0, pred:0.0, opp:'Sunderland', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:0.0},
+{pos:3, name:'Jensen', team:'Brentford', price:5.4, pred:0.0, opp:'Aston Villa', ha:'A', label:'MIDFIELDER', pen:0, fk:0, chance:0.0}
+];
+
+var posFilter = "all";
+var minP = null, maxP = null;
+var searchTxt = "";
+var sortKey = "pred";
+var sortDir = -1; // -1 = descending (default highest first)
+
+function cell(row, key) {
+  if (key === "label") return '<span class="pill '+row.label+'">'+row.label.slice(0,3)+'</span>';
+  if (key === "ha")    return '<span class="pill '+row.ha+'">'+row.ha+'</span>';
+  if (key === "pen")   return row[key] ? '<span class="pill setp">PK</span>' : '';
+  if (key === "fk")    return row[key] ? '<span class="pill setp">FK</span>' : '';
+  if (key === "chance") {
+    var c = row[key];
+    if (c === null || c >= 100) return '';
+    return '<span class="pill risk">'+c+'%</span>';
+  }
+  var v = row[key];
+  if (key === "price") return (v === null ? "-" : v.toFixed(1));
+  if (key === "pred")  return (v === null ? "-" : v.toFixed(2));
+  return v === "" || v === null ? "-" : v;
+}
+
+function passes(row) {
+  if (posFilter !== "all" && row.pos !== Number(posFilter)) return false;
+  if (minP !== null && (row.price === null || row.price < minP)) return false;
+  if (maxP !== null && (row.price === null || row.price > maxP)) return false;
+  if (searchTxt) {
+    var hay = (row.name + " " + row.team).toLowerCase();
+    if (hay.indexOf(searchTxt) === -1) return false;
+  }
+  return true;
+}
+
+function render() {
+  var rows = DATA.filter(passes);
+  var sortVal = function(a) {
+    var v = a[sortKey];
+    return v === null || v === "" ? -Infinity : v;
+  };
+  rows.sort(function(a, b) {
+    var av = sortVal(a), bv = sortVal(b);
+    if (av === bv) return 0;
+    var cmp = av > bv ? 1 : -1;
+    return cmp * sortDir;
+  });
+  var tbody = document.getElementById("tbody");
+  var html = "";
+  for (var i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    html += "<tr><td>"+cell(r,"label")+"</td><td>"+cell(r,"name")+"</td><td>"+cell(r,"team")
+         + "</td><td class='num'>"+cell(r,"price")+"</td><td class='num'>"+cell(r,"pred")
+         + "</td><td>"+cell(r,"opp")+"</td><td>"+cell(r,"ha")+"</td>"
+         + "<td>"+cell(r,"pen")+"</td><td>"+cell(r,"fk")+"</td>"
+         + "<td class='num'>"+cell(r,"chance")+"</td></tr>";
+  }
+  tbody.innerHTML = html;
+  document.getElementById("count").textContent = rows.length + " players shown";
+}
+
+function setSort(key) {
+  if (sortKey === key) {
+    sortDir = -sortDir; // toggle direction
+  } else {
+    sortKey = key;
+    sortDir = key === "price" ? 1 : -1; // price default ascending
+  }
+  render();
+}
+
+function reset() {
+  posFilter = "all"; document.getElementById("pos").value = "all";
+  minP = null; maxP = null;
+  document.getElementById("minPrice").value = "";
+  document.getElementById("maxPrice").value = "";
+  searchTxt = ""; document.getElementById("search").value = "";
+  sortKey = "pred"; sortDir = -1;
+  render();
+}
+
+document.getElementById("pos").addEventListener("change", function(e) {
+  posFilter = e.target.value; render();
+});
+document.getElementById("minPrice").addEventListener("input", function(e) {
+  var v = parseFloat(e.target.value);
+  minP = isNaN(v) ? null : v; render();
+});
+document.getElementById("maxPrice").addEventListener("input", function(e) {
+  var v = parseFloat(e.target.value);
+  maxP = isNaN(v) ? null : v; render();
+});
+document.getElementById("search").addEventListener("input", function(e) {
+  searchTxt = e.target.value.trim().toLowerCase(); render();
+});
+document.getElementById("reset").addEventListener("click", reset);
+
+var headers = document.querySelectorAll("th[data-k]");
+for (var h = 0; h < headers.length; h++) {
+  (function(th) {
+    th.addEventListener("click", function() { setSort(th.getAttribute("data-k")); });
+  })(headers[h]);
+}
+
+render();
+</script>
+</body>
+</html>

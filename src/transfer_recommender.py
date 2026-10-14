@@ -160,8 +160,38 @@ def main():
     bank = meta["bank"]
     print(f"Squad: {len(squad)} players | bank £{bank:.1f}m")
 
-    # ---- League-level player info (for candidates) ----
+    # ---- Price urgency warning (live API price-change projections) ----
+    # If any squad player is projected to RISE (positive cost_change_event or
+    # price_change_projections > 0), we flag them — buying before the rise
+    # saves 0.05m buying power. If projected to FALL, selling now avoids loss.
     elem_meta = {e["id"]: e for e in bootstrap["elements"]}
+    for _, row in squad.iterrows():
+        pid = int(row["element_id"])
+        info = elem_meta.get(pid, {})
+        rise = info.get("cost_change_event", 0)  # +1 = rise this GW (0.1m units)
+        fall = info.get("cost_change_event_fall", 0)  # +1 = fall this GW
+        proj = info.get("price_change_projections", 0.0)
+        hourly = info.get("price_change_hourly_rate", 0.0)
+        # price_change_projections is a list of dicts: extract the first (next GW)
+        if isinstance(proj, list) and proj:
+            proj = float(proj[0].get("projected_percent", 0.0))
+        else:
+            proj = float(proj) if proj else 0.0
+        hourly = float(hourly) if hourly else 0.0
+        if rise > 0:
+            print(f"  ⚡ PRICE RISE ALERT: {row['name']} projected to rise +{rise*0.1:.1f}m "
+                  f"(hourly rate {hourly:.4f}, proj {proj:.4f}) — buy/hold to capture value")
+        elif fall > 0:
+            print(f"  📉 PRICE FALL ALERT: {row['name']} projected to fall -{fall*0.1:.1f}m "
+                  f"(hourly rate {hourly:.4f}, proj {proj:.4f}) — consider selling now")
+        elif proj > 0.5:
+            print(f"  📈 Price rising: {row['name']} projection {proj:.4f} "
+                  f"(rate {hourly:.4f}) — buy soon to lock in current price")
+        elif proj < -0.5:
+            print(f"  📉 Price falling: {row['name']} projection {proj:.4f} "
+                  f"(rate {hourly:.4f}) — sell before drop")
+
+    # ---- League-level player info (for candidates) ----
     squad_club = {}
     for el, info in elem_meta.items():
         squad_club[el] = info.get("team")

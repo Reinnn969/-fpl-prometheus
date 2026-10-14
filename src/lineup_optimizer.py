@@ -15,9 +15,16 @@ What it does per requested GW:
   2. Picks the best XI per formation greedily by predicted points (top-k per
      position), keeps the formation with the highest XI total, and records WHY
      it won (vs. the runner-up / vs. the old pinned 3-4-3).
-  3. Captain = highest predicted points in the winning XI.
-  4. Vice-captain = second-highest predicted points in the winning XI
-     (the auto-sub safety net if the captain doesn't play).
+  3. Captain mode 'rank' (Geromball Top-3 chase): skor kapten =
+       (W_MEAN*pred + W_CEIL*ceiling) * risk_mult - W_OWN*ownership
+     - ownership diambil dari bootstrap selected_by_percent (penalti
+       differential dikejar, ownership tinggi dihukum).
+     - ceiling = upper CI bila ada, else pred (bobot W_CEIL).
+     - risk_mult dihitung langsung dari sigma/CI fc_map bila ada
+       (lo/pred, atau 1/(1+SIGMA_K*sigma)); fallback 1.0.
+     - mode "max" = argmax pred lama.
+  4. Vice-captain = peringkat kedua dari skor yang sama (mode max:
+     second-highest predicted points) — auto-sub safety net.
 
 The formation choice / captain logic mirrors the existing conventions
 (greedy_xi_from_squad + per-GW captain=argmax in transfer_planner.py) so the
@@ -42,6 +49,13 @@ from utils import (POS_SHORT, load_bootstrap, detect_next_gw, fetch_squad,
 
 POS_NUM_ORDER = ["GKP", "DEF", "MID", "FWD"]
 FORMATIONS = []  # (def, mid, fwd) — filled below
+
+# --- Captain mode 'rank' (Geromball Top-3 chase) -------------------------
+CAPTAIN_MODE = "rank"   # "rank" | "max" (argmax pred, gaya lama)
+W_MEAN = 0.70           # bobot expected points
+W_CEIL = 0.30           # bobot ceiling (upper CI / pred)
+W_OWN = 1.50            # penalti ownership per 100% selected_by
+SIGMA_K = 0.30          # kekuatan multiplier risk dari sigma
 
 
 def _enumerate_formations():
@@ -82,6 +96,63 @@ def _pos_num_of(row, squad_pos=None, fallback=None):
         return fallback
 
 
+def _row_field(row, key, default=None):
+    """Fetch a named field from a forecast row (Series or dict)."""
+    if row is None:
+        return default
+    try:
+        if isinstance(row, dict):
+            return row.get(key, default)
+        return row[key] if key in row.index else default
+    except (KeyError, IndexError, TypeError):
+        return default
+
+
+def _to_float(v, default=None):
+    try:
+        f = float(v)
+        return f if np.isfinite(f) else default
+    except (TypeError, ValueError):
+        return default
+
+
+def _captain_score(eid, fc_map, gw_col, own_by_id=None):
+    """
+    Skor kapten mode 'rank' (Geromball Top-3 chase):
+        (W_MEAN*pred + W_CEIL*ceiling) * risk_mult - W_OWN*ownership
+
+    - ownership: selected_by_percent dari bootstrap (0-100).
+    - ceiling: upper CI (gw{N}_hi / upper) bila ada, else pred.
+    - risk_mult: dari sigma/CI fc_map bila ada — lo/pred (asimetri ke bawah,
+      makin tajam makin dihukum) atau 1/(1+SIGMA_K*sigma); fallback 1.0.
+    Mode "max" = pred biasa (argmax lama).
+    """
+    pred = _pred_of(fc_map.get(eid), gw_col)
+    if CAPTAIN_MODE != "rank":
+        return pred
+
+    row = fc_map.get(eid)
+    own = _to_float((own_by_id or {}).get(eid), 0.0)
+
+    ceil = _to_float(_row_field(row, f"{gw_col}_hi"),
+                     _to_float(_row_field(row, "upper")))
+    if ceil is None:
+        ceil = pred
+
+    sigma = _to_float(_row_field(row, f"{gw_col}_sigma"),
+                      _to_float(_row_field(row, "sigma")))
+    lo = _to_float(_row_field(row, f"{gw_col}_lo"),
+                   _to_float(_row_field(row, "lower")))
+    if lo is not None and pred > 0:
+        risk_mult = float(np.clip(lo / pred, 0.5, 1.0))
+    elif sigma is not None and sigma > 0:
+        risk_mult = float(np.clip(1.0 / (1.0 + SIGMA_K * sigma), 0.5, 1.0))
+    else:
+        risk_mult = 1.0
+
+    return (W_MEAN * pred + W_CEIL * ceil) * risk_mult - W_OWN * own
+
+
 def _best_xi_for_formation(squad_ids, fc_map, gw_col, squad_pos_by_id,
                            nd, nm, nf):
     """
@@ -114,7 +185,7 @@ def _best_xi_for_formation(squad_ids, fc_map, gw_col, squad_pos_by_id,
 
 def optimize_lineup_for_gw(squad_ids, fc_map, gw_col, squad_pos_by_id=None,
                            squad_name_by_id=None, squad_price_by_id=None,
-                           include_rankings=True):
+                           own_by_id=None, include_rankings=True):
     """
     Best starting XI + bench + captain + vice-captain for a single GW from the
     CURRENT squad (no transfers/MILP involved).
@@ -128,6 +199,8 @@ def optimize_lineup_for_gw(squad_ids, fc_map, gw_col, squad_pos_by_id=None,
                 back to fc_map['position']).
         squad_name_by_id / squad_price_by_id: display helpers (optional; fall
                 back to fc_map 'name' / 'value'/10).
+        own_by_id: dict {element_id: selected_by_percent} dari bootstrap
+                (untuk penalti ownership mode 'rank'; opsional).
         include_rankings: include per-formation totals in the result.
 
     Returns dict: {gw, formation, xi_ids, bench_ids, base_total, capt_total,
@@ -186,9 +259,12 @@ def optimize_lineup_for_gw(squad_ids, fc_map, gw_col, squad_pos_by_id=None,
     xi_ids = best["xi_ids"]
     bench_ids = [e for e in squad_ids if e not in set(xi_ids)]
 
-    ranked_xi = sorted(xi_ids,
-                       key=lambda e: _pred_of(fc_map.get(e), gw_col),
-                       reverse=True)
+    # Mode 'rank': kapten = skor tertinggi (bobot mean/ceiling/risk − ownership);
+    # mode 'max': argmax pred (gaya lama). VC = peringkat kedua skor yang sama.
+    ranked_xi = sorted(
+        xi_ids,
+        key=lambda e: _captain_score(e, fc_map, gw_col, own_by_id),
+        reverse=True)
     captain_id = ranked_xi[0]
     vc_id = ranked_xi[1] if len(ranked_xi) > 1 else None
 
@@ -366,12 +442,15 @@ def main():
     price_by_id_sq = dict(zip(squad["element_id"], squad["price_m"]))
 
     fc_map = {r["element_id"]: r for _, r in forecast.iterrows()}
+    own_by_id = {int(e["id"]): _to_float(e.get("selected_by_percent"), 0.0)
+                 for e in bootstrap.get("elements", [])}
     print(f"Squad: {len(squad_ids)} pemain | manager {meta['manager_name']}")
 
     plan = optimize_lineup_for_gw(squad_ids, fc_map, gw_col,
                                   squad_pos_by_id=pos_by_id,
                                   squad_name_by_id=name_by_id_sq,
-                                  squad_price_by_id=price_by_id_sq)
+                                  squad_price_by_id=price_by_id_sq,
+                                  own_by_id=own_by_id)
     print_lineup(plan, title_fmt="LINEUP OPTIMIZER (STANDALONE)")
 
 

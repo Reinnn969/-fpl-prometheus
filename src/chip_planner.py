@@ -82,18 +82,30 @@ def fetch_chips_used(team_id):
     return chips
 
 
-def available_chips(chips_used):
+def available_chips(chips_used, current_gw=None):
     """
     Return the subset of chip types still available this period, given which
     chips have already been used this season (so far).
+
+    In 2026-27 each chip has 2 allocations across 2 periods:
+    - Period 1: GW1-19
+    - Period 2: GW20-38
+
+    A chip used in period 1 only consumes period 1 allocation.
+    A chip used in period 2 only consumes period 2 allocation.
     """
     avail = []
     for name in CHIP_TYPES:
-        used = chips_used.get(name, [])
-        # In 2026-27 a chip has 2 allocations. Early season only period 1 is
-        # on the table; if it has already been used this season we conservatively
-        # treat the current-period allocation as spent.
-        if not used:
+        used_gws = chips_used.get(name, [])
+        # Determine which period(s) the chip was used in
+        period1_used = any(gw <= 19 for gw in used_gws)
+        period2_used = any(gw >= 20 for gw in used_gws)
+        # Current period
+        current_period = 1 if (current_gw is None or current_gw <= 19) else 2
+        # Chip available if current period allocation not used
+        if current_period == 1 and not period1_used:
+            avail.append(name)
+        elif current_period == 2 and not period2_used:
             avail.append(name)
     return avail
 
@@ -528,7 +540,7 @@ def run_chip_planner(team_id, free_transfers, horizon, max_hit_per_gw, gw,
               f"{(f'  [AUTO mitigasi horizon>=10: top-{pool_top_n}/posisi]' if big_horizon else '')}")
 
     chips_used = fetch_chips_used(team_id)
-    avail = available_chips(chips_used)
+    avail = available_chips(chips_used, current_gw=next_gw)
 
     if print_out:
         print("\n--- Building transfer plan (Fase 4a) ---")

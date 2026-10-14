@@ -75,20 +75,7 @@ def _project_root():
     return os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 
 
-def fetch_json(url, retries=3):
-    """Fetch and parse a JSON response from the FPL API, with retries."""
-    last_err = None
-    for attempt in range(retries):
-        try:
-            resp = requests.get(url, timeout=30, headers={"User-Agent": "Mozilla/5.0"})
-            resp.raise_for_status()
-            return resp.json()
-        except (requests.RequestException, ValueError) as e:
-            last_err = e
-            if attempt < retries - 1:
-                import time
-                time.sleep(1 * (attempt + 1))
-    raise last_err
+from utils import fetch_json  # single impl (dedupe: identical copy was in utils.py)
 
 
 def detect_next_gw(bootstrap):
@@ -364,6 +351,22 @@ def build_player_features(bootstrap, target_gw, fixtures_df,
         else:
             feats["points_vs_rolling3"] = np.nan
 
+        # ---- Differential features ----
+        r3_xg = feats.get("rolling_3_avg_expected_goals", 0) or 0
+        r3_xa = feats.get("rolling_3_avg_expected_assists", 0) or 0
+        r3_pts = feats.get("rolling_3_avg_total_points", 0) or 0
+        r5_pts = feats.get("rolling_5_avg_total_points", 0) or 0
+        sel = player.get("selected", 0) or 0
+
+        feats["xg_xa_ownership_ratio"] = (r3_xg + r3_xa) / (sel + 1.0)
+        feats["short_form_trend"] = r3_pts - r5_pts
+        feats["differential_index"] = (r3_pts + 1.0) / (sel + 1.0) * 1000.0
+
+        # ---- Transfer Velocity ----
+        t_in = player.get("transfers_in_event", 0) or 0
+        t_out = player.get("transfers_out_event", 0) or 0
+        feats["transfer_velocity"] = t_out / (t_in + 1.0)
+
         # ---- Context (pre-match) ----
         round_col = target_gw
         opponent_team = None
@@ -421,6 +424,7 @@ def get_feature_columns():
     # Mirrors the feature_cols order produced by feature_engine.build_features
     cols = [
         "position", "opponent_team", "round", "value", "was_home",
+        "transfer_velocity",
     ]
     for stat in ROLLING_SOURCE_COLS:
         for w in ROLLING_WINDOWS:
@@ -428,6 +432,11 @@ def get_feature_columns():
     for stat in ROLLING_SOURCE_COLS:
         cols.append(f"std_avg_{stat}")
     cols.append("points_vs_rolling3")
+    cols.extend([
+        "xg_xa_ownership_ratio",
+        "short_form_trend",
+        "differential_index",
+    ])
     cols.extend(["opp_attack_strength", "opp_defence_strength", "fixture_difficulty"])
     return cols
 
@@ -870,6 +879,30 @@ def run_prediction(bootstrap, fixtures_raw, target_gw, models_dir=None,
     adj = np.array([chance_multiplier(chance.get(int(pid))) for pid in fids],
                    dtype=float)
     y_post = y_ens * adj
+
+    # ---- SYSTEM OVERRIDES (Expected Minutes xM) ----
+    import json
+    overrides_path = os.path.join(_project_root(), "data", "overrides.json")
+    if os.path.exists(overrides_path):
+        try:
+            with open(overrides_path, "r") as f:
+                overrides = json.load(f)
+            overrides_lower = {k.lower(): v for k, v in overrides.items()}
+
+            adjusted_y_post = []
+            for name, pred in zip(feats_df["web_name"].values, y_post):
+                name_lower = str(name).lower()
+                if name_lower in overrides_lower:
+                    xM = overrides_lower[name_lower].get("xM", 90.0)
+                    ratio = float(xM) / 90.0
+                    adjusted_y_post.append(pred * ratio)
+                else:
+                    adjusted_y_post.append(pred)
+            y_post = np.array(adjusted_y_post)
+            print("  Applied system overrides from data/overrides.json")
+        except Exception as e:
+            print(f"  WARNING: Could not apply overrides: {e}")
+
     chance_series = pd.Series(
         [None if chance.get(int(pid)) is None else chance.get(int(pid))
          for pid in fids], index=range(len(fids)))

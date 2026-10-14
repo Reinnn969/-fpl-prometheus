@@ -38,6 +38,46 @@ def fetch_json(url, retries=3):
     raise last_err
 
 
+def detect_ft_from_api(team_id: int = 8089312) -> int:
+    """Detect free transfers available for next GW from public API.
+
+    Uses `entry/<id>/history` -> `current[]` (`event_transfers` per GW)
+    + `chips[]` (chip gameweeks).
+
+    Roll rules (verified against official FPL app showing 2 FT for GW6):
+      - normal GW: avail(n) = min(5, rem(n-1) + 1)
+      - wildcard GW: FT RESET to 1 for next GW
+      - freehit GW: FT restored to pre-FH value, NO roll that week
+    Returns int 0-5, defaults to 1 on any failure.
+    """
+    import json
+    import urllib.request
+    try:
+        with urllib.request.urlopen(
+            f"https://fantasy.premierleague.com/api/entry/{team_id}/history/",
+            timeout=15,
+        ) as r:
+            hist = json.load(r)
+        cur = sorted(hist.get("current", []), key=lambda g: g["event"])
+        if not cur:
+            return 1
+        chips = {int(c.get("event", -1)): c.get("name", "")
+                 for c in hist.get("chips", [])}
+        avail = 1
+        for gw in cur:
+            used = int(gw.get("event_transfers", 0) or 0)
+            chip = chips.get(int(gw["event"]), "")
+            if chip == "wildcard":
+                avail = 1                      # reset
+            elif chip == "freehit":
+                pass                           # restore, no roll
+            else:
+                avail = min(5, max(0, avail - used) + 1)
+        return int(avail)
+    except Exception:
+        return 1
+
+
 def load_bootstrap():
     """Fetch and cache-ready bootstrap-static dataset."""
     return fetch_json(FPL_API + "/bootstrap-static/")

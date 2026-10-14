@@ -49,7 +49,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
 from inference import (_project_root, FPL_API, fetch_json, run_prediction,
                        copy_to_storage as sync_gw_to_storage)
-from utils import load_bootstrap, detect_next_gw, copy_to_storage
+from utils import load_bootstrap, detect_next_gw, copy_to_storage, detect_ft_from_api
 from squad_analysis import analyze_squad
 from transfer_planner import run_plan
 from chip_planner import run_chip_planner, run_free_hit
@@ -234,16 +234,27 @@ def _check_fresh_predictions(save_path, bootstrap):
 # ---------------------------------------------------------------------------
 
 def ask_free_transfers():
-    """Ask how many free transfers the user has right now."""
-    while True:
-        raw = input("Berapa free transfer yang kamu punya sekarang? ").strip()
-        try:
-            v = int(raw)
-            if v < 0:
-                raise ValueError
-            return v
-        except ValueError:
-            print("  (jawab dengan angka >= 0, misal: 1)")
+    """Ask how many free transfers the user has right now.
+
+    Non-interactive safe: catches EOFError (cron/pipe) and auto-detects
+    from the FPL API transfers endpoint, falling back to 1.
+    """
+    try:
+        while True:
+            raw = input("Berapa free transfer yang kamu punya sekarang? ").strip()
+            try:
+                v = int(raw)
+                if v < 0:
+                    raise ValueError
+                return v
+            except ValueError:
+                print("  (jawab dengan angka >= 0, misal: 1)")
+    except EOFError:
+        # Non-interactive (cron job): auto-detect from API
+        print("  (non-interactive: auto-detect FT dari API...)")
+        ft = detect_ft_from_api()
+        print(f"  -> auto FT = {ft}")
+        return ft
 
 
 def _chip_callout(chip, next_gw):
@@ -1113,6 +1124,9 @@ def main():
                              "API (useful for re-reporting a locked GW, e.g. "
                              "--gw 4 replays the GW4 dashboard with "
                              "forecast_gw4_to_gw19).")
+    parser.add_argument("--free-transfers", type=int, default=None, metavar="N",
+                        help="Number of free transfers available (non-interactive). "
+                             "If not provided, will prompt interactively.")
     args = parser.parse_args()
 
     print("=== WEEKLY REPORT (one-command FPL pipeline) ===\n")
@@ -1143,8 +1157,15 @@ def main():
 
     # 4. Interactive prompt (user-provided, NOT auto-detected).
     #    Only free transfers — no chip question (chip = normal flow + auto callout).
-    ft = ask_free_transfers()
-    print(f"  -> free transfers: {ft}\n")
+    if args.free_transfers is not None:
+        ft = args.free_transfers
+        if ft < 0:
+            print("ERROR: --free-transfers must be >= 0", file=sys.stderr)
+            sys.exit(1)
+        print(f"  -> free transfers (from CLI): {ft}\n")
+    else:
+        ft = ask_free_transfers()
+        print(f"  -> free transfers: {ft}\n")
 
     # 5. Run inference (live prediction) — reuses the shared summaries
     out, save_path = run_prediction(bootstrap, fixtures_raw, next_gw,

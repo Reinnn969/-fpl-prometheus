@@ -22,7 +22,7 @@ RAW_PERF_COLS = [
     "penalties_saved", "yellow_cards", "red_cards", "own_goals",
     "penalties_missed", "expected_goals", "expected_assists",
     "expected_goal_involvements", "expected_goals_conceded",
-    "influence", "creativity", "threat",
+    "influence", "creativity", "threat", "selected",
 ]
 
 # Columns used ONLY for rolling/std derivation (subset of RAW_PERF_COLS)
@@ -42,7 +42,6 @@ DROP_COLS = [
     "GW",              # duplicate of round
     "team",            # team name — use opponent_team + teams.csv instead
     "fixture",         # fixture ID — not a feature
-    "selected",        # ownership count — could cause leakage (post-match)
     "transfers_balance", "transfers_in", "transfers_out",  # transfer activity
     "mng_clean_sheets", "mng_draw", "mng_goals_scored",
     "mng_loss", "mng_underdog_draw", "mng_underdog_win", "mng_win",
@@ -184,6 +183,51 @@ def _compute_form_feature(df):
     return df
 
 
+def _compute_differential_features(df):
+    """
+    Compute 3 differential features:
+    1. xg_xa_ownership_ratio: (rolling_3_avg_expected_goals + rolling_3_avg_expected_assists) / (selected + 1)
+    2. short_form_trend: rolling_3_avg_total_points - rolling_5_avg_total_points
+    3. differential_index: (rolling_3_avg_total_points + 1.0) / (selected + 1.0) * 1000.0
+    """
+    if all(c in df.columns for c in ["rolling_3_avg_expected_goals", "rolling_3_avg_expected_assists", "selected"]):
+        r3_xg = df["rolling_3_avg_expected_goals"].fillna(0)
+        r3_xa = df["rolling_3_avg_expected_assists"].fillna(0)
+        sel = df["selected"].fillna(0)
+        df["xg_xa_ownership_ratio"] = (r3_xg + r3_xa) / (sel + 1.0)
+    else:
+        df["xg_xa_ownership_ratio"] = 0.0
+
+    if all(c in df.columns for c in ["rolling_3_avg_total_points", "rolling_5_avg_total_points"]):
+        r3_pts = df["rolling_3_avg_total_points"].fillna(0)
+        r5_pts = df["rolling_5_avg_total_points"].fillna(0)
+        df["short_form_trend"] = r3_pts - r5_pts
+    else:
+        df["short_form_trend"] = 0.0
+
+    if all(c in df.columns for c in ["rolling_3_avg_total_points", "selected"]):
+        r3_pts = df["rolling_3_avg_total_points"].fillna(0)
+        sel = df["selected"].fillna(0)
+        df["differential_index"] = (r3_pts + 1.0) / (sel + 1.0) * 1000.0
+    else:
+        df["differential_index"] = 0.0
+
+    return df
+
+
+def _compute_transfer_velocity(df):
+    """
+    Compute transfer_velocity: transfers_out / (transfers_in + 1.0).
+    """
+    if "transfers_out" in df.columns and "transfers_in" in df.columns:
+        t_out = pd.to_numeric(df["transfers_out"], errors="coerce").fillna(0)
+        t_in = pd.to_numeric(df["transfers_in"], errors="coerce").fillna(0)
+        df["transfer_velocity"] = t_out / (t_in + 1.0)
+    else:
+        df["transfer_velocity"] = 0.0
+    return df
+
+
 def _compute_opponent_features(df, teams):
     """
     Add opponent attack/defence strength from teams.csv.
@@ -277,6 +321,9 @@ def build_features(processed_dir, verbose=True):
     if verbose:
         print(f"Loaded raw data: {df.shape}")
 
+    # Compute transfer velocity (BEFORE cleaning drops it!)
+    df = _compute_transfer_velocity(df)
+
     # Clean
     df = _clean_raw(df)
     if verbose:
@@ -296,6 +343,11 @@ def build_features(processed_dir, verbose=True):
     df = _compute_form_feature(df)
     if verbose:
         print(f"After form feature: {df.shape}")
+
+    # Compute differential features
+    df = _compute_differential_features(df)
+    if verbose:
+        print(f"After differential features: {df.shape}")
 
     # Compute opponent strength features
     df = _compute_opponent_features(df, teams)
