@@ -7,8 +7,32 @@ import os
 import sys
 import json
 import requests
+import json
+
+# Define FPL API endpoint
+FPL_API_BASE = "https://fantasy.premierleague.com/api"
 
 OVERRIDES_PATH = os.path.join(os.path.dirname(__file__), "..", "data", "overrides.json")
+
+def fetch_fpl_news():
+    """Fetch players with news from FPL API."""
+    print("Fetching player data from FPL API...")
+    url = f"{FPL_API_BASE}/bootstrap-static/"
+    response = requests.get(url)
+    if response.status_code != 200:
+        print(f"Failed to fetch FPL data: {response.status_code}")
+        sys.exit(1)
+
+    data = response.json()
+    elements = data.get("elements", [])
+
+    news_text = ""
+    for p in elements:
+        news = p.get("news", "").strip()
+        if news:
+            news_text += f"{p['web_name']} (status: {p.get('status')}, chance: {p.get('chance_of_playing_this_round')}): {news}\n"
+
+    return news_text
 
 def parse_text_with_llm(text):
     api_key = os.environ.get("ANTHROPIC_API_KEY")
@@ -24,7 +48,7 @@ def parse_text_with_llm(text):
     }
 
     prompt = f"""
-You are an expert FPL (Fantasy Premier League) analyst. Extract player injury updates, fitness status, and expected minutes (xM, between 0 and 90) from the following press conference text or news snippet.
+You are an expert FPL (Fantasy Premier League) analyst. Extract player injury updates, fitness status, and expected minutes (xM, between 0 and 90) from the following list of player news snippets.
 
 Return ONLY a valid JSON object mapping player web_name (lowercase) to an object with "xM" (integer 0-90) and "status" (string like "fit", "doubtful", "injured").
 Example:
@@ -33,7 +57,7 @@ Example:
   "saka": {{"xM": 45, "status": "doubtful"}}
 }}
 
-Text:
+Player News:
 {text}
 """
 
@@ -79,14 +103,17 @@ if __name__ == "__main__":
     if len(sys.argv) > 1:
         text_input = " ".join(sys.argv[1:])
     else:
-        print("Enter/Paste press conference text (Ctrl+D when finished):")
-        text_input = sys.stdin.read()
-
-    if not text_input.strip():
-        print("No text provided.")
-        sys.exit(1)
+        # Automatic mode: fetch from FPL API
+        text_input = fetch_fpl_news()
+        if not text_input.strip():
+            print("No news found from FPL API.")
+            sys.exit(0)
 
     print("Parsing with LLM...")
-    parsed = parse_text_with_llm(text_input)
-    print("Parsed result:", parsed)
-    update_overrides(parsed)
+    try:
+        parsed = parse_text_with_llm(text_input)
+        print("Parsed result:", parsed)
+        update_overrides(parsed)
+    except Exception as e:
+        print(f"Error parsing/updating: {e}")
+        sys.exit(1)
