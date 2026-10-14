@@ -54,6 +54,7 @@ from squad_analysis import analyze_squad
 from transfer_planner import run_plan
 from chip_planner import run_chip_planner, run_free_hit
 from wildcard_optimizer import run_wildcard
+from press_conference_parser import fetch_fpl_news, parse_text_with_llm, update_overrides
 import multi_gw_forecast  # fetch_all_summaries / load_team_strengths
 import check_team_mismatches as teamck
 import verify_feature_parity as parity
@@ -1130,6 +1131,19 @@ def main():
     args = parser.parse_args()
 
     print("=== WEEKLY REPORT (one-command FPL pipeline) ===\n")
+
+    # 0. Automatically fetch latest press conference news and update overrides
+    print("Running automated press conference parser...")
+    try:
+        news_text = fetch_fpl_news()
+        if news_text.strip():
+            parsed = parse_text_with_llm(news_text)
+            update_overrides(parsed)
+        else:
+            print("  No news found from FPL API.")
+    except Exception as e:
+        print(f"  Warning: Automated press conference parsing failed ({e}). Proceeding with existing overrides.")
+    print()
 
     # 1. Pull live data
     bootstrap = load_bootstrap()

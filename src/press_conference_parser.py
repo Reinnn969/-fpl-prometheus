@@ -20,8 +20,7 @@ def fetch_fpl_news():
     url = f"{FPL_API_BASE}/bootstrap-static/"
     response = requests.get(url)
     if response.status_code != 200:
-        print(f"Failed to fetch FPL data: {response.status_code}")
-        sys.exit(1)
+        raise RuntimeError(f"Failed to fetch FPL data: {response.status_code}")
 
     data = response.json()
     elements = data.get("elements", [])
@@ -35,12 +34,16 @@ def fetch_fpl_news():
     return news_text
 
 def parse_text_with_llm(text):
-    api_key = os.environ.get("ANTHROPIC_API_KEY")
+    api_key = os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN")
     if not api_key:
-        print("Error: ANTHROPIC_API_KEY environment variable not set.")
-        sys.exit(1)
+        raise ValueError("ANTHROPIC_API_KEY or ANTHROPIC_AUTH_TOKEN environment variable not set.")
 
-    url = "https://api.anthropic.com/v1/messages"
+    base_url = os.environ.get("ANTHROPIC_BASE_URL", "https://api.anthropic.com")
+    if base_url.endswith("/v1"):
+        url = f"{base_url}/messages"
+    else:
+        url = f"{base_url}/v1/messages"
+
     headers = {
         "x-api-key": api_key,
         "anthropic-version": "2023-06-01",
@@ -62,15 +65,14 @@ Player News:
 """
 
     payload = {
-        "model": "claude-3-5-sonnet-20241022",
+        "model": "claude-3-5-sonnet",
         "max_tokens": 1024,
         "messages": [{"role": "user", "content": prompt}]
     }
 
     response = requests.post(url, headers=headers, json=payload)
     if response.status_code != 200:
-        print(f"API Error: {response.status_code} - {response.text}")
-        sys.exit(1)
+        raise RuntimeError(f"API Error: {response.status_code} - {response.text}")
 
     data = response.json()
     content = data["content"][0]["text"]
@@ -104,10 +106,14 @@ if __name__ == "__main__":
         text_input = " ".join(sys.argv[1:])
     else:
         # Automatic mode: fetch from FPL API
-        text_input = fetch_fpl_news()
-        if not text_input.strip():
-            print("No news found from FPL API.")
-            sys.exit(0)
+        try:
+            text_input = fetch_fpl_news()
+            if not text_input.strip():
+                print("No news found from FPL API.")
+                sys.exit(0)
+        except Exception as e:
+            print(f"Error fetching news: {e}")
+            sys.exit(1)
 
     print("Parsing with LLM...")
     try:
