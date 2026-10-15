@@ -132,9 +132,10 @@ def _compute_rolling_features(df):
         for window in ROLLING_WINDOWS:
             col_name = f"rolling_{window}_avg_{stat}"
             # Rolling mean, then shift(1) so only prior GWs are used
+            # ponytail: Cap individual rolling values at an absolute ceiling (e.g. 8.0) to prevent outlier spikes.
             df[col_name] = (
                 grouped[stat]
-                .transform(lambda x: x.rolling(window, min_periods=1).mean().shift(1))
+                .transform(lambda x: x.rolling(window, min_periods=1).mean().shift(1).clip(upper=8.0))
             )
 
     return df
