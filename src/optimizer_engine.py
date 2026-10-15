@@ -1,0 +1,265 @@
+"""
+optimizer_engine.py — Multi-period Mixed-Integer Linear Programming (MILP)
+solver for FPL transfer planning.
+
+This engine encapsulates the MILP problem formulation (transfers, XI, captaincy)
+and solver orchestration (PuLP/CBC).
+"""
+
+import pulp
+import time
+import pandas as pd
+import numpy as np
+
+# Constants used in formulation
+POS_SHORT = {1: "GKP", 2: "DEF", 3: "MID", 4: "FWD"}
+POS_NUM_ORDER = ["GKP", "DEF", "MID", "FWD"]
+BIG_M = 10
+
+def honest_status(prob, status, solve_time, time_limit):
+    """
+    Map a PuLP solve result to a TRUTHFUL status string.
+    """
+    status_str = pulp.LpStatus[status]
+    if status_str not in ("Optimal", "Feasible"):
+        return status_str
+    sol = getattr(prob, "sol_status", None)
+    timed_out = solve_time >= (time_limit - 0.5) if time_limit else False
+    if sol == pulp.LpSolutionOptimal and not timed_out:
+        return "Optimal"
+    if sol == pulp.LpSolutionIntegerFeasible or status_str == "Feasible":
+        return "Feasible"
+    return "Feasible" if timed_out else "Optimal"
+
+def solve_milp(pool, forecast, budget, ft_start, horizon, max_hit_per_gw,
+               squad_ids, horizon_cols, time_limit=120, free_start=False,
+               msg=False, log_path=None, gap_rel=None,
+               sell_price_by_id=None, bank=None):
+    """
+    Build and solve the multi-period transfer MILP.
+    """
+    effective_budget = budget
+    cash0_seed = bank if bank is not None else effective_budget
+    ids = list(pool["element_id"])
+    N = len(ids)
+    H = horizon
+
+    # Lookup dicts from forecast
+    fc_map = {}
+    for _, r in forecast.iterrows():
+        fc_map[r["element_id"]] = r
+    pts = {i: {gc: fc_map[i].get(gc, 0) for gc in horizon_cols} for i in ids}
+    cost = {i: fc_map[i]["value"] / 10.0 for i in ids}
+    sell = {i: (sell_price_by_id or {}).get(i, cost[i]) for i in ids}
+
+    pos = {i: int(fc_map[i]["position"]) for i in ids}
+    club = {i: fc_map[i]["team"] for i in ids}
+    name = {i: fc_map[i]["name"] for i in ids}
+
+    squad_set = set(squad_ids) & set(ids)
+
+    prob = pulp.LpProblem("TransferPlanner", pulp.LpMaximize)
+
+    # ---- Variables per GW ----
+    s = {}
+    xi = {}
+    cap = {}
+    inn = {}
+    out = {}
+    FT = {}
+    u = {}
+    hit = {}
+    cash = {}
+    TR = {}
+    z = {}
+
+    for t in range(H):
+        s[t] = pulp.LpVariable.dicts(f"s_{t}", ids, cat="Binary")
+        xi[t] = pulp.LpVariable.dicts(f"xi_{t}", ids, cat="Binary")
+        cap[t] = pulp.LpVariable.dicts(f"cap_{t}", ids, cat="Binary")
+        inn[t] = pulp.LpVariable.dicts(f"in_{t}", ids, cat="Binary")
+        out[t] = pulp.LpVariable.dicts(f"out_{t}", ids, cat="Binary")
+        cash[t] = pulp.LpVariable(f"cash_{t}", lowBound=0, cat="Continuous")
+        TR[t] = pulp.LpVariable(f"TR_{t}", lowBound=0, upBound=N, cat="Integer")
+        hit[t] = pulp.LpVariable(f"hit_{t}", lowBound=0, cat="Continuous")
+        FT[t] = pulp.LpVariable(f"FT_{t}", lowBound=0, upBound=5, cat="Continuous")
+        u[t] = pulp.LpVariable(f"u_{t}", lowBound=0, upBound=5, cat="Continuous")
+        z[t] = pulp.LpVariable(f"z_{t}", cat="Binary")
+
+    # ---- Objective ----
+    obj = []
+    for t in range(H):
+        gc = horizon_cols[t]
+        for i in ids:
+            obj.append(pts[i][gc] * xi[t][i])
+            obj.append(pts[i][gc] * cap[t][i])
+    for t in range(H):
+        obj.append(-4 * hit[t])
+    prob += pulp.lpSum(obj), "Objective"
+
+    # ---- FT[0] = ft_start ----
+    prob += FT[0] == ft_start, "FT_init"
+
+    # ---- Per-GW constraints ----
+    for t in range(H):
+        gc = horizon_cols[t]
+        free_t0 = free_start and t == 0
+
+        if t == 0:
+            for i in ids:
+                prev = 0 if free_t0 else (1 if i in squad_set else 0)
+                prob += s[t][i] == prev + inn[t][i] - out[t][i], f"bal_{t}_{i}"
+        else:
+            for i in ids:
+                prob += s[t][i] == s[t-1][i] + inn[t][i] - out[t][i], f"bal_{t}_{i}"
+
+        for i in ids:
+            prev_in_squad = (1 if i in squad_set else 0) if t == 0 else s[t-1][i]
+            if free_t0:
+                prob += out[t][i] == 0, f"no_out_{t}_{i}"
+            else:
+                prob += inn[t][i] <= 1 - prev_in_squad, f"no_in_{t}_{i}"
+                prob += out[t][i] <= prev_in_squad, f"no_out_{t}_{i}"
+            prob += inn[t][i] + out[t][i] <= 1, f"no_both_{t}_{i}"
+
+        prob += pulp.lpSum(s[t][i] for i in ids) == 15, f"squad15_{t}"
+        for pnum, cnt in {1: 2, 2: 5, 3: 5, 4: 3}.items():
+            prob += pulp.lpSum(s[t][i] for i in ids if pos[i] == pnum) == cnt, f"pos_{t}_{pnum}"
+
+        for c in set(club.values()):
+            prob += pulp.lpSum(s[t][i] for i in ids if club[i] == c) <= 3, f"club_{t}_{c}"
+
+        if free_t0:
+            prob += pulp.lpSum(cost[i] * s[t][i] for i in ids) <= effective_budget, f"budget_{t}"
+        else:
+            if t == 0:
+                prob += cash[0] == cash0_seed, f"cash_seed_0"
+            inflow = pulp.lpSum(sell[i] * out[t][i] for i in ids)
+            outflow = pulp.lpSum(cost[i] * inn[t][i] for i in ids)
+            prob += cash[t] + inflow >= outflow, f"cash_afford_{t}"
+            if t + 1 < H:
+                prob += cash[t + 1] == cash[t] + inflow - outflow, f"cash_carry_{t}"
+
+        for i in ids:
+            prob += xi[t][i] <= s[t][i], f"xi_s_{t}_{i}"
+
+        prob += pulp.lpSum(xi[t][i] for i in ids if pos[i] == 1) == 1, f"xi_gk_{t}"
+        prob += pulp.lpSum(xi[t][i] for i in ids if pos[i] == 2) >= 3, f"xi_dmin_{t}"
+        prob += pulp.lpSum(xi[t][i] for i in ids if pos[i] == 2) <= 5, f"xi_dmax_{t}"
+        prob += pulp.lpSum(xi[t][i] for i in ids if pos[i] == 3) >= 2, f"xi_mmin_{t}"
+        prob += pulp.lpSum(xi[t][i] for i in ids if pos[i] == 3) <= 5, f"xi_mmax_{t}"
+        prob += pulp.lpSum(xi[t][i] for i in ids if pos[i] == 4) >= 1, f"xi_fmin_{t}"
+        prob += pulp.lpSum(xi[t][i] for i in ids if pos[i] == 4) <= 3, f"xi_fmax_{t}"
+        prob += pulp.lpSum(xi[t][i] for i in ids) == 11, f"xi_total_{t}"
+
+        for i in ids:
+            prob += cap[t][i] <= xi[t][i], f"cap_xi_{t}_{i}"
+        prob += pulp.lpSum(cap[t][i] for i in ids) == 1, f"cap_one_{t}"
+
+        prob += TR[t] == pulp.lpSum(inn[t][i] for i in ids), f"TR_{t}"
+        tr_used = 0 if free_t0 else TR[t]
+
+        prob += u[t] >= FT[t] - tr_used, f"u_ge_{t}"
+        prob += u[t] >= 0, f"u_nn_{t}"
+        prob += u[t] <= FT[t] - tr_used + BIG_M * z[t], f"u_ub_{t}"
+        prob += u[t] <= BIG_M * (1 - z[t]), f"u_hit_{t}"
+        prob += tr_used - FT[t] <= BIG_M * z[t], f"z_act_{t}"
+        ft_plus = u[t] + 1
+        if t < H - 1:
+            z2 = pulp.LpVariable(f"z2_{t}", cat="Binary")
+            prob += FT[t+1] <= 5, f"ft1_{t}"
+            prob += FT[t+1] <= ft_plus, f"ft2_{t}"
+            prob += FT[t+1] >= ft_plus - BIG_M * (1 - z2), f"ft3_{t}"
+            prob += FT[t+1] >= 5 - BIG_M * z2, f"ft4_{t}"
+
+        if free_t0:
+            prob += hit[t] == 0, f"hit_zero_{t}"
+        else:
+            prob += hit[t] >= TR[t] - FT[t], f"hit_ge_{t}"
+            prob += TR[t] - FT[t] <= max_hit_per_gw, f"max_hit_{t}"
+
+    # ---- Solve ----
+    solver = pulp.PULP_CBC_CMD(msg=msg, timeLimit=time_limit, logPath=log_path,
+                               gapRel=gap_rel)
+    t0 = time.time()
+    status_val = prob.solve(solver)
+    solve_time = time.time() - t0
+    status_str = honest_status(prob, status_val, solve_time, time_limit)
+
+    if status_str not in ("Optimal", "Feasible"):
+        return status_str, 0, [], solve_time
+
+    # ---- Extract results ----
+    results = []
+    for t in range(H):
+        gc = horizon_cols[t]
+        free_t0 = free_start and t == 0
+        if free_t0:
+            drops = [i for i in squad_set
+                     if not (pulp.value(s[t][i]) and pulp.value(s[t][i]) > 0.5)]
+            adds = [i for i in ids
+                    if (pulp.value(s[t][i]) and pulp.value(s[t][i]) > 0.5)
+                    and i not in squad_set]
+            transfers_in = sorted(adds, key=lambda i: name[i])
+            transfers_out = sorted(drops, key=lambda i: name[i])
+            n_transfers = len(transfers_in)
+        else:
+            transfers_in = [i for i in ids if pulp.value(inn[t][i])
+                            and pulp.value(inn[t][i]) > 0.5]
+            transfers_out = [i for i in ids if pulp.value(out[t][i])
+                             and pulp.value(out[t][i]) > 0.5]
+            n_transfers = len(transfers_in)
+        ft_avail = pulp.value(FT[t])
+        h = pulp.value(hit[t])
+        hit_cost = h * 4 if h else 0
+
+        xi_ids = [i for i in ids if pulp.value(xi[t][i]) and pulp.value(xi[t][i]) > 0.5]
+        xi_pts = sum(pts[i][gc] for i in xi_ids)
+        cap_id = [i for i in ids if pulp.value(cap[t][i]) and pulp.value(cap[t][i]) > 0.5]
+        cap_id = cap_id[0] if cap_id else xi_ids[0]
+        xi_capt_pts = xi_pts + pts[cap_id][gc]
+        sorted_xi = sorted(xi_ids, key=lambda i: pts[i][gc], reverse=True)
+        vc_id = next((i for i in sorted_xi if i != cap_id), None)
+        squad_ids_gw = [i for i in ids if pulp.value(s[t][i]) and pulp.value(s[t][i]) > 0.5]
+        bench_ids = [i for i in squad_ids_gw if i not in set(xi_ids)]
+
+        def _row(eid):
+            return {"id": eid, "name": name[eid],
+                    "pos": POS_SHORT.get(pos[eid], "???"),
+                    "pred": pts[eid][gc], "cost": cost[eid],
+                    "captain": eid == cap_id,
+                    "vice_captain": eid == vc_id}
+
+        xi_list = sorted([_row(i) for i in xi_ids],
+                         key=lambda r: (POS_NUM_ORDER.index(r["pos"]), -r["pred"]))
+        bench_list = sorted([_row(i) for i in bench_ids],
+                            key=lambda r: (POS_NUM_ORDER.index(r["pos"]), -r["pred"]))
+
+        gk = sum(1 for i in xi_ids if pos[i] == 1)
+        df = sum(1 for i in xi_ids if pos[i] == 2)
+        md = sum(1 for i in xi_ids if pos[i] == 3)
+        fw = sum(1 for i in xi_ids if pos[i] == 4)
+
+        results.append({
+            "gw": gc,
+            "transfers_in": [(i, name[i]) for i in transfers_in],
+            "transfers_out": [(i, name[i]) for i in transfers_out],
+            "n_transfers": n_transfers,
+            "ft_available": ft_avail,
+            "hit_count": h if h else 0,
+            "hit_cost": hit_cost,
+            "xi_base": xi_pts,
+            "xi_capt": xi_capt_pts,
+            "captain": name[cap_id],
+            "captain_id": cap_id,
+            "vice_captain": name[vc_id] if vc_id else None,
+            "vice_captain_id": vc_id,
+            "formation": f"{gk}-{df}-{md}-{fw}",
+            "squad": squad_ids_gw,
+            "xi_ids": xi_ids,
+            "xi_list": xi_list,
+            "bench_list": bench_list,
+        })
+
+    obj_val = pulp.value(prob.objective)
+    return status_str, obj_val, results, solve_time

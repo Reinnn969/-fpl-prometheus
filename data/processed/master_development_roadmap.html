@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>FPL Predictor Master Roadmap</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>
+  tailwind.config = {
+    darkMode: ['selector', '[data-theme="dark"]'],
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          mono: ['"JetBrains Mono"', 'monospace'],
+        },
+        colors: {
+          fpl: {
+            50: '#ecfdf5',
+            100: '#d1fae5',
+            500: '#10b981',
+            600: '#059669',
+            700: '#047857',
+            900: '#064e3b',
+            accent: '#03ef62',
+            purple: '#37003c',
+            pink: '#e90052',
+          }
+        }
+      }
+    }
+  }
+</script>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-subtle: #f1f5f9;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --primary: #059669;
+    --primary-light: #d1fae5;
+    --accent-glow: rgba(5, 150, 105, 0.1);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0b0f19;
+      --surface: #111827;
+      --surface-subtle: #1f2937;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #374151;
+      --primary: #10b981;
+      --primary-light: rgba(16, 185, 129, 0.15);
+      --accent-glow: rgba(16, 185, 129, 0.2);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0b0f19;
+    --surface: #111827;
+    --surface-subtle: #1f2937;
+    --text: #f8fafc;
+    --text-muted: #94a3b8;
+    --border: #374151;
+    --primary: #10b981;
+    --primary-light: rgba(16, 185, 129, 0.15);
+    --accent-glow: rgba(16, 185, 129, 0.2);
+    color-scheme: dark;
+  }
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    margin: 0;
+  }
+  .card {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+  }
+  .surface-subtle {
+    background-color: var(--surface-subtle);
+  }
+  .badge-high { background-color: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); }
+  .badge-medium { background-color: rgba(245, 158, 11, 0.15); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.3); }
+  .badge-low { background-color: rgba(59, 130, 246, 0.15); color: #3b82f6; border: 1px solid rgba(59, 130, 246, 0.3); }
+</style>
+</head>
+<body class="min-h-screen py-8">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+
+    <!-- Header -->
+    <header class="mb-10 text-center md:text-left flex flex-col md:flex-row md:items-center md:justify-between border-b border-gray-200 dark:border-gray-800 pb-8">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 mb-3">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          FPL Predictor v2.0 • Lead Developer Master Plan
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Master Development Roadmap</h1>
+        <p class="text-gray-600 dark:text-gray-400 mt-2 max-w-2xl">
+          Comprehensive technical architecture and strategic evolution plan across four core pillars: Optimization Engine, Advanced Features, Backtesting, and Automated Notifications.
+        </p>
+      </div>
+      <div class="mt-6 md:mt-0 flex items-center justify-center gap-3">
+        <button onclick="toggleTheme()" class="px-4 py-2 rounded-xl text-sm font-semibold card hover:bg-gray-100 dark:hover:bg-gray-800 transition flex items-center gap-2">
+          <span>🌓</span> Toggle Theme
+        </button>
+        <div class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-600 text-white shadow-lg shadow-emerald-600/20">
+          Target: GW8 - GW19
+        </div>
+      </div>
+    </header>
+
+    <!-- Executive Summary / Metrics -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+      <div class="card p-5 rounded-2xl shadow-sm">
+        <div class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Pillar 1</div>
+        <div class="text-xl font-bold mt-1 text-emerald-600 dark:text-emerald-400">Multi-GW MILP Solver</div>
+        <div class="text-xs text-gray-500 mt-2">Horizons 1–5 GW with integrated chip & hit costs</div>
+      </div>
+      <div class="card p-5 rounded-2xl shadow-sm">
+        <div class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Pillar 2</div>
+        <div class="text-xl font-bold mt-1 text-emerald-600 dark:text-emerald-400">Rotation & Price AI</div>
+        <div class="text-xs text-gray-500 mt-2">Congestion factor & transfer velocity momentum</div>
+      </div>
+      <div class="card p-5 rounded-2xl shadow-sm">
+        <div class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Pillar 3</div>
+        <div class="text-xl font-bold mt-1 text-emerald-600 dark:text-emerald-400">Backtesting Suite</div>
+        <div class="text-xs text-gray-500 mt-2">Historical MAE/RMSE walk-forward validation (GW1–GW6)</div>
+      </div>
+      <div class="card p-5 rounded-2xl shadow-sm">
+        <div class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Pillar 4</div>
+        <div class="text-xl font-bold mt-1 text-emerald-600 dark:text-emerald-400">Webhook Alerts</div>
+        <div class="text-xs text-gray-500 mt-2">Telegram / Discord deadline and injury push notifications</div>
+      </div>
+    </div>
+
+    <!-- Main Pillars Section -->
+    <div class="space-y-12">
+
+      <!-- PILLAR 1 -->
+      <section class="card rounded-3xl p-6 sm:p-8 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-gray-200 dark:border-gray-800">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Pillar 1</span>
+            <h2 class="text-2xl font-bold mt-1">Optimization Engine (ILP / PuLP Solver)</h2>
+          </div>
+          <span class="badge-high px-3 py-1 rounded-full text-xs font-bold w-fit">High Impact</span>
+        </div>
+
+        <p class="text-gray-600 dark:text-gray-300 mb-6 leading-relaxed">
+          Upgrade the current 2-gameweek linear programming model into a robust Multi-Period Mixed-Integer Linear Programming (MILP) engine capable of planning 1 to 5 gameweeks ahead while jointly optimizing transfer hits, free transfer banking, and strategic chip deployment (Wildcard, Free Hit, Bench Boost, Triple Captain).
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+          <div class="surface-subtle p-5 rounded-2xl">
+            <h3 class="font-bold text-lg mb-3 flex items-center gap-2">
+              <span>🎯</span> Key Enhancements
+            </h3>
+            <ul class="space-y-2 text-sm text-gray-600 dark:text-gray-300">
+              <li class="flex items-start gap-2">
+                <span class="text-emerald-500 font-bold">•</span>
+                <span><strong>Horizon Expansion (1-5 GW):</strong> Dynamic recursive decision tree for multi-week squad trajectories.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-emerald-500 font-bold">•</span>
+                <span><strong>Hit Optimization:</strong> Mathematical trade-off between taking -4/-8 hits versus points gain over future gameweeks.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-emerald-500 font-bold">•</span>
+                <span><strong>Chip Joint Optimization:</strong> Automatically decide the optimal GW for Wildcard or Free Hit based on fixture swings.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="surface-subtle p-5 rounded-2xl">
+            <h3 class="font-bold text-lg mb-3 flex items-center gap-2">
+              <span>📁</span> File Architecture & Changes
+            </h3>
+            <ul class="space-y-2 text-sm font-mono text-gray-600 dark:text-gray-300">
+              <li class="p-2 rounded bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
+                <span class="text-emerald-600 dark:text-emerald-400">src/solver.py</span> — Rewrite MILP objective function with multi-period variables ($x_{i,t}, z_{t}$).
+              </li>
+              <li class="p-2 rounded bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
+                <span class="text-emerald-600 dark:text-emerald-400">src/weekly_report.py</span> — Hook up horizon configuration and chip schedule constraints.
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">Mathematical Formulation Preview</h4>
+          <div class="p-4 rounded-xl bg-gray-900 text-emerald-400 font-mono text-xs overflow-x-auto">
+            Maximize: $\sum_{t=T}^{T+H} \sum_{i} \text{pred\_pts}_{i,t} \cdot s_{i,t} - 4 \cdot \text{hits}_t$ <br>
+            Subject to: $\sum s_{i,t} = 11$, Budget $\le 100.6\text{m}$, Free Transfer Bank constraints.
+          </div>
+        </div>
+      </section>
+
+      <!-- PILLAR 2 -->
+      <section class="card rounded-3xl p-6 sm:p-8 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-gray-200 dark:border-gray-800">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Pillar 2</span>
+            <h2 class="text-2xl font-bold mt-1">Advanced Feature Engineering & Rotation Risk</h2>
+          </div>
+          <span class="badge-high px-3 py-1 rounded-full text-xs font-bold w-fit">High Impact</span>
+        </div>
+
+        <p class="text-gray-600 dark:text-gray-300 mb-6 leading-relaxed">
+          Enhance prediction accuracy by modeling squad rotation risk during European competition weeks (Champions League, Europa League, Conference League) and predicting player price changes before market deadlines.
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+          <div class="surface-subtle p-5 rounded-2xl">
+            <h3 class="font-bold text-lg mb-3 flex items-center gap-2">
+              <span>🔄</span> Congestion Factor & Rotation
+            </h3>
+            <ul class="space-y-2 text-sm text-gray-600 dark:text-gray-300">
+              <li class="flex items-start gap-2">
+                <span class="text-emerald-500 font-bold">•</span>
+                <span><strong>Fixture Congestion Index:</strong> Compute days between matches (e.g., midweek European game $\rightarrow$ weekend rotation probability).</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-emerald-500 font-bold">•</span>
+                <span><strong>Manager History:</strong> Incorporate team-specific rotation tendencies (e.g., Pep Guardiola rotation factor).</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="surface-subtle p-5 rounded-2xl">
+            <h3 class="font-bold text-lg mb-3 flex items-center gap-2">
+              <span>📈</span> Price Change Predictor
+            </h3>
+            <ul class="space-y-2 text-sm text-gray-600 dark:text-gray-300">
+              <li class="flex items-start gap-2">
+                <span class="text-emerald-500 font-bold">•</span>
+                <span><strong>Transfer Velocity Tracking:</strong> Monitor net transfer inflows/outflows (`transfers_in_event` vs `transfers_out_event`).</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-emerald-500 font-bold">•</span>
+                <span><strong>Threshold Alert:</strong> Predict upcoming price rises/falls (+£0.1m) to lock in team value early.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">Files to Modify</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 font-mono text-xs">
+            <div class="p-3 rounded-xl surface-subtle border border-gray-200 dark:border-gray-800">
+              <span class="text-emerald-600 dark:text-emerald-400">src/feature_engineering.py</span> — Add congestion_factor & price_velocity features.
+            </div>
+            <div class="p-3 rounded-xl surface-subtle border border-gray-200 dark:border-gray-800">
+              <span class="text-emerald-600 dark:text-emerald-400">src/press_conference_parser.py</span> — Integrate UEFA fixture scheduler parsing.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PILLAR 3 -->
+      <section class="card rounded-3xl p-6 sm:p-8 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-gray-200 dark:border-gray-800">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Pillar 3</span>
+            <h2 class="text-2xl font-bold mt-1">Backtesting & Model Validation Framework</h2>
+          </div>
+          <span class="badge-medium px-3 py-1 rounded-full text-xs font-bold w-fit">Medium Impact</span>
+        </div>
+
+        <p class="text-gray-600 dark:text-gray-300 mb-6 leading-relaxed">
+          Establish an automated walk-forward historical validation framework to continuously measure model prediction error (MAE and RMSE) against actual FPL points from GW1 through GW6, ensuring robust model calibration.
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+          <div class="surface-subtle p-5 rounded-2xl">
+            <h3 class="font-bold text-lg mb-3 flex items-center gap-2">
+              <span>📊</span> Validation Metrics
+            </h3>
+            <ul class="space-y-2 text-sm text-gray-600 dark:text-gray-300">
+              <li class="flex items-start gap-2">
+                <span class="text-emerald-500 font-bold">•</span>
+                <span><strong>MAE (Mean Absolute Error):</strong> Evaluate average point discrepancy per player per GW.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-emerald-500 font-bold">•</span>
+                <span><strong>RMSE (Root Mean Square Error):</strong> Penalize large prediction misses on explosive haulers.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-emerald-500 font-bold">•</span>
+                <span><strong>Captaincy Accuracy:</strong> Track percentage of optimal captain selection across past gameweeks.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="surface-subtle p-5 rounded-2xl">
+            <h3 class="font-bold text-lg mb-3 flex items-center gap-2">
+              <span>📁</span> File Architecture
+            </h3>
+            <ul class="space-y-2 text-sm font-mono text-gray-600 dark:text-gray-300">
+              <li class="p-2 rounded bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
+                <span class="text-emerald-600 dark:text-emerald-400">src/backtest.py</span> — Walk-forward inference simulation script.
+              </li>
+              <li class="p-2 rounded bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
+                <span class="text-emerald-600 dark:text-emerald-400">scripts/run_backtest.py</span> — CLI runner generating evaluation report CSV.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- PILLAR 4 -->
+      <section class="card rounded-3xl p-6 sm:p-8 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-gray-200 dark:border-gray-800">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Pillar 4</span>
+            <h2 class="text-2xl font-bold mt-1">Automation & Notification (Telegram / Discord Webhook)</h2>
+          </div>
+          <span class="badge-medium px-3 py-1 rounded-full text-xs font-bold w-fit">Medium Impact</span>
+        </div>
+
+        <p class="text-gray-600 dark:text-gray-300 mb-6 leading-relaxed">
+          Deploy an automated notification daemon to dispatch deadline reminders, injury alerts extracted by the LLM press conference parser, and weekly recommended transfer plans directly to Telegram or Discord channels.
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+          <div class="surface-subtle p-5 rounded-2xl">
+            <h3 class="font-bold text-lg mb-3 flex items-center gap-2">
+              <span>🔔</span> Alert Triggers
+            </h3>
+            <ul class="space-y-2 text-sm text-gray-600 dark:text-gray-300">
+              <li class="flex items-start gap-2">
+                <span class="text-emerald-500 font-bold">•</span>
+                <span><strong>Deadline Warning:</strong> 24-hour and 2-hour pre-deadline roster check reminders.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-emerald-500 font-bold">•</span>
+                <span><strong>Injury / News Flash:</strong> Instant broadcast when `press_conference_parser.py` detects key player status changes.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-emerald-500 font-bold">•</span>
+                <span><strong>Weekly Summary Card:</strong> Rich Markdown embed of the optimal XI, captain choice, and transfer plan.</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="surface-subtle p-5 rounded-2xl">
+            <h3 class="font-bold text-lg mb-3 flex items-center gap-2">
+              <span>📁</span> File Architecture
+            </h3>
+            <ul class="space-y-2 text-sm font-mono text-gray-600 dark:text-gray-300">
+              <li class="p-2 rounded bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
+                <span class="text-emerald-600 dark:text-emerald-400">src/notifications.py</span> — Telegram Bot API & Discord webhook dispatcher.
+              </li>
+              <li class="p-2 rounded bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
+                <span class="text-emerald-600 dark:text-emerald-400">config/notifier_config.json</span> — Webhook endpoints and schedule cron settings.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Implementation Timeline / Footer -->
+    <footer class="mt-16 pt-8 border-t border-gray-200 dark:border-gray-800 text-center text-sm text-gray-500">
+      <p class="font-semibold text-gray-700 dark:text-gray-300">FPL Predictor Engineering Team • Master Roadmap v2.0</p>
+      <p class="mt-1">Approved by Lead Developer • Ready for execution via Workflow / Sprint backlog.</p>
+    </footer>
+
+  </div>
+
+<script>
+  function toggleTheme() {
+    const html = document.documentElement;
+    const current = html.getAttribute('data-theme');
+    if (current === 'dark') {
+      html.removeAttribute('data-theme');
+      localStorage.setItem('theme', 'light');
+    } else {
+      html.setAttribute('data-theme', 'dark');
+      localStorage.setItem('theme', 'dark');
+    }
+  }
+  // Check saved theme
+  const savedTheme = localStorage.getItem('theme');
+  if (savedTheme) {
+    document.documentElement.setAttribute('data-theme', savedTheme);
+  }
+</script>
+</body>
+</html>

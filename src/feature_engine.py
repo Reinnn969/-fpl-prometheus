@@ -61,12 +61,14 @@ ROLLING_WINDOWS = [3, 5]
 
 
 def _load_raw(processed_dir):
-    """Load the raw training data and teams strength data."""
+    """Load the raw training data, teams strength data, and fixtures data."""
     training_path = os.path.join(processed_dir, "training_data.csv")
     teams_path = os.path.join(processed_dir, "teams_strength.csv")
+    fixtures_path = os.path.join(processed_dir, "fixtures_all.csv")
     df = pd.read_csv(training_path)
     teams = pd.read_csv(teams_path)
-    return df, teams
+    fixtures = pd.read_csv(fixtures_path)
+    return df, teams, fixtures
 
 
 def _clean_raw(df):
@@ -215,6 +217,56 @@ def _compute_differential_features(df):
     return df
 
 
+def _compute_price_momentum(df):
+    """
+    Compute price_velocity_momentum: sum of price changes over last 3 GWs.
+    """
+    if "value" in df.columns:
+        df = _add_season_order(df)
+        df = df.sort_values(["element", "season_order", "round"]).reset_index(drop=True)
+        grouped = df.groupby("element", sort=False)
+        # Price change from previous GW
+        df["price_change"] = grouped["value"].diff().fillna(0)
+        # Rolling sum of price change over last 3 GWs, shifted by 1
+        df["price_velocity_momentum"] = grouped["price_change"].transform(
+            lambda x: x.rolling(3, min_periods=1).sum().shift(1)
+        ).fillna(0)
+        df = df.drop(columns=["price_change"])
+    else:
+        df["price_velocity_momentum"] = 0.0
+    return df
+
+
+def _compute_congestion_factor(df, fixtures, teams):
+    """
+    Compute congestion_factor: days rest since previous match.
+    """
+    if fixtures is None or fixtures.empty or teams is None or teams.empty:
+        df["congestion_factor"] = 7.0 # default 7 days
+        return df
+
+    # Map team IDs from fixtures to names from teams dataframe for consistent merging
+    teams_map = teams[['season', 'id', 'name']].rename(columns={'id': 'team_id', 'name': 'team'})
+    h_df = fixtures[['season', 'event', 'team_h', 'kickoff_time']].rename(columns={'team_h': 'team_id', 'event': 'round'})
+    a_df = fixtures[['season', 'event', 'team_a', 'kickoff_time']].rename(columns={'team_a': 'team_id', 'event': 'round'})
+    team_matches = pd.concat([h_df, a_df], ignore_index=True)
+
+    # Merge with teams map to get team names
+    team_matches = team_matches.merge(teams_map, on=['season', 'team_id'], how='left')
+
+    team_matches['kickoff_time'] = pd.to_datetime(team_matches['kickoff_time'])
+    team_matches = team_matches.sort_values(['team', 'season', 'kickoff_time'])
+
+    team_matches['prev_kickoff'] = team_matches.groupby(['team', 'season'])['kickoff_time'].shift(1)
+    team_matches['days_rest'] = (team_matches['kickoff_time'] - team_matches['prev_kickoff']).dt.total_seconds() / (24 * 3600)
+    team_matches['days_rest'] = team_matches['days_rest'].fillna(7.0)
+
+    # Now team in team_matches is a string name, matching df['team']
+    merged = df.merge(team_matches[['season', 'round', 'team', 'days_rest']], on=['season', 'round', 'team'], how='left')
+    df['congestion_factor'] = merged['days_rest'].fillna(7.0)
+    return df
+
+
 def _compute_transfer_velocity(df):
     """
     Compute transfer_velocity: transfers_out / (transfers_in + 1.0).
@@ -316,7 +368,7 @@ def build_features(processed_dir, verbose=True):
         metadata: DataFrame with element, season, round for splitting
     """
     # Load
-    df, teams = _load_raw(processed_dir)
+    df, teams, fixtures = _load_raw(processed_dir)
 
     if verbose:
         print(f"Loaded raw data: {df.shape}")
@@ -324,10 +376,18 @@ def build_features(processed_dir, verbose=True):
     # Compute transfer velocity (BEFORE cleaning drops it!)
     df = _compute_transfer_velocity(df)
 
+    # Compute congestion factor (BEFORE cleaning drops it!)
+    df = _compute_congestion_factor(df, fixtures, teams)
+
     # Clean
     df = _clean_raw(df)
     if verbose:
         print(f"After cleaning: {df.shape}")
+
+    # Compute price momentum
+    df = _compute_price_momentum(df)
+    if verbose:
+        print(f"After price momentum: {df.shape}")
 
     # Compute rolling features (before dropping raw cols!)
     df = _compute_rolling_features(df)

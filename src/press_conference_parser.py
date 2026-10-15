@@ -51,13 +51,13 @@ def parse_text_with_llm(text):
     }
 
     prompt = f"""
-You are an expert FPL (Fantasy Premier League) analyst. Extract player injury updates, fitness status, and expected minutes (xM, between 0 and 90) from the following list of player news snippets.
+You are an expert FPL (Fantasy Premier League) analyst. Extract player injury updates, fitness status, expected minutes (xM, between 0 and 90), and rotation risk ("low", "medium", "high") from the following list of player news snippets.
 
-Return ONLY a valid JSON object mapping player web_name (lowercase) to an object with "xM" (integer 0-90) and "status" (string like "fit", "doubtful", "injured").
+Return ONLY a valid JSON object mapping player web_name (lowercase) to an object with "xM" (integer 0-90), "status" (string like "fit", "doubtful", "injured"), and "rotation_risk" (string "low", "medium", "high").
 Example:
 {{
-  "haaland": {{"xM": 90, "status": "fit"}},
-  "saka": {{"xM": 45, "status": "doubtful"}}
+  "haaland": {{"xM": 90, "status": "fit", "rotation_risk": "low"}},
+  "saka": {{"xM": 45, "status": "doubtful", "rotation_risk": "medium"}}
 }}
 
 Player News:
