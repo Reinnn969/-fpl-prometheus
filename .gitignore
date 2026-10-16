@@ -1,0 +1,20 @@
+# Python bytecode — caches are build artifacts, never source.
+__pycache__/
+*.py[cod]
+
+# The virtualenv is reproducible from requirements; a few thousand
+# vendored files should never appear in status or a diff.
+venv/
+
+# Plan-execution scratch: ledgers and briefs live here while a plan runs and
+# are deleted when its final review is clean. Never repository content.
+.superpowers/sdd/
+
+# Test/lint caches.
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Leaked/stale model artifacts. Raw competition data lives in data/raw/,
+# the flattened training parquet here, and dated model checkpoints.
+*.pk
