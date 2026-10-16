@@ -327,9 +327,10 @@ def run_plan(team_id, free_transfers, horizon, max_hit_per_gw, gw, squad_overrid
             pass
     overrides_lower = {k.lower(): v for k, v in overrides.items()}
 
-    # Build xM and status dicts
+    # Build xM, status and ownership dicts
     xm_dict = {}
     status_dict = {}
+    own_dict = {}
     for el in bootstrap["elements"]:
         eid = el["id"]
         name_lower = el["web_name"].lower()
@@ -350,6 +351,10 @@ def run_plan(team_id, free_transfers, horizon, max_hit_per_gw, gw, squad_overrid
                 else: status = ov_s
         xm_dict[eid] = xm
         status_dict[eid] = status
+        try:
+            own_dict[eid] = float(el.get("selected_by_percent") or 0.0)
+        except (TypeError, ValueError):
+            own_dict[eid] = 0.0
 
     # Solve MILP
     if print_out:
@@ -358,7 +363,7 @@ def run_plan(team_id, free_transfers, horizon, max_hit_per_gw, gw, squad_overrid
         pool, forecast, budget, free_transfers, horizon,
         max_hit_per_gw, squad_ids, horizon_cols, time_limit=eff_time_limit,
         sell_price_by_id=sell_price_by_id, bank=bank,
-        xM_dict=xm_dict, status_dict=status_dict)
+        xM_dict=xm_dict, status_dict=status_dict, own_dict=own_dict)
 
     result = {
         "bootstrap": bootstrap, "next_gw": next_gw, "current_gw": current_gw,

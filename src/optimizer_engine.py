@@ -31,11 +31,35 @@ def honest_status(prob, status, solve_time, time_limit):
         return "Feasible"
     return "Feasible" if timed_out else "Optimal"
 
+def _stability_weight(eid, cost_m, xM_dict, own_dict):
+    """
+    Multiplier in [0.8, 1.0] applied to a player's captain points.
+
+    Guards against armbanding a volatile punt: rewards expected minutes, price
+    and ownership, so a marginally higher-scoring cheap/low-owned asset loses
+    the captaincy to a proven premium one. Each component is normalised to
+    [0, 1] and the three are averaged, keeping the total swing at 20%.
+    """
+    if xM_dict is None and own_dict is None:
+        # Caller passed no guardrail data — leave captaincy unweighted so
+        # chip/wildcard solvers keep their existing behaviour.
+        return 1.0
+    comps = []
+    if xM_dict is not None and eid in xM_dict:
+        comps.append(max(0.0, min(90.0, xM_dict[eid])) / 90.0)
+    if cost_m is not None:
+        comps.append(max(0.0, min(1.0, (cost_m - 4.0) / 11.5)))
+    if own_dict is not None and eid in own_dict:
+        comps.append(max(0.0, min(1.0, own_dict[eid] / 40.0)))
+    blended = sum(comps) / len(comps) if comps else 1.0
+    return 0.8 + 0.2 * blended
+
+
 def solve_milp(pool, forecast, budget, ft_start, horizon, max_hit_per_gw,
                squad_ids, horizon_cols, time_limit=120, free_start=False,
                msg=False, log_path=None, gap_rel=None,
                sell_price_by_id=None, bank=None,
-               xM_dict=None, status_dict=None):
+               xM_dict=None, status_dict=None, own_dict=None):
     """
     Build and solve the multi-period transfer MILP.
     """
@@ -44,8 +68,6 @@ def solve_milp(pool, forecast, budget, ft_start, horizon, max_hit_per_gw,
     ids = list(pool["element_id"])
     N = len(ids)
     H = horizon
-
-    print(f"DEBUG: budget={budget}, effective_budget={effective_budget}, cash0_seed={cash0_seed}")
 
     # Lookup dicts from forecast
     fc_map = {}
@@ -95,10 +117,8 @@ def solve_milp(pool, forecast, budget, ft_start, horizon, max_hit_per_gw,
         gc = horizon_cols[t]
         for i in ids:
             obj.append(pts[i][gc] * xi[t][i])
-            # Stability weight: favor players with higher expected minutes for captaincy
-            s_weight = 1.0
-            if xM_dict is not None and i in xM_dict:
-                s_weight = 0.8 + 0.2 * (max(0, min(90, xM_dict[i])) / 90.0)
+            # Stability weight: favor proven, widely-owned assets for the armband
+            s_weight = _stability_weight(i, cost[i], xM_dict, own_dict)
             obj.append(pts[i][gc] * cap[t][i] * s_weight)
     for t in range(H):
         obj.append(-4 * hit[t])

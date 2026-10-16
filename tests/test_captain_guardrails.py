@@ -46,5 +46,86 @@ class TestCaptainGuardrails(unittest.TestCase):
         captain_name = results[0]["captain"]
         self.assertNotEqual(captain_name, "Player2", "Player 2 should not be captain due to guardrails!")
 
+    def test_captain_stability_weight_prefers_price_and_ownership(self):
+        # Player2 out-scores Player3 slightly, but is a cheap, barely-owned asset.
+        # Player3 is a premium, widely-owned one. The stability weight must be
+        # what flips this, since expected minutes are equal for both.
+        pool = pd.DataFrame({
+            "element_id": list(range(1, 16)),
+            "name": [f"Player{i}" for i in range(1, 16)],
+            "position": [1, 1] + [2]*5 + [3]*5 + [4]*3,
+            "team": [1, 2, 3, 4, 5] * 3,
+            "value": [40]*15,
+            "gw7": [1.0]*15,
+        })
+        pool.loc[pool["element_id"] == 2, ["gw7", "value"]] = [10.5, 45]   # 4.5m, punt
+        pool.loc[pool["element_id"] == 3, ["gw7", "value"]] = [10.0, 130]  # 13.0m, premium
+
+        forecast = pool.copy()
+        squad_ids = list(pool["element_id"])
+
+        xm_dict = {i: 90 for i in squad_ids}
+        status_dict = {i: "a" for i in squad_ids}
+        own_dict = {i: 0.2 for i in squad_ids}
+        own_dict[3] = 45.0
+
+        status, obj, results, solve_time = solve_milp(
+            pool=pool,
+            forecast=forecast,
+            budget=1000.0,
+            ft_start=1,
+            horizon=1,
+            max_hit_per_gw=1,
+            squad_ids=squad_ids,
+            horizon_cols=["gw7"],
+            time_limit=10,
+            xM_dict=xm_dict,
+            status_dict=status_dict,
+            own_dict=own_dict,
+        )
+
+        self.assertIn(status, ("Optimal", "Feasible"))
+        self.assertEqual(
+            results[0]["captain"], "Player3",
+            "The premium, widely-owned asset should outrank a marginally "
+            "higher-scoring punt once stability is weighted in.")
+
+    def test_stability_weight_is_opt_in(self):
+        # Chip/wildcard solvers pass no guardrail dicts and must keep the old
+        # unweighted behaviour: the raw highest scorer takes the armband even
+        # when it is the cheap asset.
+        pool = pd.DataFrame({
+            "element_id": list(range(1, 16)),
+            "name": [f"Player{i}" for i in range(1, 16)],
+            "position": [1, 1] + [2]*5 + [3]*5 + [4]*3,
+            "team": [1, 2, 3, 4, 5] * 3,
+            "value": [40]*15,
+            "gw7": [1.0]*15,
+        })
+        pool.loc[pool["element_id"] == 2, ["gw7", "value"]] = [10.5, 45]
+        pool.loc[pool["element_id"] == 3, ["gw7", "value"]] = [10.0, 130]
+
+        forecast = pool.copy()
+        squad_ids = list(pool["element_id"])
+
+        status, obj, results, solve_time = solve_milp(
+            pool=pool,
+            forecast=forecast,
+            budget=1000.0,
+            ft_start=1,
+            horizon=1,
+            max_hit_per_gw=1,
+            squad_ids=squad_ids,
+            horizon_cols=["gw7"],
+            time_limit=10,
+        )
+
+        self.assertIn(status, ("Optimal", "Feasible"))
+        self.assertEqual(
+            results[0]["captain"], "Player2",
+            "Without guardrail data the weight must stay neutral (1.0), so "
+            "the raw top scorer keeps the armband.")
+
+
 if __name__ == "__main__":
     unittest.main()
