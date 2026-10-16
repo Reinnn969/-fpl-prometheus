@@ -16,7 +16,7 @@ Usage:
     python src/transfer_planner.py --team-id 8089312 --free-transfers 1 --horizon 4
 """
 
-import os, sys, time, argparse
+import os, sys, time, argparse, json
 import numpy as np
 import pandas as pd
 import pulp
@@ -316,13 +316,49 @@ def run_plan(team_id, free_transfers, horizon, max_hit_per_gw, gw, squad_overrid
     baseline_base, baseline_capt = greedy_xi_from_squad(
         squad_ids, fc_map, horizon_cols)
 
+    # Load overrides for captain guardrails (Task 2)
+    overrides_path = os.path.join(_project_root(), "data", "overrides.json")
+    overrides = {}
+    if os.path.exists(overrides_path):
+        try:
+            with open(overrides_path, "r") as f:
+                overrides = json.load(f)
+        except Exception:
+            pass
+    overrides_lower = {k.lower(): v for k, v in overrides.items()}
+
+    # Build xM and status dicts
+    xm_dict = {}
+    status_dict = {}
+    for el in bootstrap["elements"]:
+        eid = el["id"]
+        name_lower = el["web_name"].lower()
+        status = el.get("status", "a")
+        chance = el.get("chance_of_playing_this_round")
+        if chance is None:
+            chance = 100 if status == 'a' else 0
+        xm = 90.0 * (chance / 100.0)
+
+        if name_lower in overrides_lower:
+            ov = overrides_lower[name_lower]
+            if "xM" in ov: xm = float(ov["xM"])
+            if "status" in ov:
+                ov_s = ov["status"].lower()
+                if ov_s in ("fit", "available", "a"): status = "a"
+                elif ov_s in ("doubtful", "d"): status = "d"
+                elif ov_s in ("injured", "i"): status = "i"
+                else: status = ov_s
+        xm_dict[eid] = xm
+        status_dict[eid] = status
+
     # Solve MILP
     if print_out:
         print(f"\n--- Solving MILP (time limit {eff_time_limit}s) ---")
     status_str, obj_val, results, solve_time = solve_milp(
         pool, forecast, budget, free_transfers, horizon,
         max_hit_per_gw, squad_ids, horizon_cols, time_limit=eff_time_limit,
-        sell_price_by_id=sell_price_by_id, bank=bank)
+        sell_price_by_id=sell_price_by_id, bank=bank,
+        xM_dict=xm_dict, status_dict=status_dict)
 
     result = {
         "bootstrap": bootstrap, "next_gw": next_gw, "current_gw": current_gw,

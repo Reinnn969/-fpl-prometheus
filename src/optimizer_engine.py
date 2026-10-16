@@ -34,7 +34,8 @@ def honest_status(prob, status, solve_time, time_limit):
 def solve_milp(pool, forecast, budget, ft_start, horizon, max_hit_per_gw,
                squad_ids, horizon_cols, time_limit=120, free_start=False,
                msg=False, log_path=None, gap_rel=None,
-               sell_price_by_id=None, bank=None):
+               sell_price_by_id=None, bank=None,
+               xM_dict=None, status_dict=None):
     """
     Build and solve the multi-period transfer MILP.
     """
@@ -43,6 +44,8 @@ def solve_milp(pool, forecast, budget, ft_start, horizon, max_hit_per_gw,
     ids = list(pool["element_id"])
     N = len(ids)
     H = horizon
+
+    print(f"DEBUG: budget={budget}, effective_budget={effective_budget}, cash0_seed={cash0_seed}")
 
     # Lookup dicts from forecast
     fc_map = {}
@@ -92,7 +95,11 @@ def solve_milp(pool, forecast, budget, ft_start, horizon, max_hit_per_gw,
         gc = horizon_cols[t]
         for i in ids:
             obj.append(pts[i][gc] * xi[t][i])
-            obj.append(pts[i][gc] * cap[t][i])
+            # Stability weight: favor players with higher expected minutes for captaincy
+            s_weight = 1.0
+            if xM_dict is not None and i in xM_dict:
+                s_weight = 0.8 + 0.2 * (max(0, min(90, xM_dict[i])) / 90.0)
+            obj.append(pts[i][gc] * cap[t][i] * s_weight)
     for t in range(H):
         obj.append(-4 * hit[t])
     prob += pulp.lpSum(obj), "Objective"
@@ -154,6 +161,11 @@ def solve_milp(pool, forecast, budget, ft_start, horizon, max_hit_per_gw,
 
         for i in ids:
             prob += cap[t][i] <= xi[t][i], f"cap_xi_{t}_{i}"
+            # Captain guardrails: must have expected minutes >= 60 and status == 'a' if provided
+            if xM_dict is not None and i in xM_dict and xM_dict[i] < 60:
+                prob += cap[t][i] == 0, f"cap_xm_{t}_{i}"
+            if status_dict is not None and i in status_dict and status_dict[i] != 'a':
+                prob += cap[t][i] == 0, f"cap_status_{t}_{i}"
         prob += pulp.lpSum(cap[t][i] for i in ids) == 1, f"cap_one_{t}"
 
         prob += TR[t] == pulp.lpSum(inn[t][i] for i in ids), f"TR_{t}"
