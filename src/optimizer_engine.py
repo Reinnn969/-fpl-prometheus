@@ -127,6 +127,18 @@ def solve_milp(pool, forecast, budget, ft_start, horizon, max_hit_per_gw,
     # ---- FT[0] = ft_start ----
     prob += FT[0] == ft_start, "FT_init"
 
+    # Hard guardrails must not be able to make the plan infeasible on their own:
+    # if nobody clears them (e.g. the whole squad is doubtful), they degrade to
+    # best-effort captaincy and the stability weight alone steers the armband.
+    def _clears_guardrails(i):
+        if xM_dict is not None and i in xM_dict and xM_dict[i] < 60:
+            return False
+        if status_dict is not None and i in status_dict and status_dict[i] != 'a':
+            return False
+        return True
+
+    guards_apply = any(_clears_guardrails(i) for i in ids)
+
     # ---- Per-GW constraints ----
     for t in range(H):
         gc = horizon_cols[t]
@@ -181,11 +193,13 @@ def solve_milp(pool, forecast, budget, ft_start, horizon, max_hit_per_gw,
 
         for i in ids:
             prob += cap[t][i] <= xi[t][i], f"cap_xi_{t}_{i}"
-            # Captain guardrails: must have expected minutes >= 60 and status == 'a' if provided
-            if xM_dict is not None and i in xM_dict and xM_dict[i] < 60:
-                prob += cap[t][i] == 0, f"cap_xm_{t}_{i}"
-            if status_dict is not None and i in status_dict and status_dict[i] != 'a':
-                prob += cap[t][i] == 0, f"cap_status_{t}_{i}"
+            # Captain guardrails: must have expected minutes >= 60 and status == 'a' if provided.
+            # Only enforced while at least one player is eligible (see guards_apply).
+            if guards_apply:
+                if xM_dict is not None and i in xM_dict and xM_dict[i] < 60:
+                    prob += cap[t][i] == 0, f"cap_xm_{t}_{i}"
+                if status_dict is not None and i in status_dict and status_dict[i] != 'a':
+                    prob += cap[t][i] == 0, f"cap_status_{t}_{i}"
         prob += pulp.lpSum(cap[t][i] for i in ids) == 1, f"cap_one_{t}"
 
         prob += TR[t] == pulp.lpSum(inn[t][i] for i in ids), f"TR_{t}"
