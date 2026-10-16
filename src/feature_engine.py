@@ -314,9 +314,16 @@ def _compute_congestion_factor(df, fixtures, teams):
     team_matches['days_rest'] = (team_matches['kickoff_time'] - team_matches['prev_kickoff']).dt.total_seconds() / (24 * 3600)
     team_matches['days_rest'] = team_matches['days_rest'].fillna(7.0)
 
-    # Now team in team_matches is a string name, matching df['team']
-    merged = df.merge(team_matches[['season', 'round', 'team', 'days_rest']], on=['season', 'round', 'team'], how='left')
-    df['congestion_factor'] = merged['days_rest'].fillna(7.0)
+    # Now team in team_matches is a string name, matching df['team'].
+    # A double gameweek gives one (season, round, team) TWO rows, so the lookup
+    # must be reduced to one row per key first: merging the raw lookup fans the
+    # frame out, and assigning the longer Series back by index label silently
+    # shifts each value onto the wrong player. For a double the tighter
+    # turnaround is the one that constrains the player.
+    rest = (team_matches.groupby(['season', 'round', 'team'])['days_rest']
+            .min().rename('_days_rest').reset_index())
+    merged = df.merge(rest, on=['season', 'round', 'team'], how='left')
+    df['congestion_factor'] = merged['_days_rest'].fillna(7.0).to_numpy()
     return df
 
 

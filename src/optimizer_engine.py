@@ -57,7 +57,7 @@ def _stability_weight(eid, cost_m, xM_dict, own_dict):
 
 def solve_milp(pool, forecast, budget, ft_start, horizon, max_hit_per_gw,
                squad_ids, horizon_cols, time_limit=120, free_start=False,
-               msg=False, log_path=None, gap_rel=None,
+               msg=0, log_path=None, gap_rel=1e-4,
                sell_price_by_id=None, bank=None,
                xM_dict=None, status_dict=None, own_dict=None):
     """

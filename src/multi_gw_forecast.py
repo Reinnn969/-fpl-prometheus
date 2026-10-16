@@ -131,6 +131,48 @@ def build_base_features(bootstrap, next_gw, summaries):
     return pd.DataFrame(rows)
 
 
+# DGW handling. A double gameweek player cannot return twice a full match's
+# worth: 180 raw minutes collapse to a realistic ~150, and the second of the
+# two matches is played fatigued.
+#
+# The forecast predicts POINTS, not minutes, so there is no literal minute
+# count to cap. Both constants are derived from the same minute model so they
+# cannot contradict each other: a full match is 90 minutes, a fatigued second
+# fixture is worth ~60, and the whole double is capped at ~150 of the 180
+# nominal minutes.
+DGW_SECOND_FIXTURE_MINUTES = 60.0
+DGW_MAX_MINUTES = 150.0
+FULL_MATCH_MINUTES = 90.0
+
+# 0.667 — the second fixture's share of a full match.
+DGW_SECOND_FIXTURE_DECAY = DGW_SECOND_FIXTURE_MINUTES / FULL_MATCH_MINUTES
+# 1.667 — the most a double can be worth, measured in full matches.
+DGW_MINUTE_SATURATION = DGW_MAX_MINUTES / FULL_MATCH_MINUTES
+
+
+def combine_fixture_predictions(y_ens, element_ids):
+    """
+    Collapse per-(player, fixture) predictions into one prediction per player.
+
+    Single-fixture players pass through unchanged. Double-gameweek players get
+    their later fixture discounted (fatigue) and the sum capped at
+    DGW_MINUTE_SATURATION x their best single-fixture prediction, which is the
+    points-space stand-in for the ~150-minute saturation cap.
+
+    `y_ens` and `element_ids` are aligned arrays in fixture order; fixtures for
+    one player must be contiguous with the first fixture first.
+    """
+    s = pd.Series(np.asarray(y_ens, dtype=float), index=np.asarray(element_ids))
+    grouped = s.groupby(level=0)
+    order = grouped.cumcount()
+    decayed = s.to_numpy() * np.where(order.to_numpy() > 0,
+                                      DGW_SECOND_FIXTURE_DECAY, 1.0)
+    d = pd.Series(decayed, index=s.index)
+    total = d.groupby(level=0).sum()
+    best = d.groupby(level=0).max()
+    return total.clip(upper=best * DGW_MINUTE_SATURATION)
+
+
 STRENGTH_COLS = {
     "strength_attack_home", "strength_attack_away",
     "strength_defence_home", "strength_defence_away",
@@ -287,8 +329,7 @@ def generate_forecast(bootstrap, fixtures_raw, next_gw, horizon,
             y_ridge = ridge.predict(X)
             y_lgbm = lgb_predict(X)
             y_ens = 0.5 * y_ridge + 0.5 * y_lgbm
-            idx = rows_df["element_id"].values
-            fpred = pd.Series(y_ens, index=idx).groupby(idx).sum()
+            fpred = combine_fixture_predictions(y_ens, rows_df["element_id"].values)
             preds = preds.add(fpred, fill_value=0.0)
         gw_vectors[g] = preds
 
