@@ -61,6 +61,11 @@ ROLLING_SOURCE_COLS = [
 ]
 ROLLING_WINDOWS = [3, 5]
 
+# Per-column rolling ceilings. Imported rather than re-declared so the serving
+# path is IDENTICAL to training by construction — a copied table here is one
+# more thing that can drift. (multi_gw_forecast re-exports from here.)
+from feature_engine import ROLLING_CLIP  # noqa: E402
+
 # Categorical position mapping
 POS_MAP = {"GKP": 1, "DEF": 2, "MID": 3, "FWD": 4}
 
@@ -326,13 +331,17 @@ def build_player_features(bootstrap, target_gw, fixtures_df,
                 pd.Series([h.get(stat, 0) or 0 for h in hist]), errors="coerce"
             ).fillna(0)
             rolling_cache[stat] = series
-        # Rolling means
+        # Rolling means (per-column ceiling — same as feature_engine)
         for stat in ROLLING_SOURCE_COLS:
             for w in ROLLING_WINDOWS:
                 s = rolling_cache[stat]
                 # mean over last w, but only up to the row BEFORE target
                 roll = s.rolling(w, min_periods=1).mean()
-                feats[f"rolling_{w}_avg_{stat}"] = roll.iloc[-1] if len(roll) else np.nan
+                val = roll.iloc[-1] if len(roll) else np.nan
+                cap = ROLLING_CLIP.get(stat)
+                feats[f"rolling_{w}_avg_{stat}"] = (min(val, cap)
+                                                    if cap is not None
+                                                    and not pd.isna(val) else val)
 
         # ---- Season-to-date features (reset per season = current season) ----
         n = len(hist)

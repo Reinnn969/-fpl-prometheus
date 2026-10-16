@@ -36,6 +36,7 @@ from inference import (
     load_teams_map,
     ROLLING_SOURCE_COLS,
     ROLLING_WINDOWS,
+    ROLLING_CLIP,
     POS_MAP,
     POSITION_LABELS,
     get_feature_columns,
@@ -95,7 +96,11 @@ def build_base_features(bootstrap, next_gw, summaries):
             for w in ROLLING_WINDOWS:
                 s = rc[stat]
                 roll = s.rolling(w, min_periods=1).mean()
-                feats[f"rolling_{w}_avg_{stat}"] = roll.iloc[-1] if len(roll) else np.nan
+                val = roll.iloc[-1] if len(roll) else np.nan
+                cap = ROLLING_CLIP.get(stat)
+                feats[f"rolling_{w}_avg_{stat}"] = (min(val, cap)
+                                                    if cap is not None
+                                                    and not pd.isna(val) else val)
         n = len(hist)
         for stat in ROLLING_SOURCE_COLS:
             feats[f"std_avg_{stat}"] = rc[stat].mean() if n > 0 else np.nan

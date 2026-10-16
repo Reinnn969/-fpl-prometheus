@@ -74,9 +74,30 @@ import feature_engine    # noqa: E402
 import inference         # noqa: E402
 import multi_gw_forecast  # noqa: E402
 
+from feature_engine import ROLLING_CLIP  # noqa: E402
 from inference import FPL_API, fetch_json, detect_next_gw  # noqa: E402
 
 TARGET_GW = 4
+
+# ---------------------------------------------------------------------------
+# Training frame — built at most once per process (build_features is costly,
+# and the dtype + value checks both need it).
+# ---------------------------------------------------------------------------
+_TRAIN_FRAME = None
+
+
+def load_train_frame(fast):
+    """The TRAINING feature matrix. fast=True reads the persisted
+    X_features.csv (weekly pre-flight); otherwise recompute from raw data."""
+    global _TRAIN_FRAME
+    if _TRAIN_FRAME is None:
+        if fast:
+            path = os.path.join(PROCESSED, "X_features.csv")
+            _TRAIN_FRAME = pd.read_csv(path) if os.path.exists(path) else None
+        else:
+            _TRAIN_FRAME, _, _, _ = feature_engine.build_features(
+                PROCESSED, verbose=False)
+    return _TRAIN_FRAME
 
 # ---------------------------------------------------------------------------
 # Synthetic bootstrap / fixtures / history / strength table (offline fallback)
@@ -310,6 +331,77 @@ def check_forecast_structure(fx, canonical, notes, failures):
             f"  forecast: {fx_cols}")
 
 
+def compare_train_vs_serve(train_df, infer, fx, canonical, notes, failures):
+    """TRAIN vs SERVE parity on the ROLLING columns.
+
+    Columns, order and dtypes can all agree while the two paths still compute
+    the same column on a different SCALE. That is the whole class of bug the
+    old flat `.clip(upper=8.0)` was: `rolling_3_avg_minutes` read 8.0 on the
+    TRAIN path (a 90-minute regular saturated at the cap) and 90.0 on both
+    serve paths, with no structural symptom anywhere.
+
+    Two checks, both alignment-free (training rows are historical, serving is
+    the upcoming GW, so there is no shared key to join on):
+
+      A. EXACT ceiling: neither serve path may exceed ROLLING_CLIP[stat] for
+         any rolling column. Deterministic — no tolerance.
+      B. SCALE DRIFT: the TRAIN path may not be materially *flatter* than
+         serving on the same column (max below 90% of the serve max means
+         training is being crushed by a too-low cap while serving is not).
+
+    A TRAIN max ABOVE the ceiling is not a failure — it means the persisted
+    X_features.csv predates the current clip, and it is reported as a note
+    telling you to retrain.
+    """
+    cols = [c for c in canonical if "_avg_" in c and c.startswith(("rolling_", "std_"))]
+    if train_df is None or not cols:
+        failures.append("TRAIN-vs-SERVE value check could not run: no training "
+                        "frame or no rolling columns in the canonical set.")
+        return
+
+    train_max = train_df.reindex(columns=cols).max()
+    infer_max = infer.reindex(columns=cols).max()
+    fx_max = fx.reindex(columns=cols).max()
+
+    stale, drifts = [], []
+    for c in cols:
+        stat = c.split("_avg_", 1)[1]
+        cap = ROLLING_CLIP.get(stat)
+        tm = float(train_max[c]) if not pd.isna(train_max[c]) else float("nan")
+        sm = max(float(infer_max[c]) if not pd.isna(infer_max[c]) else 0.0,
+                 float(fx_max[c]) if not pd.isna(fx_max[c]) else 0.0)
+
+        for producer, m in (("INFERENCE", infer_max[c]), ("FORECAST", fx_max[c])):
+            m = float(m) if not pd.isna(m) else 0.0
+            if cap is not None and m > cap + 1e-9:
+                failures.append(
+                    f"[rolling cap] {c}: {producer} max={m:.3f} exceeds "
+                    f"ROLLING_CLIP['{stat}']={cap} — this serve path is not "
+                    f"clipping (or clips at a different ceiling) than training.")
+        if cap is not None and not pd.isna(tm) and tm > cap + 1e-9:
+            stale.append((c, tm, cap))
+        if sm > 0 and not pd.isna(tm) and tm < 0.9 * sm:
+            drifts.append((c, tm, sm))
+
+    if drifts:
+        failures.append(
+            "ROLLING SCALE DRIFT — the TRAIN path is flatter than serving on "
+            f"{len(drifts)} column(s) (train_max < 0.9 x serve_max). Training "
+            "and serving disagree on that column's scale:\n"
+            + "\n".join(f"    {c}: train_max={t:.3f} vs serve_max={s:.3f}"
+                        for c, t, s in drifts[:10]))
+    if stale:
+        notes.append(
+            "  TRAIN rolling max above its ceiling for "
+            f"{len(stale)} column(s) — the persisted X_features.csv predates "
+            "the current ROLLING_CLIP; RETRAIN required to align it:")
+        for c, t, cap in stale[:10]:
+            notes.append(f"    {c}: train max {t:.3f} > cap {cap}")
+    if not drifts and not stale:
+        notes.append(f"  TRAIN vs SERVE scale parity OK on {len(cols)} rolling "
+                     "columns (train not flatter than serving; train within ceiling).")
+
+
 # ---------------------------------------------------------------------------
 # Main entry — shared by CLI and weekly_report pre-flight
 # ---------------------------------------------------------------------------
@@ -397,12 +489,12 @@ def run_parity(bootstrap=None, fixtures_df=None, summaries=None,
         infer_dtypes = infer.dtypes.astype(str).to_dict()
         fx_dtypes = fx.dtypes.astype(str).to_dict()
         if fast:
-            train_dtypes = pd.read_csv(
-                os.path.join(PROCESSED, "X_features.csv"),
-                nrows=5).dtypes.astype(str).to_dict()
+            train_frame = load_train_frame(fast=True)
+            train_dtypes = (train_frame.dtypes.astype(str).to_dict()
+                            if train_frame is not None else {})
         else:
-            X, _, _, _ = feature_engine.build_features(PROCESSED, verbose=False)
-            train_dtypes = X.dtypes.astype(str).to_dict()
+            train_frame = load_train_frame(fast=False)
+            train_dtypes = train_frame.dtypes.astype(str).to_dict()
         for col in canonical:
             if col not in infer_dtypes or col not in fx_dtypes:
                 failures.append(f"[dtype] {col} missing in a producer's dtype map.")
@@ -418,6 +510,11 @@ def run_parity(bootstrap=None, fixtures_df=None, summaries=None,
 
         # ---- 4. VALUE parity — every player in the cohort ------------------
         compare_values(infer, fx, canonical, notes, failures)
+
+        # ---- 5. TRAIN vs SERVE parity (the flat-clip class of bug) ---------
+        compare_train_vs_serve(train_frame, infer, fx, canonical,
+                               notes, failures)
+
         if cohort_desc:
             notes.append(f"  Cohort: {cohort_desc}")
 

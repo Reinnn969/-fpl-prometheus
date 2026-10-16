@@ -59,6 +59,25 @@ FILL_ZERO_COLS = [
 # Rolling windows
 ROLLING_WINDOWS = [3, 5]
 
+# Per-column ceiling applied to rolling means. ROLLING_SOURCE_COLS mixes
+# scales by 2 orders of magnitude (minutes 0-90 vs goals 0-3), so a single
+# flat cap either does nothing or saturates a whole column. Each ceiling is a
+# realistic upper bound on a rolling mean of that stat — a spike is damped,
+# normal values pass through untouched. Mirrored by the serving paths via
+# inference.ROLLING_CLIP, and checked by scripts/verify_feature_parity.py.
+ROLLING_CLIP = {
+    "total_points":    15.0,  # a 15-pt return is a haul; sustained only by outliers
+    "minutes":         90.0,  # cannot exceed a full match
+    "goals_scored":     3.0,
+    "assists":          3.0,
+    "expected_goals":   1.5,
+    "expected_assists": 1.5,
+    "bps":             40.0,  # ~top-decile BPS; raw max observed ~77
+    "ict_index":       20.0,
+    "clean_sheets":     1.0,
+    "goals_conceded":   4.0,
+}
+
 
 def _load_raw(processed_dir):
     """Load the raw training data, teams strength data, and fixtures data."""
@@ -131,11 +150,14 @@ def _compute_rolling_features(df):
             continue
         for window in ROLLING_WINDOWS:
             col_name = f"rolling_{window}_avg_{stat}"
-            # Rolling mean, then shift(1) so only prior GWs are used
-            # ponytail: Cap individual rolling values at an absolute ceiling (e.g. 8.0) to prevent outlier spikes.
+            # Rolling mean, then shift(1) so only prior GWs are used.
+            # Ceiling is PER COLUMN (ROLLING_CLIP) — a flat cap would flatten
+            # minutes/bps, which live on a completely different scale.
+            cap = ROLLING_CLIP.get(stat)
             df[col_name] = (
                 grouped[stat]
-                .transform(lambda x: x.rolling(window, min_periods=1).mean().shift(1).clip(upper=8.0))
+                .transform(lambda x, c=cap: (x.rolling(window, min_periods=1)
+                                             .mean().shift(1)).clip(upper=c))
             )
 
     return df
