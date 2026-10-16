@@ -46,6 +46,7 @@ from transfer_planner import (build_pool, solve_milp, honest_status,
                               greedy_xi_from_squad, BIG_M,
                               BIG_HORIZON_MIN, BIG_HORIZON_POOL_TOP,
                               BIG_HORIZON_TIME_LIMIT)
+from optimizer_engine import cbc_solver
 from wildcard_optimizer import UNAVAILABLE_STATUS
 
 # Chip name -> how many allocations remain this period for that chip type.
@@ -162,7 +163,7 @@ def one_off_gw_opt(pool, pts_for_gw, budget, time_limit=60):
     prob += pulp.lpSum(c[i] for i in ids) == 1, "cap_one"
 
     t0 = time.time()
-    status = prob.solve(pulp.PULP_CBC_CMD(msg=False, timeLimit=time_limit))
+    status = prob.solve(cbc_solver(msg=False, time_limit=time_limit))
     solve_time = time.time() - t0
     st = honest_status(prob, status, solve_time, time_limit)
     if st not in ("Optimal", "Feasible"):

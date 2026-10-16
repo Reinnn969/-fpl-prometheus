@@ -28,6 +28,7 @@ SRC = os.path.join(ROOT, "src")
 sys.path.insert(0, SRC)
 
 from transfer_planner import build_pool, solve_milp
+from optimizer_engine import DEFAULT_GAP_REL
 from utils import (load_bootstrap, detect_next_gw, fetch_squad,
                    load_manual_squad, find_forecast)
 
@@ -136,6 +137,12 @@ def one_run(st, args, H, top_n=None, label="", gap_rel=None):
     else:
         gr_tag = f"gap={gap_rel}"
 
+    # "default" must mean the repo's default. Passing None through would drop
+    # the ratio flag and quietly probe CBC's looser built-in gap instead,
+    # making every "gap=default" row incomparable with the rest.
+    if gap_rel is None:
+        gap_rel = DEFAULT_GAP_REL
+
     N_bin = H * (5 * len(pool) + 2)
     gr_sfx = f"_gap{str(gap_rel).replace('.','p')}" if gap_rel is not None else ""
     log_path = os.path.join(args.out_dir,
@@ -203,7 +210,9 @@ def main():
                     help="Also probe H=12/16 with top-25 and top-15 pools.")
     ap.add_argument("--out-dir", default=os.path.join(ROOT, "data", "experimental"))
     ap.add_argument("--gap-rel", type=float, default=None,
-                    help="CBC relative gap to stop at (e.g. 0.01 = within 1%).")
+                    help="CBC relative gap to stop at (e.g. 0.01 = within 1 percent). "
+                         f"Unset probes against the repo default ({DEFAULT_GAP_REL}), "
+                         "not CBC's looser built-in one.")
     ap.add_argument("--focus", nargs="+", default=None,
                     help="Extra runs as H[:top_n[:gap_rel]], e.g. '16:25:0.01'.")
     ap.add_argument("--logs-only", action="store_true",

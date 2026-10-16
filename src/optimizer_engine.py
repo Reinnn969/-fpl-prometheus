@@ -8,6 +8,7 @@ and solver orchestration (PuLP/CBC).
 
 import pulp
 import time
+import logging
 import pandas as pd
 import numpy as np
 
@@ -15,6 +16,42 @@ import numpy as np
 POS_SHORT = {1: "GKP", 2: "DEF", 3: "MID", 4: "FWD"}
 POS_NUM_ORDER = ["GKP", "DEF", "MID", "FWD"]
 BIG_M = 10
+
+# The one place the MILP tolerance is defined. CBC's own default is 1e-4
+# *percentage* (a loose 0.01%); 1e-4 as a fraction means it keeps searching
+# until the incumbent is provably within 0.01% of the bound.
+#
+# Every MILP in this repo must be built through cbc_solver(). Constructing a
+# PULP_CBC_CMD directly silently drops this — and passing gapRel=None is worse
+# than it looks: PuLP keeps fracGap=None and never forwards a `ratio` flag to
+# CBC, so the solve quietly falls back to the looser default.
+DEFAULT_GAP_REL = 1e-4
+
+
+def cbc_solver(msg=0, time_limit=120, log_path=None, gap_rel=DEFAULT_GAP_REL):
+    """Build the shared CBC solver. The only correct way to construct one here."""
+    return pulp.PULP_CBC_CMD(msg=msg, timeLimit=time_limit, logPath=log_path,
+                             gapRel=gap_rel)
+
+
+# Module-logger tree, named explicitly so configure_logging() can target it and
+# so the level a caller sets here does not leak onto the root logger. Logging is
+# OFF by default: the report scripts own stdout and CLI contract tests assert
+# against it.
+_log = logging.getLogger(__name__)
+
+
+def configure_logging(level=logging.INFO):
+    """Opt in to solver diagnostics.
+
+    OFF by default, deliberately. The report scripts own stdout and their
+    output is asserted by CLI contract tests, so a solver that logs
+    uninvited would corrupt that contract. Callers that want the
+    diagnostics ask for them.
+    """
+    logging.basicConfig(level=level, format="  [%(levelname)s] %(name)s: %(message)s")
+    logging.getLogger("optimizer_engine").setLevel(level)
+
 
 def honest_status(prob, status, solve_time, time_limit):
     """
@@ -225,14 +262,18 @@ def solve_milp(pool, forecast, budget, ft_start, horizon, max_hit_per_gw,
             prob += TR[t] - FT[t] <= max_hit_per_gw, f"max_hit_{t}"
 
     # ---- Solve ----
-    solver = pulp.PULP_CBC_CMD(msg=msg, timeLimit=time_limit, logPath=log_path,
-                               gapRel=gap_rel)
+    solver = cbc_solver(msg=msg, time_limit=time_limit, log_path=log_path,
+                        gap_rel=gap_rel)
     t0 = time.time()
     status_val = prob.solve(solver)
     solve_time = time.time() - t0
     status_str = honest_status(prob, status_val, solve_time, time_limit)
 
     if status_str not in ("Optimal", "Feasible"):
+        # The one solve outcome a caller most needs to see is the one it cannot
+        # recover from, so log it before bailing out.
+        _log.warning("MILP %s after %.1fs (gap_rel=%s) — no usable solution",
+                     status_str, solve_time, gap_rel)
         return status_str, 0, [], solve_time
 
     # ---- Extract results ----
@@ -308,4 +349,8 @@ def solve_milp(pool, forecast, budget, ft_start, horizon, max_hit_per_gw,
         })
 
     obj_val = pulp.value(prob.objective)
+    # Silent unless configure_logging() was called: solve_milp only returns
+    # these numbers, so a long solve reports nothing until it is already over.
+    _log.info("MILP %s in %.1fs (obj=%s, gap_rel=%s)", status_str, solve_time,
+              obj_val, gap_rel)
     return status_str, obj_val, results, solve_time
