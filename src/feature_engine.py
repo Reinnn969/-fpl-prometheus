@@ -59,6 +59,19 @@ FILL_ZERO_COLS = [
 # Rolling windows
 ROLLING_WINDOWS = [3, 5]
 
+# Features computed here but NOT reproducible on the serving paths, so they are
+# excluded from the training matrix. Keeping them would break train/serve
+# schema parity the moment X_features.csv is regenerated: the model would learn
+# 45 columns while inference.get_feature_columns() can only feed 43, and the
+# ensemble would raise on a shape mismatch. Both are wired into serving by
+# adding them to inference.get_feature_columns() (and
+# multi_gw_forecast.build_base_features) — that is a FEATURE GAP, not a
+# one-line flip; see the audit's findings.
+UNSERVED_COLS = [
+    "congestion_factor",       # days rest — needs fixtures kickoff at serve time
+    "price_velocity_momentum", # needs prior-GW price history at serve time
+]
+
 # Per-column ceiling applied to rolling means. ROLLING_SOURCE_COLS mixes
 # scales by 2 orders of magnitude (minutes 0-90 vs goals 0-3), so a single
 # flat cap either does nothing or saturates a whole column. Each ceiling is a
@@ -130,9 +143,9 @@ def _compute_rolling_features(df):
     Compute rolling average features per player, SHIFTED by 1 GW.
 
     Rows are ordered chronologically: sort by element, then season_order,
-    then round. Grouping is by element ONLY, so rolling averages carry over
-    across season boundaries (a player's form at the start of a new season
-    is buffered by their late form from the previous season).
+    then round. Grouping is by element AND season, so the rolling window
+    resets at each season boundary — a player's form at the start of a new
+    season is NOT buffered by their late form from the previous season.
 
     shift(1) within the group ensures only PRIOR GWs are used (no leakage).
     """
@@ -142,17 +155,14 @@ def _compute_rolling_features(df):
     # Sort by player, chronological season, then gameweek
     df = df.sort_values(["element", "season_order", "round"]).reset_index(drop=True)
 
-    # Group by player only (rolling carries across seasons)
-    grouped = df.groupby("element", sort=False)
+    # Group by element and season (isolating across season boundaries)
+    grouped = df.groupby(["element", "season"], sort=False)
 
     for stat in ROLLING_SOURCE_COLS:
         if stat not in df.columns:
             continue
         for window in ROLLING_WINDOWS:
             col_name = f"rolling_{window}_avg_{stat}"
-            # Rolling mean, then shift(1) so only prior GWs are used.
-            # Ceiling is PER COLUMN (ROLLING_CLIP) — a flat cap would flatten
-            # minutes/bps, which live on a completely different scale.
             cap = ROLLING_CLIP.get(stat)
             df[col_name] = (
                 grouped[stat]
@@ -161,6 +171,26 @@ def _compute_rolling_features(df):
             )
 
     return df
+
+
+def get_inference_rolling_features(rolling_cache):
+    """
+    Compute rolling features for inference/forecasting from a cache of Series
+    per stat, ensuring 100% mathematical parity with training feature engine.
+    """
+    feats = {}
+    for stat in ROLLING_SOURCE_COLS:
+        series = rolling_cache.get(stat)
+        if series is None:
+            continue
+        cap = ROLLING_CLIP.get(stat)
+        for w in ROLLING_WINDOWS:
+            roll = series.rolling(w, min_periods=1).mean()
+            val = roll.iloc[-1] if len(roll) else np.nan
+            if cap is not None and not pd.isna(val):
+                val = min(val, cap)
+            feats[f"rolling_{w}_avg_{stat}"] = val
+    return feats
 
 
 def _compute_std_features(df):
@@ -461,6 +491,13 @@ def build_features(processed_dir, verbose=True):
 
     # Remove season_order from the dataframe (index column, not a feature)
     df = df.drop(columns=["season_order"], errors="ignore")
+
+    # Drop features the serving paths cannot reproduce (see UNSERVED_COLS) so
+    # the training schema stays identical to inference.get_feature_columns().
+    unserved = [c for c in UNSERVED_COLS if c in df.columns]
+    df = df.drop(columns=unserved)
+    if verbose and unserved:
+        print(f"Dropped {len(unserved)} unserved feature(s): {unserved}")
 
     # Separate target, metadata, and features
     y = df["total_points"].copy()

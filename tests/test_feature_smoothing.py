@@ -40,6 +40,35 @@ def test_feature_clipping():
         f"expected bps capped at 40.0, got {r3['rolling_3_avg_bps']}")
 
 
+def test_rolling_window_resets_at_season_boundary():
+    """A rolling window must not carry last season's form into a new season.
+
+    Grouping is by element AND season. Grouped by element alone, GW1 of the
+    new season inherits the player's closing form from last season — the
+    model would see a 15-pt "hot streak" for a player who has not kicked a
+    ball yet this season.
+    """
+    df = pd.DataFrame({
+        "element": [1, 1, 1, 1, 1],
+        "season":  ["2024-25"] * 3 + ["2025-26"] * 2,
+        "round":   [36, 37, 38, 1, 2],
+        # closing form of 2024-25 is a sustained haul
+        "total_points": [20, 20, 20, 2, 3],
+    })
+    processed = _compute_rolling_features(df)
+    new_season = processed[processed["season"] == "2025-26"].sort_values("round")
+    gw1 = new_season.iloc[0]
+
+    assert pd.isna(gw1["rolling_3_avg_total_points"]), (
+        f"GW1 of a new season must have NO rolling history, got "
+        f"{gw1['rolling_3_avg_total_points']} (last season leaked in)")
+
+    # ...and the window must fill from THIS season only, not from the haul above
+    gw2 = new_season.iloc[1]
+    assert gw2["rolling_3_avg_total_points"] == 2.0, (
+        f"GW2 must average only 2025-26 GW1 (2.0), got "
+        f"{gw2['rolling_3_avg_total_points']} (prior-season rows still in window)")
+
 def test_rolling_clip_covers_every_source_column():
     """Every rolling source stat needs an explicit ceiling — a missing key
     would silently leave that column uncapped on the training path."""

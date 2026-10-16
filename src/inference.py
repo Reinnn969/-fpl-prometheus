@@ -52,19 +52,16 @@ DASHBOARD_EXTRA = """
 # ---------------------------------------------------------------------------
 # Feature definitions must MATCH training (see feature_engine.py).
 # ---------------------------------------------------------------------------
-# Raw performance columns used ONLY to derive rolling/std features, never
-# used as direct features (anti data-leakage).
-ROLLING_SOURCE_COLS = [
-    "total_points", "minutes", "goals_scored", "assists",
-    "expected_goals", "expected_assists",
-    "bps", "ict_index", "clean_sheets", "goals_conceded",
-]
-ROLLING_WINDOWS = [3, 5]
-
-# Per-column rolling ceilings. Imported rather than re-declared so the serving
-# path is IDENTICAL to training by construction — a copied table here is one
-# more thing that can drift. (multi_gw_forecast re-exports from here.)
-from feature_engine import ROLLING_CLIP  # noqa: E402
+# Rolling source columns / windows / per-column ceilings and the rolling
+# feature helper all come from feature_engine — the training path. Imported
+# rather than re-declared so serving is IDENTICAL to training by construction;
+# a copied table here is one more thing that can drift (get_feature_columns
+# below builds the schema from this same ordered list).
+from feature_engine import (  # noqa: E402
+    ROLLING_SOURCE_COLS,
+    ROLLING_WINDOWS,
+    get_inference_rolling_features,
+)
 
 # Categorical position mapping
 POS_MAP = {"GKP": 1, "DEF": 2, "MID": 3, "FWD": 4}
@@ -321,7 +318,7 @@ def build_player_features(bootstrap, target_gw, fixtures_df,
         # and exclude any future/finished-after-target-rows)
         hist = [h for h in history if h["round"] < target_gw]
 
-        # ---- Derive rolling features (carry across season) ----
+        # ---- Derive rolling features (same helper as feature_engine) ----
         # We only have current-season history here (no prior seasons from API),
         # so rolling windows use what's available. Total_points from history.
         rolling_cache = {}
@@ -331,17 +328,7 @@ def build_player_features(bootstrap, target_gw, fixtures_df,
                 pd.Series([h.get(stat, 0) or 0 for h in hist]), errors="coerce"
             ).fillna(0)
             rolling_cache[stat] = series
-        # Rolling means (per-column ceiling — same as feature_engine)
-        for stat in ROLLING_SOURCE_COLS:
-            for w in ROLLING_WINDOWS:
-                s = rolling_cache[stat]
-                # mean over last w, but only up to the row BEFORE target
-                roll = s.rolling(w, min_periods=1).mean()
-                val = roll.iloc[-1] if len(roll) else np.nan
-                cap = ROLLING_CLIP.get(stat)
-                feats[f"rolling_{w}_avg_{stat}"] = (min(val, cap)
-                                                    if cap is not None
-                                                    and not pd.isna(val) else val)
+        feats.update(get_inference_rolling_features(rolling_cache))
 
         # ---- Season-to-date features (reset per season = current season) ----
         n = len(hist)
