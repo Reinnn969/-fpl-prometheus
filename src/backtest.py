@@ -6,7 +6,6 @@ up to each gameweek to prevent data leakage.
 
 import os
 import pandas as pd
-import numpy as np
 
 def run_walk_forward_backtest(start_gw=2, end_gw=6, processed_dir=None):
     if processed_dir is None:

@@ -18,7 +18,6 @@ NOTES:
 
 import os
 import sys
-import numpy as np
 import pandas as pd
 
 # Ensure src is in path when run as script
@@ -32,7 +31,7 @@ from sklearn.model_selection import ParameterGrid
 from sklearn.metrics import mean_absolute_error
 import lightgbm as lgb
 
-from utils import evaluate_model, print_feature_importance, precision_at_k
+from utils import evaluate_model, print_feature_importance
 
 # ---------------------------------------------------------------------------
 # Raw same-GW performance columns that MUST NOT appear in the feature matrix.

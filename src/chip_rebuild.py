@@ -49,12 +49,11 @@ import os
 import sys
 import argparse
 
-import numpy as np
 import pandas as pd
 
 sys.path.insert(0, os.path.dirname(__file__))
-from inference import _project_root, FPL_API, fetch_json, load_teams_map
-from utils import (POS_SHORT, load_bootstrap, detect_next_gw, fetch_squad,
+from inference import FPL_API, fetch_json
+from utils import (load_bootstrap, detect_next_gw, fetch_squad,
                    load_manual_squad)
 import multi_gw_forecast as mf
 from transfer_planner import (build_pool, greedy_xi_from_squad, solve_milp,

@@ -9,8 +9,6 @@ and solver orchestration (PuLP/CBC).
 import pulp
 import time
 import logging
-import pandas as pd
-import numpy as np
 
 # Constants used in formulation
 POS_SHORT = {1: "GKP", 2: "DEF", 3: "MID", 4: "FWD"}

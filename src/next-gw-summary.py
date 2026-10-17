@@ -14,11 +14,9 @@ Fast: reads existing processed files, no model inference.
 import os
 import sys
 import argparse
-import json
 import pandas as pd
 
 sys.path.insert(0, os.path.dirname(__file__))
-from inference import FPL_API, fetch_json
 from utils import load_bootstrap, detect_next_gw, detect_ft_from_api
 
 

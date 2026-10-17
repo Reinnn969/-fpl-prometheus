@@ -35,19 +35,16 @@ import os
 import sys
 import argparse
 import time
-import numpy as np
 import pandas as pd
 import pulp
 
 sys.path.insert(0, os.path.dirname(__file__))
 from inference import _project_root, FPL_API, fetch_json
 from utils import load_bootstrap, detect_next_gw, fetch_squad, load_manual_squad, find_forecast
-from transfer_planner import (build_pool, solve_milp, honest_status,
-                              greedy_xi_from_squad, BIG_M,
+from transfer_planner import (build_pool, solve_milp,
                               BIG_HORIZON_MIN, BIG_HORIZON_POOL_TOP,
                               BIG_HORIZON_TIME_LIMIT)
-from optimizer_engine import cbc_solver
-from wildcard_optimizer import UNAVAILABLE_STATUS
+from optimizer_engine import honest_status, cbc_solver
 
 # Chip name -> how many allocations remain this period for that chip type.
 # In 2026-27 each chip has 2 allocations across two periods; we only model the

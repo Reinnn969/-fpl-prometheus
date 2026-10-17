@@ -7,7 +7,6 @@ DataFrame and saves to data/processed/training_data.csv.
 """
 
 import os
-import io
 import pandas as pd
 import requests
 

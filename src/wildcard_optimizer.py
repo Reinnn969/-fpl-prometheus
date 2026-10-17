@@ -30,11 +30,10 @@ import sys
 import argparse
 import numpy as np
 import pandas as pd
-import pulp
 
 sys.path.insert(0, os.path.dirname(__file__))
 from inference import _project_root
-from utils import (POS_FULL, POS_SHORT, POS_NUM, load_bootstrap,
+from utils import (POS_SHORT, load_bootstrap,
                    detect_next_gw, fetch_squad, load_manual_squad, find_forecast)
 
 BENCH_WEIGHT = 0.1

@@ -24,13 +24,12 @@ import os
 import sys
 import re
 import argparse
-import numpy as np
 import pandas as pd
 
 sys.path.insert(0, os.path.dirname(__file__))
 from inference import _project_root
 from utils import (load_bootstrap, detect_next_gw, fetch_squad,
-                   load_manual_squad, find_forecast, find_latest_predictions)
+                   load_manual_squad, find_latest_predictions)
 
 
 def analyze_squad(team_id, current_gw, bootstrap, processed_dir, squad_override=None,

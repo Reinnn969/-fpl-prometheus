@@ -16,17 +16,15 @@ Usage:
     python src/transfer_planner.py --team-id 8089312 --free-transfers 1 --horizon 4
 """
 
-import os, sys, time, argparse, json
-import numpy as np
+import os, sys, argparse, json
 import pandas as pd
-import pulp
 
 sys.path.insert(0, os.path.dirname(__file__))
-from inference import _project_root, FPL_API, fetch_json
-from utils import (POS_SHORT, load_bootstrap, detect_next_gw, fetch_squad,
+from inference import _project_root
+from utils import (load_bootstrap, detect_next_gw, fetch_squad,
                    load_manual_squad, find_forecast)
-from wildcard_optimizer import build_player_pool, UNAVAILABLE_STATUS, BENCH_WEIGHT
-from optimizer_engine import honest_status, solve_milp
+from wildcard_optimizer import BENCH_WEIGHT
+from optimizer_engine import solve_milp
 
 BENCH_W = BENCH_WEIGHT  # 0.1
 BIG_M = 10              # upper bound for big-M linearisation (FT <= 5, u <= 5)

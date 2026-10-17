@@ -259,15 +259,25 @@ def _pos_color_var(pos):
     return {1: "var(--gk)", 2: "var(--def)", 3: "var(--mid)", 4: "var(--fwd)"}.get(pos, "var(--setp)")
 
 
+def _row_slots(n, inner, pad, box_w, gap):
+    """Evenly spaced (cx, card_width) pairs for one pitch row, index 0 leftmost.
+    Cards shrink (never overlap) when the row is crowded; centres stay mirrored
+    about the pitch centre."""
+    avail = inner / n
+    width = min(box_w, avail - gap)
+    return [(pad + avail * (k + 0.5), width) for k in range(n)]
+
+
 def svg_pitch(players, width=680):
     """
-    players: list of dicts {name, pos(1-4), pts, cap(bool), vc(bool)}.
+    players: list of dicts {name, pos(1-4), pts, cap(bool), vc(bool),
+    opponent(str, optional)}.
     Renders GK at the bottom, DEF/MID/FWD stacked above — same orientation as
     the FPL app. Returns a fully self-contained SVG string.
     """
     ring = {1: [], 2: [], 3: [], 4: []}
     for p in players:
-        ring[p.get("pos") or 0].append(p)
+        ring.setdefault(p.get("pos") or 0, []).append(p)
 
     rows = [("FWD", ring.get(4, [])), ("MID", ring.get(3, [])),
             ("DEF", ring.get(2, [])), ("GK", ring.get(1, []))]
@@ -277,8 +287,9 @@ def svg_pitch(players, width=680):
 
     pad = 14
     band_h = 118
-    box_w = 124
+    box_w = 140
     box_h = 66
+    gap = 8
     top = 16
     height = top + len(rows) * band_h + 18
     inner = width - pad * 2
@@ -313,35 +324,39 @@ def svg_pitch(players, width=680):
     yrow = 0
     for label, ps in rows:
         y = top + yrow * band_h
-        n = len(ps)
-        slot = inner / n
+        slots = _row_slots(len(ps), inner, pad, box_w, gap)
         for i, pl in enumerate(ps):
-            cx = pad + slot * i + slot / 2
-            x = cx - box_w / 2
+            cx, w = slots[i]
+            x = cx - w / 2
             name = _x(pl.get("name", ""))
-            name_short = (name[:16] + "…") if len(name) > 17 else name
+            name_short = (name[:14] + "…") if len(name) > 15 else name
             pts = pl.get("pts")
             pts_txt = "–" if pts is None else f"{float(pts):.2f}"
             posline = _pos_color_var(pl.get("pos"))
-            s.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{box_w}" height="{box_h}" rx="10" '
+            s.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w}" height="{box_h}" rx="12" '
                      f'fill="var(--pbox-bg)" stroke="var(--pbox-border)" stroke-width="1.5"/>')
-            s.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{box_w}" height="5" rx="2.5" fill="{posline}"/>')
-            s.append(f'<text x="{cx:.1f}" y="{y + 24}" text-anchor="middle" font-size="12" '
+            s.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w}" height="5" rx="2.5" fill="{posline}"/>')
+            s.append(f'<text x="{cx:.1f}" y="{y + 22}" text-anchor="middle" font-size="11.5" '
                      f'font-weight="600" fill="var(--text)">{name_short}</text>')
-            s.append(f'<text x="{cx:.1f}" y="{y + box_h - 13}" text-anchor="middle" font-size="14" '
+            # Opponent sub-line if present
+            opp = pl.get("opponent")
+            if opp:
+                s.append(f'<text x="{cx:.1f}" y="{y + 36}" text-anchor="middle" font-size="9.5" '
+                         f'font-weight="600" fill="var(--muted)">{_x(opp)}</text>')
+            s.append(f'<text x="{cx:.1f}" y="{y + box_h - 11}" text-anchor="middle" font-size="13" '
                      f'font-weight="800" fill="var(--pbox-pts)">{pts_txt}</text>')
             # C / VC badge top-right
             badge = "C" if pl.get("cap") else ("VC" if pl.get("vc") else None)
             if badge:
-                bc = cx + box_w / 2 - 13
-                by = y + 13
+                bc = cx + w / 2 - 11
+                by = y + 12
                 bfill = "var(--cap)" if badge == "C" else "var(--vc)"
-                s.append(f'<circle cx="{bc:.1f}" cy="{by:.1f}" r="10" fill="{bfill}"/>')
-                s.append(f'<text x="{bc:.1f}" y="{by + 3.5}" text-anchor="middle" font-size="10" '
+                s.append(f'<circle cx="{bc:.1f}" cy="{by:.1f}" r="9.5" fill="{bfill}"/>')
+                s.append(f'<text x="{bc:.1f}" y="{by + 3.2}" text-anchor="middle" font-size="9.5" '
                          f'font-weight="800" fill="var(--pill-text)">{badge}</text>')
             # ownership tier tag bottom-left (differential layer)
             tier = pl.get("ownership_tier")
-            if tier:
+            if tier and tier != "unknown":
                 opct = pl.get("ownership_pct")
                 tier_lbl = tier.upper()[:4]
                 tcol = {"template": "var(--pbox-border)",
@@ -350,10 +365,10 @@ def svg_pitch(players, width=680):
                 ttxt = tier_lbl
                 if opct is not None:
                     ttxt = f"{tier_lbl} {float(opct):.0f}%"
-                s.append(f'<rect x="{x + 6:.1f}" y="{y + box_h - 22:.1f}" width="52" '
-                         f'height="15" rx="7.5" fill="none" stroke="{tcol}" stroke-width="1"/>')
-                s.append(f'<text x="{x + 32:.1f}" y="{y + box_h - 10.5:.1f}" '
-                         f'text-anchor="middle" font-size="8.5" font-weight="700" '
+                s.append(f'<rect x="{x + 5:.1f}" y="{y + box_h - 20:.1f}" width="48" '
+                         f'height="13.5" rx="6.7" fill="none" stroke="{tcol}" stroke-width="1"/>')
+                s.append(f'<text x="{x + 29:.1f}" y="{y + box_h - 10:.1f}" '
+                         f'text-anchor="middle" font-size="8" font-weight="700" '
                          f'fill="{tcol}">{_x(ttxt)}</text>')
         s.append(f'<text x="{pad}" y="{y - 4}" font-size="11" font-weight="700" '
                  f'fill="var(--pill-text)" opacity="0.85">{_x(label)}</text>')

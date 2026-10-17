@@ -17,4 +17,4 @@ venv/
 
 # Leaked/stale model artifacts. Raw competition data lives in data/raw/,
 # the flattened training parquet here, and dated model checkpoints.
-*.pk
+*.pkl

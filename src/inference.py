@@ -23,7 +23,6 @@ import glob
 import argparse
 import numpy as np
 import pandas as pd
-import requests
 import joblib
 from concurrent.futures import ThreadPoolExecutor
 import lightgbm as lgb
@@ -160,7 +159,7 @@ def load_team_strengths(raw_dir=None, bootstrap=None):
     return {}
 
 
-def build_live_strength_lookup(bootstrap, raw_dir=None):
+def build_live_strength_lookup(bootstrap, raw_dir=None, use_opta=True):
     """
     Opponent-strength features keyed by LIVE team id, on the model's 4-digit
     training scale.
@@ -178,6 +177,11 @@ def build_live_strength_lookup(bootstrap, raw_dir=None):
         a linear regression of the historical 4-digit ratings vs the
         historical 1-5 `strength`, evaluated at the live team's
         `strength_overall_home/away`.
+
+    That baseline is LAST season's rating held static all season. When
+    `use_opta` is set (the default) it is then nudged by the live Opta
+    tactical feed — see opta_strength.adjust_strength_lookup, which is
+    scale-preserving and a no-op if the feed is unreachable.
 
     Returns {live_team_id: {col: value}} for every live team — never another
     team's rating.
@@ -250,6 +254,12 @@ def build_live_strength_lookup(bootstrap, raw_dir=None):
         for nm, rec in calibrated:
             fmt = " ".join(f"{c}={rec[c]:.0f}" for c in cols)
             print(f"    {nm:<16} {fmt}")
+    if use_opta:
+        try:
+            import opta_strength
+            out = opta_strength.adjust_strength_lookup(out, bootstrap, raw_dir=raw_dir)
+        except ImportError:
+            pass  # enrichment module absent: historical ratings are still valid
     return out
 
 
