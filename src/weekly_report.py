@@ -644,13 +644,18 @@ def _run_tidak(next_gw, current_gw, team_id, horizon, ft, squad_override, bootst
                 rec_lines.append(f"  ⚡ Alternatif differential utk IN {nm}: "
                                  f"{alt_s}")
         total = sum(r["xi_capt"] for r in pl["results"])
+        chip_pts = sum(r.get("chip_pts", 0.0) for r in pl["results"])
         base = sum(pl["baseline_capt"].values())
         hit_total = sum(r["hit_cost"] for r in pl["results"])
-        gross = total - base
+        gross = total + chip_pts - base
         net = gross - hit_total
         rec_lines.append(f"Plan total XI (x2): {total:.2f} vs baseline {base:.2f} "
                          f"(gross {gross:+.2f}; hits -{hit_total:.0f} "
                          f"-> net {net:+.2f} pts, {pl['status']})")
+        if chip_pts:
+            played = ", ".join(f"GW{r['gw']} {r['chip']} +{r.get('chip_pts', 0):.1f}"
+                               for r in pl["results"] if r.get("chip"))
+            rec_lines.append(f"Chip di-ko-optimasi: +{chip_pts:.2f} pts ({played}).")
         rec_lines.append("Budget memakai harga jual per pemain yang AKURAT "
                          "(FPL membayar setengah kenaikan harga sejak dibeli). "
                          "Sisanya hanya selisih karena pergerakan harga antara "

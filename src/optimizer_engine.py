@@ -96,6 +96,13 @@ RISK_MODES = {
     "chase":   {"cap_sigma_k": 0.40, "squad_sigma_k": 0.10, "own_scale": 0.00},
 }
 
+# Chip types solve_milp can co-optimise. Both are PURE per-GW multipliers on a
+# lineup the MILP already chooses, so neither disturbs the multi-period squad
+# continuity chain. Wildcard and free_hit are excluded on purpose: co-optimising
+# them needs extra chain-reset variables (WC resets s[t]; FH must revert it at
+# t+1), far more than a per-GW multiplier. chip_planner.py scores those instead.
+CO_OPT_CHIP_TYPES = ("bench_boost", "triple_captain")
+
 
 def _stability_weight(eid, cost_m, xM_dict, own_dict):
     """
@@ -126,7 +133,8 @@ def solve_milp(pool, forecast, budget, ft_start, horizon, max_hit_per_gw,
                msg=0, log_path=None, gap_rel=1e-4,
                sell_price_by_id=None, bank=None,
                xM_dict=None, status_dict=None, own_dict=None,
-               risk_mode=None, sigma_by_id=None):
+               risk_mode=None, sigma_by_id=None,
+               chips_enabled=False, chip_types=()):
     """
     Build and solve the multi-period transfer MILP.
 
@@ -134,10 +142,30 @@ def solve_milp(pool, forecast, budget, ft_start, horizon, max_hit_per_gw,
     described above RISK_MODES. It is a no-op unless `sigma_by_id` is given,
     and risk_mode=None leaves the objective BIT-IDENTICAL to the un-tilted
     formulation (see tests/test_risk_mode.py::test_none_is_identical).
+
+    `chips_enabled` co-optimises chip TIMING inside the same MILP instead of
+    scoring chips after the fact. Supported `chip_types` (default none):
+
+      * "bench_boost"    — all 15 score, so the 4 non-XI players' points are
+                           added for that GW only.
+      * "triple_captain" — captain scores x3 instead of x2, so ONE more copy
+                           of the captain's points is added for that GW.
+
+    Each listed chip may be played AT MOST ONCE across the whole horizon, and
+    at most one chip may be active in any single GW. Both terms are exact:
+    each is linearised with one auxiliary binary per player per GW, so no
+    non-linear term or iterative cut generation is needed. Wildcard and
+    free_hit are NOT supported here — they sever the multi-period squad
+    continuity chain, and are evaluated by chip_planner.py instead.
     """
     if risk_mode is not None and risk_mode not in RISK_MODES:
         raise ValueError(f"unknown risk_mode {risk_mode!r}; "
                          f"expected one of {sorted(RISK_MODES)} or None")
+    unsupported = set(chip_types) - set(CO_OPT_CHIP_TYPES)
+    if unsupported:
+        raise ValueError(f"cannot co-optimise {sorted(unsupported)}; supported "
+                         f"chip_types are {sorted(CO_OPT_CHIP_TYPES)}")
+    chip_types = tuple(chip_types) if chips_enabled else ()
     # A mode without sigma data fires no tilts, so it must behave exactly like
     # None rather than silently half-applying.
     knobs = RISK_MODES[risk_mode] if (risk_mode and sigma_by_id is not None) else None
@@ -193,6 +221,21 @@ def solve_milp(pool, forecast, budget, ft_start, horizon, max_hit_per_gw,
         u[t] = pulp.LpVariable(f"u_{t}", lowBound=0, upBound=5, cat="Continuous")
         z[t] = pulp.LpVariable(f"z_{t}", cat="Binary")
 
+    # ---- Chips (opt-in) ----
+    # Play[t][name] == 1 iff that chip is active in GW t.
+    play = {t: {c: pulp.LpVariable(f"play_{c}_{t}", cat="Binary")
+                for c in chip_types} for t in range(H)}
+    bench_add = {}   # (t, i) -> points added iff BB is on and i is benched
+    cap_add = {}     # (t, i) -> points added iff TC is on and i is captain
+    if "bench_boost" in chip_types:
+        for t in range(H):
+            for i in ids:
+                bench_add[(t, i)] = pulp.LpVariable(f"bba_{t}_{i}", cat="Binary")
+    if "triple_captain" in chip_types:
+        for t in range(H):
+            for i in ids:
+                cap_add[(t, i)] = pulp.LpVariable(f"tca_{t}_{i}", cat="Binary")
+
     # ---- Objective ----
     obj = []
     for t in range(H):
@@ -215,6 +258,14 @@ def solve_milp(pool, forecast, budget, ft_start, horizon, max_hit_per_gw,
                 if knobs["cap_sigma_k"]:
                     s_weight *= 1.0 + knobs["cap_sigma_k"] * sigma_by_id.get(i, 0.0)
             obj.append(pts[i][gc] * cap[t][i] * s_weight)
+            # Chip terms. The objective counts a benched player at ZERO, so
+            # bench boost adds their FULL points (not 1 - BENCH_W): under BB the
+            # bench really does score. Triple captain adds ONE more raw copy of
+            # the captain's points, taking x2 to x3.
+            if bench_add:
+                obj.append(pts[i][gc] * bench_add[(t, i)])
+            if cap_add:
+                obj.append(pts[i][gc] * cap_add[(t, i)])
     for t in range(H):
         obj.append(-4 * hit[t])
     prob += pulp.lpSum(obj), "Objective"
@@ -319,6 +370,41 @@ def solve_milp(pool, forecast, budget, ft_start, horizon, max_hit_per_gw,
             prob += hit[t] >= TR[t] - FT[t], f"hit_ge_{t}"
             prob += TR[t] - FT[t] <= max_hit_per_gw, f"max_hit_{t}"
 
+        # ---- Chip constraints ----
+        # At most one chip active per GW. (For a single chip type this also
+        # makes play[t] a plain 0/1 switch.)
+        if chip_types:
+            prob += pulp.lpSum(play[t][c] for c in chip_types) <= 1, f"one_chip_{t}"
+
+        # Bench boost: bench_add[t][i] == play * (s - xi), linearised exactly
+        # over binaries. The chain of implications below forces it to 1 when the
+        # chip is on AND the player is in the squad but not the XI, and to 0
+        # otherwise (no incentive to be 1, since pts > 0; and if pts < 0, bound
+        # 0 keeps the objective from rewarding a benched negative scorer).
+        if "bench_boost" in chip_types:
+            for i in ids:
+                ba = bench_add[(t, i)]
+                prob += ba <= play[t]["bench_boost"], f"bba_ub1_{t}_{i}"
+                prob += ba <= s[t][i] - xi[t][i], f"bba_ub2_{t}_{i}"
+                prob += ba >= play[t]["bench_boost"] + s[t][i] - xi[t][i] - 1, \
+                    f"bba_lb_{t}_{i}"
+
+        # Triple captain: cap_add[t][i] == play * cap, and cap is already
+        # <= xi (so the guardrails still gate the armband).
+        if "triple_captain" in chip_types:
+            for i in ids:
+                ca = cap_add[(t, i)]
+                prob += ca <= play[t]["triple_captain"], f"tca_ub1_{t}_{i}"
+                prob += ca <= cap[t][i], f"tca_ub2_{t}_{i}"
+                prob += ca >= play[t]["triple_captain"] + cap[t][i] - 1, \
+                    f"tca_lb_{t}_{i}"
+
+    # A co-optimised chip is a once-per-horizon asset. Spans every GW, so it
+    # sits outside the per-GW loop. A chip already played this season simply
+    # arrives absent from chip_types, so there is nothing to forbid here.
+    for c in chip_types:
+        prob += pulp.lpSum(play[t][c] for t in range(H)) <= 1, f"chip_once_{c}"
+
     # ---- Solve ----
     solver = cbc_solver(msg=msg, time_limit=time_limit, log_path=log_path,
                         gap_rel=gap_rel)
@@ -385,6 +471,17 @@ def solve_milp(pool, forecast, budget, ft_start, horizon, max_hit_per_gw,
         md = sum(1 for i in xi_ids if pos[i] == 3)
         fw = sum(1 for i in xi_ids if pos[i] == 4)
 
+        # Points the chip ACTIVE THIS GW adds on top of xi_capt. Display only;
+        # gated on chip_played so a GW with no chip never reports a chip gain.
+        chip_played = next((c for c in chip_types
+                            if pulp.value(play[t][c]) and pulp.value(play[t][c]) > 0.5),
+                           None)
+        chip_pts = 0.0
+        if chip_played == "bench_boost":
+            chip_pts = sum(pts[i][gc] for i in bench_ids)
+        elif chip_played == "triple_captain":
+            chip_pts = pts[cap_id][gc]
+
         results.append({
             "gw": gc,
             "transfers_in": [(i, name[i]) for i in transfers_in],
@@ -395,6 +492,8 @@ def solve_milp(pool, forecast, budget, ft_start, horizon, max_hit_per_gw,
             "hit_cost": hit_cost,
             "xi_base": xi_pts,
             "xi_capt": xi_capt_pts,
+            "chip": chip_played,
+            "chip_pts": round(chip_pts, 2),
             "captain": name[cap_id],
             "captain_id": cap_id,
             "vice_captain": name[vc_id] if vc_id else None,

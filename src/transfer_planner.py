@@ -30,6 +30,18 @@ BENCH_W = BENCH_WEIGHT  # 0.1
 BIG_M = 10              # upper bound for big-M linearisation (FT <= 5, u <= 5)
 POS_NUM_ORDER = ["GKP", "DEF", "MID", "FWD"]
 
+# The two chips whose effect is a PURE per-GW multiplier on a lineup the solver
+# already picks, so they can be co-optimised without touching the multi-period
+# continuity chain:
+#   bench_boost     — all 15 score, so add (1 - xi) instead of BENCH_W * (1 - xi)
+#   triple_captain  — captain scores x3, so add one more cap term
+# Wildcard and free_hit are deliberately NOT here: both SEVER the continuity
+# chain (WC must reset s[t] and relax the hit/free-transfer accounting, FH must
+# keep s[t] but revert it at t+1) and are evaluated by chip_planner.py instead.
+# ponytail: ceiling is BB+TC. Add WC/FH when the heuristic timing provably
+# loses to co-optimised timing — it needs chain-reset variables, not more knobs.
+CO_OPT_CHIPS = ("bench_boost", "triple_captain")
+
 # Horizon-scaling guardrails (see scripts/core_insights/diagnose_transfer_milp.py):
 # a full 175-player multi-period MILP only proves optimal up to ~6 GW; at 8-14 GW
 # CBC finds a feasible plan but can't close the gap, and at 16 GW it finds no
@@ -166,6 +178,7 @@ def print_results(results, baseline_capt, status_str, obj_val, solve_time,
     total_baseline = 0
     total_hit_cost = 0
     total_transfers = 0
+    total_chip_pts = 0.0
 
     def _render_table(title, rows):
         print(f"\n  {title}")
@@ -196,8 +209,13 @@ def print_results(results, baseline_capt, status_str, obj_val, solve_time,
         print(f"  FT available: {r['ft_available']:.0f} | "
               f"Hit: {r['hit_count']:.0f} (-{r['hit_cost']:.0f})")
         vc_txt = f" | VC: {r['vice_captain']}" if r.get("vice_captain") else ""
+        cap_mult = "x3" if r.get("chip") == "triple_captain" else "x2"
         print(f"  XI ({r['formation']}): {r['xi_base']:.2f} base → "
-              f"{r['xi_capt']:.2f} (captain {r['captain']}, x2){vc_txt}")
+              f"{r['xi_capt']:.2f} (captain {r['captain']}, {cap_mult}){vc_txt}")
+        if r.get("chip"):
+            total_chip_pts += r.get("chip_pts", 0.0)
+            print(f"  🎯 CHIP: {r['chip']} — +{r.get('chip_pts', 0.0):.2f} pts "
+                  f"(termasuk di total di atas)")
 
         _render_table(f"STARTING XI ({r['formation']})", r["xi_list"])
         _render_table("BENCH (4)", r["bench_list"])
@@ -214,14 +232,21 @@ def print_results(results, baseline_capt, status_str, obj_val, solve_time,
     print(f"  Total transfers made: {total_transfers}")
     print(f"  Total hit cost: -{total_hit_cost:.0f}")
     print(f"  Optimized total XI (captain x2): {total_xi_capt:.2f}")
+    if total_chip_pts:
+        print(f"  Chip gain: +{total_chip_pts:.2f}")
+        print(f"  Optimized total incl. chips: {total_xi_capt + total_chip_pts:.2f}")
     print(f"  Baseline total XI (no transfers): {total_baseline:.2f}")
-    diff = total_xi_capt - total_baseline - total_hit_cost
+    diff = total_xi_capt + total_chip_pts - total_baseline - total_hit_cost
     print(f"  Net gain over baseline: {diff:+.2f} pts "
           f"({(diff/max(total_baseline,1e-9))*100:+.1f}%)")
 
     print("\n  LIMITATION:")
     print("  - Harga pemain diasumsikan tetap (tidak ada price rise/fall).")
-    print("  - Rencana INI BELUM termasuk opsi pakai chip (Wildcard, FH, BB).")
+    if total_chip_pts:
+        print("  - Hanya Bench Boost + Triple Captain yang di-ko-optimasi. "
+              "Wildcard/FH masih dievaluasi terpisah oleh chip_planner.py.")
+    else:
+        print("  - Rencana INI BELUM termasuk opsi pakai chip (Wildcard, FH, BB).")
     print("  - Akurasi menurun makin jauh gameweek-nya (limitation Fase 3).")
 
     print("\n  ℹ️  Budget sudah memakai harga jual per pemain yang AKURAT "
@@ -236,7 +261,8 @@ def print_results(results, baseline_capt, status_str, obj_val, solve_time,
 # ---------------------------------------------------------------------------
 
 def run_plan(team_id, free_transfers, horizon, max_hit_per_gw, gw, squad_override,
-             time_limit=120, print_out=True, forecast_override=None):
+             time_limit=120, print_out=True, forecast_override=None,
+             chips_enabled=False, chips_used=None, chip_types=CO_OPT_CHIPS):
     """
     Run the multi-GW transfer-plan MILP and return a result dict with keys:
       bootstrap, next_gw, current_gw, forecast, fc_path, horizon_cols,
@@ -251,6 +277,22 @@ def run_plan(team_id, free_transfers, horizon, max_hit_per_gw, gw, squad_overrid
     processed_dir = os.path.join(_project_root(), "data", "processed")
     bootstrap = load_bootstrap()
     next_gw = gw if gw else detect_next_gw(bootstrap)
+
+    # Co-optimised chips: only the ones still unused THIS PERIOD, intersected
+    # with the types solve_milp can actually model. Lazy import because
+    # chip_planner imports this module.
+    effective_chips = ()
+    if chips_enabled:
+        from chip_planner import available_chips
+        used = chips_used if chips_used is not None else {}
+        avail = set(available_chips(used, current_gw=next_gw))
+        effective_chips = tuple(c for c in chip_types if c in avail)
+        missing = [c for c in chip_types if c not in avail]
+        if print_out:
+            print(f"Chips co-optimised: {list(effective_chips) or 'none'}"
+                  + (f"  (skipped, already used this period: {missing})"
+                     if missing else ""))
+
     current_gw = max(next_gw - 1, 1)
     if print_out:
         print(f"Current GW: {current_gw} | Planning GW{next_gw}..GW{next_gw+horizon-1}")
@@ -293,6 +335,9 @@ def run_plan(team_id, free_transfers, horizon, max_hit_per_gw, gw, squad_overrid
 
     # Horizon-scaling mitigations for big manual horizons (see diagnosis):
     # shrink the candidate pool to top-25/position and raise the solve limit.
+    # Chips add binaries on top, so the trigger is the HORIZON, not the chip
+    # count: a chip horizon is by construction a long one (GW19 is >= 10 GW
+    # away from early season), so it lands in this branch on its own.
     big_horizon = horizon >= BIG_HORIZON_MIN
     pool_top_n = BIG_HORIZON_POOL_TOP if big_horizon else 40
     eff_time_limit = max(time_limit, BIG_HORIZON_TIME_LIMIT) if big_horizon \
@@ -357,11 +402,17 @@ def run_plan(team_id, free_transfers, horizon, max_hit_per_gw, gw, squad_overrid
     # Solve MILP
     if print_out:
         print(f"\n--- Solving MILP (time limit {eff_time_limit}s) ---")
+    log_path = os.path.join(_project_root(), "data", "experimental",
+                            f"cbc_log_H{horizon}_top{pool_top_n}"
+                            f"{'_chips' if chips_enabled else ''}.log")
+    os.makedirs(os.path.dirname(log_path), exist_ok=True)
     status_str, obj_val, results, solve_time = solve_milp(
         pool, forecast, budget, free_transfers, horizon,
         max_hit_per_gw, squad_ids, horizon_cols, time_limit=eff_time_limit,
         sell_price_by_id=sell_price_by_id, bank=bank,
-        xM_dict=xm_dict, status_dict=status_dict, own_dict=own_dict)
+        xM_dict=xm_dict, status_dict=status_dict, own_dict=own_dict,
+        chips_enabled=chips_enabled, chip_types=effective_chips,
+        log_path=log_path)
 
     result = {
         "bootstrap": bootstrap, "next_gw": next_gw, "current_gw": current_gw,
@@ -405,6 +456,10 @@ def main():
                         help="Current number of free transfers available.")
     parser.add_argument("--horizon", type=int, default=4,
                         help="Number of gameweeks to plan (default 4).")
+    parser.add_argument("--target-gw", type=int, default=None, metavar="GW",
+                        help="Plan up to and INCLUDING this gameweek (e.g. 19 "
+                             "for the mid-season chip play). Overrides "
+                             "--horizon and implies --chips.")
     parser.add_argument("--time-limit", type=int, default=120,
                         help="CBC solve time limit in seconds (default 120; "
                              "auto-raised to 300 for horizon >= 10).")
@@ -414,6 +469,10 @@ def main():
                         help="Override current gameweek (auto if omitted).")
     parser.add_argument("--squad-override", default=None, metavar="PATH",
                         help="Use a manual squad JSON instead of the FPL API.")
+    parser.add_argument("--chips", action="store_true",
+                        help="Co-optimise chip TIMING inside the MILP "
+                             "(bench boost + triple captain; each at most once, "
+                             "max one active per GW). Implied by --target-gw.")
     args = parser.parse_args()
 
     print("=== TRANSFER PLANNER (multi-period MILP) ===\n")
@@ -423,8 +482,23 @@ def main():
           "lewat, rencana di atas belum mencerminkan perubahan tersebut — "
           "tunggu sampai deadline lewat, lalu jalankan ulang.\n")
 
+    # --target-gw is the chip-horizon switch: it sets the horizon AND turns the
+    # chip binaries on, because reaching GW19 without chips is the plan that
+    # misses the mid-season prize.
+    if args.target_gw is not None:
+        bootstrap = load_bootstrap()
+        gw_now = args.gw if args.gw else detect_next_gw(bootstrap)
+        if args.target_gw < gw_now:
+            parser.error(f"--target-gw {args.target_gw} is before the next "
+                         f"gameweek GW{gw_now}")
+        args.horizon = args.target_gw - gw_now + 1
+        args.chips = True
+        print(f"Target GW{args.target_gw} -> horizon {args.horizon} GW "
+              f"(GW{gw_now}..GW{args.target_gw}), chips co-optimised.\n")
+
     run_plan(args.team_id, args.free_transfers, args.horizon, args.max_hit_per_gw,
-             args.gw, args.squad_override, time_limit=args.time_limit)
+             args.gw, args.squad_override, time_limit=args.time_limit,
+             chips_enabled=args.chips)
 
 
 if __name__ == "__main__":
