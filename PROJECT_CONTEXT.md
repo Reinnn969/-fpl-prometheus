@@ -4,7 +4,7 @@
 >
 > This file is an onboarding context document for AI coding agents. It describes the repository
 > `fpl-predictor` (remote: `https://github.com/Reinnn969/-fpl-prometheus.git`, product name
-> "🔮 FPL PROMETHEUS", branch `main`, 34 commits at time of writing).
+> "🔮 FPL PROMETHEUS", branch `main`, 35 commits at time of writing).
 >
 > Facts are stated from repository evidence. Anything derived rather than directly observed is
 > marked `Inferred:`. Anything that could not be determined from the repository is marked
@@ -1092,7 +1092,7 @@ the upcoming gameweek, the plan does not reflect them — wait for the deadline 
 | `README.md` license badge: MIT | No `LICENSE` file found | `TODO: verify` |
 
 `PROJECT_GUIDE.md` states "Last updated: 2026-09-28" and "Commit at time of writing: `81abacc`";
-current HEAD is `99f9fa8` (34 commits).
+current HEAD is `4a88268` (35 commits).
 
 ### Modeling limitations (documented by the authors)
 
@@ -1265,7 +1265,7 @@ Read directly while producing this document:
 | `docs/superpowers/plans/2026-10-14-fpl-predictor-upgrade.md` | Origin of `transfer_velocity`, overrides, press parser |
 | `docs/superpowers/plans/2026-10-15-pillar-3-backtesting-framework.md` | Pillar 3 backtesting intent vs current `backtest.py` |
 | `.superpowers/sdd/progress.md`, `todos.md` | Scratch workspace markers (gitignored) |
-| `git log --oneline` | 34 commits; HEAD `99f9fa8`; commit history context |
+| `git log --oneline` | 35 commits; HEAD `4a88268`; commit history context |
 | `.github/`, `Dockerfile`, `Makefile`, `pyproject.toml`, `setup.py` | Confirmed absent |
 
 Commands executed (read-only): `ls` over root/`src`/`scripts`/`tests`/`data`/`models`, `git log
