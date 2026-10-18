@@ -286,11 +286,20 @@ def run_plan(team_id, free_transfers, horizon, max_hit_per_gw, gw, squad_overrid
     effective_chips = ()
     if chips_enabled:
         from chip_planner import available_chips, fetch_chips_used
-        used = chips_used if chips_used is not None else fetch_chips_used(team_id)
-        avail = set(available_chips(used, current_gw=next_gw))
+        api_ok = True
+        try:
+            used = chips_used if chips_used is not None else fetch_chips_used(team_id)
+            avail = set(available_chips(used, current_gw=next_gw))
+        except Exception as e:
+            # Non-fatal: an API outage must not kill the plan, but we cannot
+            # know which chips are burned — and assuming "none used" is exactly
+            # the bug that re-offered a spent TC. Solve with NO chips instead.
+            print(f"⚠️  Gagal ambil chips_used dari API ({e}) — chip "
+                  f"DIMATIKAN untuk plan ini (non-fatal).")
+            avail, api_ok = set(), False
         effective_chips = tuple(c for c in chip_types if c in avail)
         missing = [c for c in chip_types if c not in avail]
-        if print_out:
+        if print_out and api_ok:
             print(f"Chips co-optimised: {list(effective_chips) or 'none'}"
                   + (f"  (skipped, already used this period: {missing})"
                      if missing else ""))

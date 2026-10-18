@@ -545,7 +545,15 @@ def run_chip_planner(team_id, free_transfers, horizon, max_hit_per_gw, gw,
         print(f"Candidate pool: {len(pool)} players"
               f"{(f'  [AUTO mitigasi horizon>=10: top-{pool_top_n}/posisi]' if big_horizon else '')}")
 
-    chips_used = fetch_chips_used(team_id)
+    try:
+        chips_used = fetch_chips_used(team_id)
+    except Exception as e:
+        # Non-fatal: without the API we cannot know which chips are burned, and
+        # assuming "none used" is exactly the bug that re-offered a spent TC.
+        # Refuse to advise rather than guess (weekly_report handles None).
+        print(f"⚠️  Gagal ambil riwayat chip dari API ({e}) — evaluasi chip "
+              f"dilewati (non-fatal).")
+        return None
     avail = available_chips(chips_used, current_gw=next_gw)
 
     if print_out:

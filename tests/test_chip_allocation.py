@@ -76,5 +76,88 @@ class TestSolveMilpChipGuardrail(unittest.TestCase):
                        chips_enabled=True, chip_types=("wildcard",))
 
 
+class TestChipFetchNonFatal(unittest.TestCase):
+    """The non-fatal rule: a chips-API outage must never crash the run, and
+    must never be silently read as "no chips burned" (that assumption is what
+    re-offered the spent TC). Both call sites fall back to solving WITHOUT
+    chips instead of guessing."""
+
+    @staticmethod
+    def _forecast():
+        ids = list(range(1, 16))
+        return pd.DataFrame({
+            "element_id": ids,
+            "name": [f"P{i}" for i in ids],
+            "position": [1, 1] + [2] * 5 + [3] * 5 + [4] * 3,
+            "value": [50] * 15,
+            "gw8": [5.0] * 15,
+        })
+
+    @staticmethod
+    def _squad():
+        ids = list(range(1, 16))
+        return pd.DataFrame({"element_id": ids, "sell_price_m": [5.0] * 15})
+
+    def test_run_chip_planner_returns_none_when_api_down(self):
+        fc = self._forecast()
+        with mock.patch.object(chip_planner, "load_bootstrap", return_value={}), \
+             mock.patch.object(chip_planner, "detect_next_gw", return_value=8), \
+             mock.patch.object(chip_planner, "find_forecast",
+                               return_value=(fc, "fake.csv")), \
+             mock.patch.object(chip_planner, "fetch_squad",
+                               return_value=(self._squad(),
+                                             {"value_total": 75.0, "bank": 0.0})), \
+             mock.patch.object(chip_planner, "build_pool", return_value=fc), \
+             mock.patch.object(chip_planner, "fetch_chips_used",
+                               side_effect=RuntimeError("API down")), \
+             mock.patch.object(chip_planner, "solve_milp") as milp:
+            self.assertIsNone(chip_planner.run_chip_planner(
+                1, 1, 1, 1, 8, None, print_out=False))
+        milp.assert_not_called()
+
+    def test_run_plan_disables_chips_when_api_down(self):
+        import transfer_planner
+        fc = self._forecast()
+        with mock.patch.object(transfer_planner, "load_bootstrap",
+                               return_value={"elements": []}), \
+             mock.patch.object(transfer_planner, "detect_next_gw",
+                               return_value=8), \
+             mock.patch.object(transfer_planner, "find_forecast",
+                               return_value=(fc, "fake.csv")), \
+             mock.patch.object(transfer_planner, "fetch_squad",
+                               return_value=(self._squad(),
+                                             {"value_total": 75.0, "bank": 0.0})), \
+             mock.patch.object(transfer_planner, "solve_milp",
+                               return_value=("Optimal", 1.0, [], 0.1)) as milp, \
+             mock.patch.object(chip_planner, "fetch_chips_used",
+                               side_effect=RuntimeError("API down")):
+            res = transfer_planner.run_plan(1, 1, 1, 1, 8, None,
+                                            print_out=False, chips_enabled=True)
+        self.assertEqual(milp.call_args.kwargs["chip_types"], ())
+        self.assertEqual(res["status"], "Optimal")
+
+    def test_run_plan_still_drops_burned_chip(self):
+        """Positive control: when the API IS reachable the burned TC (GW7,
+        period 1) is excluded from the co-optimised set."""
+        import transfer_planner
+        fc = self._forecast()
+        with mock.patch.object(transfer_planner, "load_bootstrap",
+                               return_value={"elements": []}), \
+             mock.patch.object(transfer_planner, "detect_next_gw",
+                               return_value=8), \
+             mock.patch.object(transfer_planner, "find_forecast",
+                               return_value=(fc, "fake.csv")), \
+             mock.patch.object(transfer_planner, "fetch_squad",
+                               return_value=(self._squad(),
+                                             {"value_total": 75.0, "bank": 0.0})), \
+             mock.patch.object(transfer_planner, "solve_milp",
+                               return_value=("Optimal", 1.0, [], 0.1)) as milp:
+            transfer_planner.run_plan(
+                1, 1, 1, 1, 8, None, print_out=False, chips_enabled=True,
+                chips_used={"wildcard": [3], "free_hit": [5],
+                            "triple_captain": [7]})
+        self.assertEqual(milp.call_args.kwargs["chip_types"], ("bench_boost",))
+
+
 if __name__ == "__main__":
     unittest.main()
