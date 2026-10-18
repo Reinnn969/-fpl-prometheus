@@ -67,6 +67,10 @@ def fetch_chips_used(team_id):
         # normalise API names -> internal canonical names
         if nm == "freehit":
             nm = "free_hit"
+        elif nm in ("3xc", "tc"):       # API spells triple captain "3xc"
+            nm = "triple_captain"
+        elif nm == "bboost":
+            nm = "bench_boost"
         chips.setdefault(nm, []).append(c.get("event"))
     # 'current' entries also carry a 'chips' field per GW
     for e in (d.get("current") or []):
@@ -76,6 +80,10 @@ def fetch_chips_used(team_id):
             nm = ch
             if nm == "freehit":
                 nm = "free_hit"
+            elif nm in ("3xc", "tc"):
+                nm = "triple_captain"
+            elif nm == "bboost":
+                nm = "bench_boost"
             chips.setdefault(nm, []).append(gw)
     return chips
 

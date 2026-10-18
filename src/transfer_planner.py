@@ -279,12 +279,14 @@ def run_plan(team_id, free_transfers, horizon, max_hit_per_gw, gw, squad_overrid
     next_gw = gw if gw else detect_next_gw(bootstrap)
 
     # Co-optimised chips: only the ones still unused THIS PERIOD, intersected
-    # with the types solve_milp can actually model. Lazy import because
-    # chip_planner imports this module.
+    # with the types solve_milp can actually model. chips_used=None means
+    # "unknown", so fetch from the live API — assuming an empty dict would
+    # re-offer an already-burned chip (TC was burned in GW7 while the default
+    # was None). Lazy import because chip_planner imports this module.
     effective_chips = ()
     if chips_enabled:
-        from chip_planner import available_chips
-        used = chips_used if chips_used is not None else {}
+        from chip_planner import available_chips, fetch_chips_used
+        used = chips_used if chips_used is not None else fetch_chips_used(team_id)
         avail = set(available_chips(used, current_gw=next_gw))
         effective_chips = tuple(c for c in chip_types if c in avail)
         missing = [c for c in chip_types if c not in avail]
