@@ -31,3 +31,6 @@ ENV/
 
 # Scratch & Tool Execution Workspace
 .superpowers/sdd/
+
+# Experimental scratch (drift comparison, backtest caches, rebuilt models)
+data/experimental/
