@@ -66,6 +66,37 @@ def honest_status(prob, status, solve_time, time_limit):
         return "Feasible"
     return "Feasible" if timed_out else "Optimal"
 
+# ---- Risk modes (Tahap 2) -------------------------------------------------
+#
+# WHAT THE MEASUREMENT ACTUALLY SAYS (scripts/sigma_oos_gate.py, 2025-26 holdout,
+# sigma_hat fitted on 2024-25 and frozen):
+#
+#   * sigma_hat is predictable (pooled Spearman +0.41 with |resid|), but at
+#     MATCHED predicted points its edge on MEAN actual is +0.000 once the
+#     within-band pred slope is removed. Chasing ceiling does NOT raise
+#     expected points. Anything that claims otherwise is pred leaking back in.
+#   * It DOES raise dispersion: high-sigma halves carry ~9% more std and a
+#     higher tail (P(6+) +0.034, P(10+) +0.009, P(15+) +0.004, averaged over
+#     pred bands; +0.045/+0.041/+0.007 in the top band).
+#   * Low ownership is strictly WORSE: at matched pred the low-owned half
+#     scores 0.19-0.50 FEWER points with lower std and a lower P(10+).
+#     Deliberately seeking differentials is seeking model-vs-market
+#     disagreement, i.e. seeking model error.
+#
+# So a "risk mode" here is a VARIANCE lever, not an EV lever: it buys ceiling
+# at zero expected cost, which is what a team chasing a mini-league deficit
+# wants. `own_scale` goes the OTHER way -- it *releases* the ownership tilt
+# rather than adding a differential bonus, because the tilt is earned.
+#
+# Every knob is a z-scored sigma tilt. `sigma_by_id` must hold STANDARDISED
+# sigma (mean 0, sd 1) so the tilts are pool-size independent.
+RISK_MODES = {
+    #           captain ceiling tilt   transfer ceiling tilt   ownership tilt kept
+    "agresif": {"cap_sigma_k": 0.15, "squad_sigma_k": 0.00, "own_scale": 0.50},
+    "chase":   {"cap_sigma_k": 0.40, "squad_sigma_k": 0.10, "own_scale": 0.00},
+}
+
+
 def _stability_weight(eid, cost_m, xM_dict, own_dict):
     """
     Multiplier in [0.8, 1.0] applied to a player's captain points.
@@ -94,10 +125,26 @@ def solve_milp(pool, forecast, budget, ft_start, horizon, max_hit_per_gw,
                squad_ids, horizon_cols, time_limit=120, free_start=False,
                msg=0, log_path=None, gap_rel=1e-4,
                sell_price_by_id=None, bank=None,
-               xM_dict=None, status_dict=None, own_dict=None):
+               xM_dict=None, status_dict=None, own_dict=None,
+               risk_mode=None, sigma_by_id=None):
     """
     Build and solve the multi-period transfer MILP.
+
+    `risk_mode` (None / "agresif" / "chase") is the opt-in variance lever
+    described above RISK_MODES. It is a no-op unless `sigma_by_id` is given,
+    and risk_mode=None leaves the objective BIT-IDENTICAL to the un-tilted
+    formulation (see tests/test_risk_mode.py::test_none_is_identical).
     """
+    if risk_mode is not None and risk_mode not in RISK_MODES:
+        raise ValueError(f"unknown risk_mode {risk_mode!r}; "
+                         f"expected one of {sorted(RISK_MODES)} or None")
+    # A mode without sigma data fires no tilts, so it must behave exactly like
+    # None rather than silently half-applying.
+    knobs = RISK_MODES[risk_mode] if (risk_mode and sigma_by_id is not None) else None
+    if risk_mode and sigma_by_id is None:
+        _log.warning("risk_mode=%r requested but no sigma_by_id given — "
+                     "falling back to the un-tilted objective", risk_mode)
+
     effective_budget = budget
     cash0_seed = bank if bank is not None else effective_budget
     ids = list(pool["element_id"])
@@ -151,9 +198,22 @@ def solve_milp(pool, forecast, budget, ft_start, horizon, max_hit_per_gw,
     for t in range(H):
         gc = horizon_cols[t]
         for i in ids:
-            obj.append(pts[i][gc] * xi[t][i])
+            # Risk tilts are multiplicative on `pts`, NOT additive constants:
+            # an additive bonus would let a bench player out-rank a starter.
+            # (1 + k*z) is > 0 for every pool whose z-scores are sane, so the
+            # relative ordering of an un-tilted pool is preserved when k = 0.
+            sq = 1.0
+            if knobs and knobs["squad_sigma_k"]:
+                sq = 1.0 + knobs["squad_sigma_k"] * sigma_by_id.get(i, 0.0)
+            obj.append(pts[i][gc] * sq * xi[t][i])
             # Stability weight: favor proven, widely-owned assets for the armband
             s_weight = _stability_weight(i, cost[i], xM_dict, own_dict)
+            if knobs:
+                # The measurement says the ownership tilt is EARNED, so a risk
+                # mode releases it instead of inverting it.
+                s_weight = s_weight ** (1.0 / (1.0 + knobs["own_scale"] * 4))
+                if knobs["cap_sigma_k"]:
+                    s_weight *= 1.0 + knobs["cap_sigma_k"] * sigma_by_id.get(i, 0.0)
             obj.append(pts[i][gc] * cap[t][i] * s_weight)
     for t in range(H):
         obj.append(-4 * hit[t])
