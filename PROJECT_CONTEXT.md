@@ -1092,7 +1092,7 @@ the upcoming gameweek, the plan does not reflect them — wait for the deadline 
 | `README.md` license badge: MIT | No `LICENSE` file found | `TODO: verify` |
 
 `PROJECT_GUIDE.md` states "Last updated: 2026-09-28" and "Commit at time of writing: `81abacc`";
-current HEAD is `4a88268` (35 commits).
+latest feature commit is `4a88268` (35 commits; doc-only bookkeeping commits after it are not counted).
 
 ### Modeling limitations (documented by the authors)
 
@@ -1265,7 +1265,7 @@ Read directly while producing this document:
 | `docs/superpowers/plans/2026-10-14-fpl-predictor-upgrade.md` | Origin of `transfer_velocity`, overrides, press parser |
 | `docs/superpowers/plans/2026-10-15-pillar-3-backtesting-framework.md` | Pillar 3 backtesting intent vs current `backtest.py` |
 | `.superpowers/sdd/progress.md`, `todos.md` | Scratch workspace markers (gitignored) |
-| `git log --oneline` | 35 commits; HEAD `4a88268`; commit history context |
+| `git log --oneline` | 35 commits; latest feature commit `4a88268`; commit history context |
 | `.github/`, `Dockerfile`, `Makefile`, `pyproject.toml`, `setup.py` | Confirmed absent |
 
 Commands executed (read-only): `ls` over root/`src`/`scripts`/`tests`/`data`/`models`, `git log
