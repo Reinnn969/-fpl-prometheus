@@ -134,7 +134,7 @@ def solve_milp(pool, forecast, budget, ft_start, horizon, max_hit_per_gw,
                sell_price_by_id=None, bank=None,
                xM_dict=None, status_dict=None, own_dict=None,
                risk_mode=None, sigma_by_id=None,
-               chips_enabled=False, chip_types=()):
+               chips_enabled=False, chip_types=(), no_sell_ids=()):
     """
     Build and solve the multi-period transfer MILP.
 
@@ -192,6 +192,9 @@ def solve_milp(pool, forecast, budget, ft_start, horizon, max_hit_per_gw,
     name = {i: fc_map[i]["name"] for i in ids}
 
     squad_set = set(squad_ids) & set(ids)
+    # Players the manager has decided to keep (e.g. "hold Wissa despite the
+    # model's thin sell edge"). Blocks the sell for every GW in the horizon.
+    no_sell_set = set(no_sell_ids) & set(ids)
 
     prob = pulp.LpProblem("TransferPlanner", pulp.LpMaximize)
 
@@ -306,6 +309,8 @@ def solve_milp(pool, forecast, budget, ft_start, horizon, max_hit_per_gw,
                 prob += inn[t][i] <= 1 - prev_in_squad, f"no_in_{t}_{i}"
                 prob += out[t][i] <= prev_in_squad, f"no_out_{t}_{i}"
             prob += inn[t][i] + out[t][i] <= 1, f"no_both_{t}_{i}"
+            if i in no_sell_set:
+                prob += out[t][i] == 0, f"no_sell_{t}_{i}"
 
         prob += pulp.lpSum(s[t][i] for i in ids) == 15, f"squad15_{t}"
         for pnum, cnt in {1: 2, 2: 5, 3: 5, 4: 3}.items():

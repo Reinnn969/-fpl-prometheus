@@ -41,7 +41,7 @@ import pulp
 sys.path.insert(0, os.path.dirname(__file__))
 from inference import _project_root, FPL_API, fetch_json
 from utils import load_bootstrap, detect_next_gw, fetch_squad, load_manual_squad, find_forecast
-from transfer_planner import (build_pool, solve_milp,
+from transfer_planner import (build_pool, build_guardrail_dicts, solve_milp,
                               BIG_HORIZON_MIN, BIG_HORIZON_POOL_TOP,
                               BIG_HORIZON_TIME_LIMIT)
 from optimizer_engine import honest_status, cbc_solver
@@ -490,7 +490,7 @@ def _selected_xi_ids(pool, one_capt, one_base, cap_id, pts_gw):
 
 def run_chip_planner(team_id, free_transfers, horizon, max_hit_per_gw, gw,
                      squad_override, time_limit=120, print_out=True,
-                     forecast_override=None):
+                     forecast_override=None, no_sell_ids=()):
     """
     Run the chip-timing advisor on top of the Fase 4a transfer plan.
     Returns (results_ok, chips_info, avail, fs]).
@@ -558,10 +558,20 @@ def run_chip_planner(team_id, free_transfers, horizon, max_hit_per_gw, gw,
 
     if print_out:
         print("\n--- Building transfer plan (Fase 4a) ---")
+    # Solve the SAME plan run_plan would: sell prices, real bank and the
+    # guardrail dicts all change which XI the solver picks, so leaving them out
+    # here produced chip estimates for a lineup that appears nowhere in the
+    # report (the transfer table and the BB bench disagreed).
+    sell_price_by_id = dict(zip(squad["element_id"], squad["sell_price_m"]))
+    bank = float(meta["bank"])
+    xm_dict, status_dict, own_dict = build_guardrail_dicts(bootstrap)
     status, obj, results, solve_t = solve_milp(
         pool, forecast, budget, free_transfers, horizon,
         max_hit_per_gw, squad_ids, horizon_cols,
-        time_limit=eff_time_limit if big_horizon else time_limit)
+        time_limit=eff_time_limit if big_horizon else time_limit,
+        sell_price_by_id=sell_price_by_id, bank=bank,
+        xM_dict=xm_dict, status_dict=status_dict, own_dict=own_dict,
+        no_sell_ids=no_sell_ids)
     if status not in ("Optimal", "Feasible"):
         if print_out:
             print("Transfer plan failed — cannot evaluate chips.")

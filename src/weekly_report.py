@@ -533,7 +533,7 @@ def _print_ringkasan(next_gw, current_gw, out, branch_result):
 # ---------------------------------------------------------------------------
 
 def _run_tidak(next_gw, current_gw, team_id, horizon, ft, squad_override, bootstrap, out,
-               fc=None, fixtures=None):
+               fc=None, fixtures=None, hold_names=()):
     print("\n## SQUAD ANALYSIS ##")
     # ONE forecast basis: the squad analysis consumes the FRESH forecast's
     # next-GW column (not the single-GW serve), so transfer plan, chip timing
@@ -560,8 +560,23 @@ def _run_tidak(next_gw, current_gw, team_id, horizon, ft, squad_override, bootst
     squad_eids = set(sqa["squad"]["element_id"].astype(int))
 
     print("\n## TRANSFER PLAN (MILP, horizon {}) ##".format(horizon))
+    # Manager-locked players (--hold): block the sell in every GW. Resolve by
+    # web_name so a decision survives price/format churn; unknown names are
+    # reported rather than silently ignored.
+    hold_ids = []
+    if hold_names:
+        by_name = {el["web_name"].lower(): el["id"] for el in bootstrap["elements"]}
+        for n in hold_names:
+            eid = by_name.get(n.lower())
+            if eid is None:
+                print(f"  ⚠️  --hold '{n}' tidak ketemu di bootstrap — diabaikan.")
+            else:
+                hold_ids.append(eid)
+        if hold_ids:
+            print(f"  🔒 Ditahan (tidak dijual): "
+                  + ", ".join(f"{n} (id {i})" for n, i in zip(hold_names, hold_ids)))
     pl = run_plan(team_id, ft, horizon, 1, next_gw, squad_override,
-                  forecast_override=fc)
+                  forecast_override=fc, no_sell_ids=hold_ids)
     rec_lines = []
 
     post_transfer = None
@@ -679,7 +694,7 @@ def _run_tidak(next_gw, current_gw, team_id, horizon, ft, squad_override, bootst
     print("\n## CHIP TIMING ##")
     chip = run_chip_planner(team_id, ft, horizon,
                             1, next_gw, squad_override, print_out=True,
-                            forecast_override=fc)
+                            forecast_override=fc, no_sell_ids=hold_ids)
 
     chip_timing = []
     if chip:
@@ -1179,6 +1194,10 @@ def main():
                              "(50 managers/page).")
     parser.add_argument("--no-rivals", action="store_true",
                         help="Skip the rival tracker section entirely.")
+    parser.add_argument("--hold", action="append", default=[], metavar="NAME",
+                        help="web_name of a player the solver must NOT sell in "
+                             "any GW (repeatable). Use for manager decisions "
+                             "that override the model, e.g. --hold Wissa.")
     args = parser.parse_args()
 
     print("=== WEEKLY REPORT (one-command FPL pipeline) ===\n")
@@ -1285,7 +1304,8 @@ def main():
     # 7. Normal flow: squad + transfer plan + chip timing (with auto callout).
     branch = _run_tidak(next_gw, current_gw, args.team_id, args.horizon, ft,
                         args.squad_override, bootstrap, out,
-                        fc=(fc_df, fc_path), fixtures=fixtures_raw)
+                        fc=(fc_df, fc_path), fixtures=fixtures_raw,
+                        hold_names=args.hold)
 
     # 7b. JSON export — dump MURNI hasil ter-solve dari memori (no re-solve).
     export_path = write_export_json(branch, out, fc_df, fixtures_raw, bootstrap,

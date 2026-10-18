@@ -260,9 +260,58 @@ def print_results(results, baseline_capt, status_str, obj_val, solve_time,
 # Main
 # ---------------------------------------------------------------------------
 
+def build_guardrail_dicts(bootstrap):
+    """Build the (xM, status, ownership) dicts the solver uses for the
+    captain guardrails and the stability/ownership weight.
+
+    Shared by run_plan and chip_planner.run_chip_planner on purpose: when the
+    chip advisor solved its own plan WITHOUT these (and without sell prices and
+    bank), it produced a different XI/bench than the transfer table printed in
+    the same report — so the chip estimates described a plan nobody was going
+    to follow.
+    """
+    overrides_path = os.path.join(_project_root(), "data", "overrides.json")
+    overrides = {}
+    if os.path.exists(overrides_path):
+        try:
+            with open(overrides_path, "r") as f:
+                overrides = json.load(f)
+        except Exception:
+            pass
+    overrides_lower = {k.lower(): v for k, v in overrides.items()}
+
+    xm_dict, status_dict, own_dict = {}, {}, {}
+    for el in bootstrap["elements"]:
+        eid = el["id"]
+        status = el.get("status", "a")
+        chance = el.get("chance_of_playing_this_round")
+        if chance is None:
+            chance = 100 if status == 'a' else 0
+        xm = 90.0 * (chance / 100.0)
+
+        ov = overrides_lower.get(el["web_name"].lower())
+        if ov:
+            if "xM" in ov:
+                xm = float(ov["xM"])
+            if "status" in ov:
+                ov_s = ov["status"].lower()
+                if ov_s in ("fit", "available", "a"): status = "a"
+                elif ov_s in ("doubtful", "d"): status = "d"
+                elif ov_s in ("injured", "i"): status = "i"
+                else: status = ov_s
+        xm_dict[eid] = xm
+        status_dict[eid] = status
+        try:
+            own_dict[eid] = float(el.get("selected_by_percent") or 0.0)
+        except (TypeError, ValueError):
+            own_dict[eid] = 0.0
+    return xm_dict, status_dict, own_dict
+
+
 def run_plan(team_id, free_transfers, horizon, max_hit_per_gw, gw, squad_override,
              time_limit=120, print_out=True, forecast_override=None,
-             chips_enabled=False, chips_used=None, chip_types=CO_OPT_CHIPS):
+             chips_enabled=False, chips_used=None, chip_types=CO_OPT_CHIPS,
+             no_sell_ids=()):
     """
     Run the multi-GW transfer-plan MILP and return a result dict with keys:
       bootstrap, next_gw, current_gw, forecast, fc_path, horizon_cols,
@@ -370,45 +419,8 @@ def run_plan(team_id, free_transfers, horizon, max_hit_per_gw, gw, squad_overrid
     baseline_base, baseline_capt = greedy_xi_from_squad(
         squad_ids, fc_map, horizon_cols)
 
-    # Load overrides for captain guardrails (Task 2)
-    overrides_path = os.path.join(_project_root(), "data", "overrides.json")
-    overrides = {}
-    if os.path.exists(overrides_path):
-        try:
-            with open(overrides_path, "r") as f:
-                overrides = json.load(f)
-        except Exception:
-            pass
-    overrides_lower = {k.lower(): v for k, v in overrides.items()}
-
-    # Build xM, status and ownership dicts
-    xm_dict = {}
-    status_dict = {}
-    own_dict = {}
-    for el in bootstrap["elements"]:
-        eid = el["id"]
-        name_lower = el["web_name"].lower()
-        status = el.get("status", "a")
-        chance = el.get("chance_of_playing_this_round")
-        if chance is None:
-            chance = 100 if status == 'a' else 0
-        xm = 90.0 * (chance / 100.0)
-
-        if name_lower in overrides_lower:
-            ov = overrides_lower[name_lower]
-            if "xM" in ov: xm = float(ov["xM"])
-            if "status" in ov:
-                ov_s = ov["status"].lower()
-                if ov_s in ("fit", "available", "a"): status = "a"
-                elif ov_s in ("doubtful", "d"): status = "d"
-                elif ov_s in ("injured", "i"): status = "i"
-                else: status = ov_s
-        xm_dict[eid] = xm
-        status_dict[eid] = status
-        try:
-            own_dict[eid] = float(el.get("selected_by_percent") or 0.0)
-        except (TypeError, ValueError):
-            own_dict[eid] = 0.0
+    # xM, status and ownership dicts (captain guardrails + stability weight)
+    xm_dict, status_dict, own_dict = build_guardrail_dicts(bootstrap)
 
     # Solve MILP
     if print_out:
@@ -423,7 +435,7 @@ def run_plan(team_id, free_transfers, horizon, max_hit_per_gw, gw, squad_overrid
         sell_price_by_id=sell_price_by_id, bank=bank,
         xM_dict=xm_dict, status_dict=status_dict, own_dict=own_dict,
         chips_enabled=chips_enabled, chip_types=effective_chips,
-        log_path=log_path)
+        log_path=log_path, no_sell_ids=no_sell_ids)
 
     result = {
         "bootstrap": bootstrap, "next_gw": next_gw, "current_gw": current_gw,
