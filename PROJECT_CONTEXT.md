@@ -4,7 +4,7 @@
 >
 > This file is an onboarding context document for AI coding agents. It describes the repository
 > `fpl-predictor` (remote: `https://github.com/Reinnn969/-fpl-prometheus.git`, product name
-> "🔮 FPL PROMETHEUS", branch `main`, 32 commits at time of writing).
+> "🔮 FPL PROMETHEUS", branch `main`, 34 commits at time of writing).
 >
 > Facts are stated from repository evidence. Anything derived rather than directly observed is
 > marked `Inferred:`. Anything that could not be determined from the repository is marked
@@ -387,7 +387,8 @@ training by construction. Talks to `https://fantasy.premierleague.com/api`. Usag
 ### `src/weekly_report.py` — primary orchestrator
 
 `main()` arguments: `--team-id` (default `8089312`), `--squad-override`, `--horizon` (default 4),
-`--gw`, `--free-transfers`. Verified sequence:
+`--gw`, `--free-transfers`, `--league-id` (default `1348874`), `--rivals-top-n` (default 100),
+`--rival-pages` (default 40), `--no-rivals`. Verified sequence:
 
 1. press-conference parser (best-effort, swallowed on failure)
 2. `load_bootstrap()` → `detect_next_gw`
@@ -404,6 +405,14 @@ training by construction. Talks to `https://fantasy.premierleague.com/api`. Usag
 12. `_check_fresh_predictions` → `_run_tidak(...)` → `write_export_json(...)`
 13. `copy_to_storage` → `_print_ringkasan` → `generate_weekly_dashboard` →
     `sync_gw_to_storage` → `copy_report_to_storage`
+14. `rival_tracker.run(...)` — the mini-league EO / template / differential section, printed
+    last. Best-effort: wrapped in `try/except`, so a standings outage cannot cost the report the
+    transfer plan printed above it. Skip entirely with `--no-rivals`.
+
+`_run_tidak` builds the chip summary list from `chip["avail"]`, not from raw `evals`: a burned
+chip whose evaluation still exists in `evals` would otherwise re-appear in the summary and the
+dashboard. `run_chip_planner` returning `None` (chips API down) degrades to the "no chip
+recommended" callout via `_chip_callout`'s `if not chip` guard.
 
 ### `src/optimizer_engine.py` — the only MILP constructor
 
@@ -733,7 +742,7 @@ python3 scripts/backup_zip.py
 
 | Module | Flags |
 |---|---|
-| `weekly_report.py` | `--team-id`, `--squad-override`, `--horizon`, `--gw`, `--free-transfers` |
+| `weekly_report.py` | `--team-id`, `--squad-override`, `--horizon`, `--gw`, `--free-transfers`, `--league-id`, `--rivals-top-n`, `--rival-pages`, `--no-rivals` |
 | `inference.py` | `--gw`, `--top`, `--models` |
 | `multi_gw_forecast.py` | `--gw`, `--horizon`, `--models`, `--top` |
 | `transfer_planner.py` | `--team-id`, `--free-transfers` (required), `--horizon`, `--target-gw`, `--chips`, `--time-limit`, `--max-hit-per-gw`, `--gw`, `--squad-override` |
@@ -753,7 +762,7 @@ python3 scripts/backup_zip.py
 
 ### Test inventory
 
-`tests/` holds **14 modules, 105 tests**, all passing at time of writing:
+`tests/` holds **14 modules, 108 tests**, all passing at time of writing:
 
 `test_backtest.py`, `test_captain_guardrails.py`, `test_chip_allocation.py`, `test_chips.py`,
 `test_congestion_factor.py`, `test_dgw_decay.py`, `test_feature_smoothing.py`, `test_menu_guards.py`,
@@ -771,11 +780,15 @@ linearisations are exact (TC adds exactly the captain's points, BB exactly the b
 per GW, each chip once per horizon, `chips_enabled=False` is bit-identical to no-arg, and
 unsupported chip types raise.
 
-`test_chip_allocation.py` (5 tests) pins the burned-chip fix in commit `7e3656b`: the API's chip
+`test_chip_allocation.py` (8 tests) pins the burned-chip fix in commit `7e3656b`: the API's chip
 names normalise to canonical ones (`freehit`→`free_hit`, **`3xc`→`triple_captain`**, `bboost`→
 `bench_boost`), a burned TC consumes the Period-1 allocation (real state: WC@3, FH@5, TC@7 →
 available = `['bench_boost']` only), an untouched chip type stays available, Period 2 refills all
-four chips, and `solve_milp` raises on an unsupported chip type.
+four chips, and `solve_milp` raises on an unsupported chip type. Three more (commit `99f9fa8`) pin
+the non-fatal rule: with the chips API raising, `run_chip_planner` returns `None` without ever
+calling the MILP, and `run_plan(chips_enabled=True)` still solves — with `chip_types=()`, never
+with a guessed `{}`, because "assume nothing burned" is the bug that re-offered the spent TC. A
+positive control asserts a reachable API still drops the burned TC.
 
 `test_rival_tracker.py` (14 tests) pins `rival_tracker.py`; every API call is mocked, so the suite
 never touches the network. Covers ownership/EO math (captain ×2), the template/differential
@@ -799,10 +812,10 @@ each other. Bridge them explicitly:
 ```bash
 env PYTHONPATH=/usr/local/lib/python3.12/dist-packages:/usr/lib/python3/dist-packages \
   ./venv/bin/python -m pytest tests/ -q -p no:warnings
-# → 105 passed
+# → 108 passed
 ```
 
-Verified result: `exit=0`, `105 passed in 23.39s`.
+Verified result: `exit=0`, `108 passed in 16.78s`.
 
 **Do not add `-I` to this command.** `-I` isolates the interpreter and defeats the `PYTHONPATH`
 bridge, producing `ModuleNotFoundError: No module named 'pandas'`. (`-I` is the right flag for
@@ -822,7 +835,7 @@ consequence of this checkout's split install.
 | Forecast freshness | `_check_fresh_predictions` in `weekly_report.py` | Prevents mixing stale prediction bases |
 | Single-GW vs multi-GW basis | `Basis-cek` print of `max \|single-GW − multi-GW\|` | Surfaces divergence between the two prediction paths |
 | MILP tolerance | `optimizer_engine.cbc_solver` with `DEFAULT_GAP_REL = 1e-4` | Construction elsewhere silently drops the tolerance |
-| Test suite | `pytest tests/` | 105 tests |
+| Test suite | `pytest tests/` | 108 tests |
 
 ### Gates that do NOT exist
 
@@ -1073,13 +1086,13 @@ the upcoming gameweek, the plan does not reflect them — wait for the deadline 
 | `PROJECT_GUIDE.md`: "39 columns" | **43** (counted from `data/processed/X_features.csv`) | Trust the code |
 | `PROJECT_GUIDE.md`: "no environment variables" | 4 env vars exist across 2 modules | Trust the code |
 | `PROJECT_GUIDE.md`: "no `.gitignore`", "38 tracked `.pyc`" | `.gitignore` exists; caches untracked (commit `9b8ae5e`) | Stale |
-| `PROJECT_GUIDE.md`: "pytest is not used" | pytest runs the suite; 105 tests pass | Stale |
+| `PROJECT_GUIDE.md`: "pytest is not used" | pytest runs the suite; 108 tests pass | Stale |
 | `PROJECT_KNOWLEDGE.md`: describes `src_bak_20261010_075742/` | Directory no longer exists | Stale |
 | `src/elos.py` docstring: validation is in `scripts/validate_elos.py` | Actual file is `scripts/calibrate_elos.py` | One-line doc fix |
 | `README.md` license badge: MIT | No `LICENSE` file found | `TODO: verify` |
 
 `PROJECT_GUIDE.md` states "Last updated: 2026-09-28" and "Commit at time of writing: `81abacc`";
-current HEAD is `9d9465f` (32 commits).
+current HEAD is `99f9fa8` (34 commits).
 
 ### Modeling limitations (documented by the authors)
 
@@ -1158,7 +1171,7 @@ Before changing anything:
       exist; `.gitignore` exists; pytest is used).
 - [ ] Run the test suite:
       `env PYTHONPATH=/usr/local/lib/python3.12/dist-packages:/usr/lib/python3/dist-packages ./venv/bin/python -m pytest tests/ -q -p no:warnings`
-      → expect `105 passed`. Never add `-I`.
+      → expect `108 passed`. Never add `-I`.
 - [ ] Run `python3 scripts/verify_feature_parity.py --fast` to confirm the current baseline.
 - [ ] Confirm the working tree already has modified files under `data/` (overrides, GW7 artifacts) —
       those are the owner's live data. **Do not revert or commit them unless asked.**
@@ -1226,7 +1239,7 @@ Read directly while producing this document:
 | `src/feature_engine.py` | Rolling/context/clip definitions, `UNSERVED_COLS`, leakage docstring, `build_features` |
 | `src/inference.py` | Serving feature contract, `FPL_API`, strength lookup, CLI flags |
 | `src/model.py` | Train/val/test seasons, `LEAKY_COLS` guard, no-shuffle policy |
-| `src/weekly_report.py` | Full orchestrator sequence, `main()` args, pre-flight, basis check |
+| `src/weekly_report.py` | Full orchestrator sequence (incl. step 14, the rival tracker), `main()` args, pre-flight, basis check, `chip_timing` gated on `chip["avail"]` |
 | `src/multi_gw_forecast.py` | Horizon argument, non-recursive design, top-N argument |
 | `src/optimizer_engine.py` | `DEFAULT_GAP_REL`, `cbc_solver`, `honest_status`, full MILP formulation, logging policy |
 | `src/transfer_planner.py` | FT rule, big-horizon constants, pool construction, baseline, overrides handling, CLI |
@@ -1252,13 +1265,13 @@ Read directly while producing this document:
 | `docs/superpowers/plans/2026-10-14-fpl-predictor-upgrade.md` | Origin of `transfer_velocity`, overrides, press parser |
 | `docs/superpowers/plans/2026-10-15-pillar-3-backtesting-framework.md` | Pillar 3 backtesting intent vs current `backtest.py` |
 | `.superpowers/sdd/progress.md`, `todos.md` | Scratch workspace markers (gitignored) |
-| `git log --oneline` | 32 commits; HEAD `9d9465f`; commit history context |
+| `git log --oneline` | 34 commits; HEAD `99f9fa8`; commit history context |
 | `.github/`, `Dockerfile`, `Makefile`, `pyproject.toml`, `setup.py` | Confirmed absent |
 
 Commands executed (read-only): `ls` over root/`src`/`scripts`/`tests`/`data`/`models`, `git log
 --oneline | wc -l`, `grep -rn "os.environ\|getenv" src/ scripts/`, `grep -n "add_argument"` across
 `src/*.py`, and the bridged pytest run
 `env PYTHONPATH=/usr/local/lib/python3.12/dist-packages:/usr/lib/python3/dist-packages ./venv/bin/python -m pytest tests/ -q -p no:warnings`
-→ `105 passed`.
+→ `108 passed`.
 
 No file other than `PROJECT_CONTEXT.md` was created or modified while producing this document.

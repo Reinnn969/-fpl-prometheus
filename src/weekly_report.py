@@ -684,13 +684,16 @@ def _run_tidak(next_gw, current_gw, team_id, horizon, ft, squad_override, bootst
     chip_timing = []
     if chip:
         ev = chip.get("evals", {})
-        # best per chip with its defining metric (matches chip_planner output)
-        spec = [("Bench Boost", ev.get("bench_best"), "bench_pts"),
-                ("Triple Captain", ev.get("tc_best"), "captain_pts"),
-                ("Free Hit", ev.get("fh_best"), "gain"),
-                ("Wildcard", ev.get("wc_best"), "gain")]
-        for n, b, metric in spec:
-            if b is None or pd.isna(b.get(metric)):
+        avail = set(chip.get("avail") or ())
+        # BURNED CHIPS MUST NOT APPEAR. print_summary already gates on `avail`,
+        # but this list read the evals unconditionally and so re-offered the
+        # spent TC/FH in the summary and the dashboard.
+        spec = [("Bench Boost", "bench_boost", ev.get("bench_best"), "bench_pts"),
+                ("Triple Captain", "triple_captain", ev.get("tc_best"), "captain_pts"),
+                ("Free Hit", "free_hit", ev.get("fh_best"), "gain"),
+                ("Wildcard", "wildcard", ev.get("wc_best"), "gain")]
+        for n, key, b, metric in spec:
+            if key not in avail or b is None or pd.isna(b.get(metric)):
                 chip_timing.append((n, None, None))
                 continue
             chip_timing.append((n, b["gw"], b[metric]))
@@ -1165,6 +1168,17 @@ def main():
     parser.add_argument("--free-transfers", type=int, default=None, metavar="N",
                         help="Number of free transfers available (non-interactive). "
                              "If not provided, will prompt interactively.")
+    parser.add_argument("--league-id", type=int, default=1348874,
+                        help="Mini-league id for the rival tracker "
+                             "(default 1348874 = Geromball Fantasy League).")
+    parser.add_argument("--rivals-top-n", type=int, default=100,
+                        help="How many top-of-table managers to sample for EO "
+                             "(default 100; ~0.7s per manager).")
+    parser.add_argument("--rival-pages", type=int, default=40,
+                        help="Standings pages to crawl to find our own rank "
+                             "(50 managers/page).")
+    parser.add_argument("--no-rivals", action="store_true",
+                        help="Skip the rival tracker section entirely.")
     args = parser.parse_args()
 
     print("=== WEEKLY REPORT (one-command FPL pipeline) ===\n")
@@ -1285,6 +1299,25 @@ def main():
     # Sync every freshly generated file into its storage folder
     sync_gw_to_storage(next_gw, processed_dir)  # predictions/top picks/dashboard
     copy_report_to_storage(html_path)           # weekly report
+
+    # 9. Mini-league rival tracker (EO / template / differentials) — the
+    #    ownership half of the tactics. Non-fatal: the league endpoints are
+    #    unauthenticated and flaky, and losing them must never cost us the
+    #    transfer plan printed above.
+    if not args.no_rivals:
+        print("\n" + "=" * 72)
+        print("## RIVAL TRACKER (mini-league) ##")
+        print(f"Sampling top-{args.rivals_top_n} managers "
+              f"(~{args.rivals_top_n * 0.7:.0f}s). Skip with --no-rivals.")
+        try:
+            import rival_tracker
+            rival_tracker.run(args.league_id, args.team_id,
+                              top_n=args.rivals_top_n, pages=args.rival_pages,
+                              gw=None,
+                              out_dir=os.path.join(_project_root(), "data",
+                                                   "experimental"))
+        except Exception as e:
+            print(f"⚠️  Rival tracker dilewati ({e}) — non-fatal.")
 
 
 if __name__ == "__main__":
