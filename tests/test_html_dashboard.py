@@ -142,3 +142,48 @@ def test_liga_differentials_intersect_with_my_squad(tmp_path):
                         "template": False, "differential": True, "n_managers": 50}])
     out = render_liga(None, 8089312, df, [{"element_id": 1, "name": "Mine"}])
     assert "Mine" in out and "Theirs" not in out
+
+
+def test_chip_state_distinguishes_burned_from_unadvised():
+    from html_dashboard import chip_state
+    hist = {"chips": [{"name": "3xc", "event": 7}]}
+    assert chip_state({"chip": "Triple Captain", "best_gw": None}, hist)[0] == "burned"
+    assert chip_state({"chip": "Free Hit", "best_gw": None}, hist)[0] == "unavailable"
+    assert chip_state({"chip": "Triple Captain", "best_gw": None}, None)[0] == "unknown"
+    assert chip_state({"chip": "Bench Boost", "best_gw": "gw9", "est_gain": 6.01}, hist)[0] == "hold"
+
+
+def test_pitch_takes_captain_from_plan_not_squad():
+    from html_dashboard import render_pitch
+    squad = [{"element_id": 1, "name": "Raya", "position": "GKP", "team": "ARS",
+              "price_m": 0.61, "captain": False, "squad_role": "starter",
+              "predicted_points_per_gw": {"gw8": 2.5}}]
+    out = render_pitch(squad, "Raya")
+    assert 'class="pcard cap"' in out and "Raya" in out
+
+
+def test_rencana_renders_transfer_rows_and_xp():
+    from html_dashboard import render_rencana
+    export = {"meta": {"next_gw": 8, "horizon": 1}, "squad": [], "squad_fixtures": [],
+              "transfer_plan": [{"gw": "gw8", "transfers_out": ["De Cuyper"],
+                                 "transfers_in": ["Bogle"], "hit_cost": 0,
+                                 "captain": "Haaland"}],
+              "chip_timing": [{"chip": "Bench Boost", "best_gw": "gw9", "est_gain": 6.01}]}
+    out = render_rencana(export, {"chips": []})
+    assert "De Cuyper" in out and "Bogle" in out and "Haaland" in out and "gw9" in out
+
+
+def test_pitch_escapes_bad_names():
+    from html_dashboard import render_pitch, render_bench
+    squad = [
+        {"element_id": 1, "name": 'A&"B"', "position": "GKP", "team": "ARS",
+         "price_m": 0.6, "squad_role": "starter",
+         "predicted_points_per_gw": {"gw8": 2.0}},
+        {"element_id": 2, "name": "Bench Guy", "position": "MID", "team": "MUN",
+         "price_m": 4.5, "squad_role": "bench",
+         "predicted_points_per_gw": {"gw8": 0.9}},
+    ]
+    pitch = render_pitch(squad, 'A&"B"')
+    assert "A&amp;&quot;B&quot;" in pitch and "<svg" in pitch
+    assert "Bench Guy" not in pitch
+    assert "Bench Guy" in render_bench(squad)

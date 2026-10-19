@@ -480,3 +480,199 @@ def render_liga(standings, team_id, rival_df, squad):
                    "Cache rival kosong.</p></div>")
 
     return "".join(out)
+
+
+# ---------------------------------------------------------------------------
+# Tab: Rencana
+# ---------------------------------------------------------------------------
+
+_POS_ORDER = {"GKP": 1, "DEF": 2, "MID": 3, "FWD": 4}
+
+
+def chip_state(chip_row, history):
+    """(kind, label) for one export chip_timing row.
+
+    best_gw=null collapses two different states — spent vs simply not advised.
+    The API history.chips (already fetched) tells them apart; without it we
+    never claim a chip was burned.
+    """
+    chip = chip_row.get("chip") or "?"
+    best = chip_row.get("best_gw")
+    gain = chip_row.get("est_gain")
+
+    if best:
+        label = f"⏸ Ditahan — {best}"
+        if gain is not None:
+            label += f" (+{float(gain):.2f} chip pts)"
+        return "hold", label
+
+    used = {CHIP_CODES.get((c or {}).get("name")) for c in ((history or {}).get("chips") or [])}
+    if history is not None and chip in used:
+        gws = [int(c["event"]) for c in (history.get("chips") or [])
+               if CHIP_CODES.get((c or {}).get("name")) == chip and c.get("event")]
+        return "burned", f"⛔ Sudah dipakai GW{min(gws)}" if gws else "⛔ Sudah dipakai"
+
+    if history is None:
+        return "unknown", "💤 Tidak disarankan periode ini"
+    return "unavailable", "💤 Tidak disarankan periode ini"
+
+
+def render_chip_cards(chip_timing, history):
+    cards = []
+    for row in chip_timing or []:
+        kind, label = chip_state(row, history)
+        cards.append(f'<div class="chipcard {kind}"><div class="t">{esc(row.get("chip"))}</div>'
+                     f'<div class="s">{esc(label)}</div></div>')
+    if not cards:
+        return ""
+    return '<div class="card"><h2>Saran Chip</h2><div class="chipgrid">' \
+           + "".join(cards) + "</div></div>"
+
+
+def render_transfer_table(transfer_plan):
+    if not transfer_plan:
+        return ('<div class="card"><h2>Rencana Transfer</h2>'
+                '<p class="muted">Tidak ada transfer yang direkomendasikan.</p></div>')
+    rows = "".join(
+        f"<tr><td>{esc((p.get('gw') or '').upper())}</td>"
+        f"<td>{esc(', '.join(p.get('transfers_out') or []) or '—')}</td>"
+        f"<td>{esc(', '.join(p.get('transfers_in') or []) or '—')}</td>"
+        f"<td class='n'>{int(p.get('hit_cost') or 0)}</td>"
+        f"<td>{esc(p.get('captain') or '—')} 🧢</td></tr>"
+        for p in transfer_plan)
+    return ('<div class="card"><h2>Rencana Transfer</h2><div class="table-wrap"><table>'
+            "<thead><tr><th>GW</th><th>Keluar</th><th>Masuk</th>"
+            f"<th class='n'>Hit</th><th>Captain</th></tr></thead><tbody>{rows}</tbody>"
+            "</table></div></div>")
+
+
+def _xP_for(p, gw_col):
+    try:
+        return float((p.get("predicted_points_per_gw") or {}).get(gw_col) or 0.0)
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def render_pitch(squad, captain=None, gw_col=None):
+    """LiveFPL-style pitch: green surface, one card per starter, GK at bottom."""
+    starters = [p for p in (squad or []) if p.get("squad_role") == "starter"]
+    if not starters:
+        return ""
+    gw_col = gw_col or next(iter(starters[0].get("predicted_points_per_gw") or {}), "")
+
+    # pitch coordinates: GK row at the bottom, then DEF, MID, FWD upward
+    def _ring(pos):
+        return sorted((p for p in starters if p.get("position") == pos),
+                      key=lambda p: p.get("element_id") or 0)
+
+    bands = [("FWD", _ring("FWD")), ("MID", _ring("MID")),
+             ("DEF", _ring("DEF")), ("GKP", _ring("GKP"))]
+    bands = [(lbl, ps) for lbl, ps in bands if ps]
+
+    W, H = 680, 100 + len(bands) * 110
+    box_w, box_h = 118, 58
+    g = []
+
+    for bi, (lbl, players) in enumerate(bands):
+        y = 40 + bi * 110
+        n = len(players)
+        for i, p in enumerate(players):
+            x = (W - n * box_w - (n - 1) * 10) / 2 + i * (box_w + 10)
+            name = esc(p.get("name") or "?")
+            team = esc(p.get("team") or "")
+            price = f"£{float(p.get('price_m') or 0):.1f}m"
+            xp = f"xP {_xP_for(p, gw_col):.2f}"
+            cap = ' class="pcard cap"' if captain and p.get("name") == captain else ""
+            badge = '<circle cx="12" cy="12" r="10" fill="#111" opacity=".85"/><text x="12" y="16.5" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">C</text>' if cap else ""
+            g.append(
+                f'<g{cap} transform="translate({x:.0f},{y})">'
+                f'<rect width="{box_w}" height="{box_h}" rx="9" fill="rgba(0,0,0,.45)" '
+                f'stroke="rgba(255,255,255,.25)"/>'
+                f'<text x="{box_w / 2}" y="21" text-anchor="middle" class="pcard-name" fill="#fff">{name}</text>'
+                f'<text x="{box_w / 2}" y="36" text-anchor="middle" class="pcard-meta" fill="#fff">{team} &middot; {price}</text>'
+                f'<text x="{box_w / 2}" y="50" text-anchor="middle" class="pcard-meta" fill="#bfe9c8">{xp}</text>'
+                f"{badge}</g>")
+
+    return (f'<div class="pitch"><svg viewBox="0 0 {W} {H}" role="img" '
+            f'aria-label="Starting XI">'
+            f'<defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1">'
+            f'<stop offset="0" stop-color="var(--pitch-a)"/>'
+            f'<stop offset="1" stop-color="var(--pitch-b)"/></linearGradient></defs>'
+            f'<rect width="{W}" height="{H}" fill="url(#pg)"/>'
+            # halfway line + centre circle, LiveFPL-style decoration
+            f'<line x1="0" y1="{H / 2}" x2="{W}" y2="{H / 2}" stroke="var(--pitch-line)" stroke-dasharray="4 6"/>'
+            f'<circle cx="{W / 2}" cy="{H / 2}" r="52" fill="none" stroke="var(--pitch-line)"/>'
+            + "".join(g) + "</svg></div>")
+
+
+def render_bench(squad):
+    bench = [p for p in (squad or []) if p.get("squad_role") == "bench"]
+    if not bench:
+        return ""
+    cards = "".join(
+        f'<div class="pcard benchcard"><div class="n">{esc(p.get("name") or "?")}</div>'
+        f'<div class="m">{esc(p.get("position") or "")} &middot; '
+        f'£{float(p.get("price_m") or 0):.1f}m</div></div>'
+        for p in bench)
+    return f'<div class="bench">{cards}</div>'
+
+
+def render_xp_bars(squad, gw_cols):
+    """Total xP of the starting XI per GW of the horizon, plain SVG bars."""
+    starters = [p for p in (squad or []) if p.get("squad_role") == "starter"]
+    totals = [sum(_xP_for(p, c) for p in starters) for c in gw_cols]
+    if not gw_cols or not any(totals):
+        return ""
+    W, H, pad = 680, 150, 34
+    bw = (W - 2 * pad) / len(totals) * 0.6
+    step = (W - 2 * pad) / len(totals)
+    peak = max(totals) or 1.0
+    bars = []
+    for i, (c, t) in enumerate(zip(gw_cols, totals)):
+        h = (H - 2 * pad) * t / peak
+        x = pad + i * step + (step - bw) / 2
+        bars.append(
+            f'<rect x="{x:.1f}" y="{H - pad - h:.1f}" width="{bw:.1f}" height="{h:.1f}" '
+            f'rx="5" fill="var(--accent)"/>'
+            f'<text x="{x + bw / 2:.1f}" y="{H - pad - h - 6:.1f}" text-anchor="middle" '
+            f'font-size="12" fill="var(--text)">{t:.1f}</text>'
+            f'<text x="{x + bw / 2:.1f}" y="{H - 12:.1f}" text-anchor="middle" '
+            f'font-size="12" fill="var(--muted)">{c.upper()}</text>')
+    return (f'<div class="card"><h2>Total xP Starting XI per GW</h2>'
+            f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="xP per gameweek">'
+            + "".join(bars) + "</svg></div>")
+
+
+def render_squad_table(squad, gw_cols):
+    rows = "".join(
+        f"<tr><td>{esc(p.get('name') or '?')}</td>"
+        f"<td>{esc(p.get('position') or '')}</td><td>{esc(p.get('team') or '')}</td>"
+        f"<td class='n'>£{float(p.get('price_m') or 0):.1f}m</td>"
+        f"<td class='n'>{float(p.get('ownership_pct') or 0):.1f}%</td>"
+        + "".join(f"<td class='n'>{_xP_for(p, c):.2f}</td>" for c in gw_cols)
+        + f"<td>{esc(p.get('squad_role') or '')}</td></tr>"
+        for p in squad or [])
+    cols = "".join(f"<th class='n'>{c.upper()}</th>" for c in gw_cols)
+    return ('<div class="card"><h2>Skuad Lengkap (15)</h2><div class="table-wrap"><table>'
+            "<thead><tr><th>Nama</th><th>Pos</th><th>Tim</th><th class='n'>Harga</th>"
+            f"<th class='n'>Own%</th>{cols}<th>Peran</th></tr></thead>"
+            f"<tbody>{rows}</tbody></table></div></div>")
+
+
+def render_rencana(export, history):
+    meta = export.get("meta") or {}
+    next_gw = int(meta.get("next_gw") or 0)
+    horizon = int(meta.get("horizon") or 1)
+    gw_cols = [f"gw{next_gw + i}" for i in range(horizon)]
+
+    squad = export.get("squad") or []
+    captain = next((p.get("captain") for p in (export.get("transfer_plan") or [])
+                    if p.get("captain")), None)
+
+    return (render_chip_cards(export.get("chip_timing"), history)
+            + render_transfer_table(export.get("transfer_plan"))
+            + '<div class="card"><h2>Starting XI</h2>'
+            + render_pitch(squad, captain, gw_cols[0] if gw_cols else None)
+            + render_bench(squad) + "</div>"
+            + render_xp_bars(squad, gw_cols)
+            + render_squad_table(squad, gw_cols))
