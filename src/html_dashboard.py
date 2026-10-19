@@ -383,3 +383,100 @@ def render_riwayat(history):
             '<canvas id="chart-rank" height="180"></canvas></div>'
             f'<div id="history-fallback">{render_history_table(history)}</div>'
             f"<script>{js}</script>")
+
+
+# ---------------------------------------------------------------------------
+# Tab: Liga
+# ---------------------------------------------------------------------------
+
+EXPERIMENTAL_DIR = os.path.join(os.path.dirname(__file__), "..",
+                                "data", "experimental")
+
+
+def load_rival_cache(experimental_dir=None):
+    """Newest rival_ownership_gw*.csv from rival_tracker.run(), or None."""
+    d = experimental_dir or EXPERIMENTAL_DIR
+    candidates = []
+    for p in glob.glob(os.path.join(d, "rival_ownership_gw*.csv")):
+        m = re.search(r"rival_ownership_gw(\d+)\.csv$", p)
+        if m:
+            candidates.append((int(m.group(1)), p))
+    if not candidates:
+        return None
+    try:
+        import pandas as pd
+        return pd.read_csv(max(candidates)[1])
+    except Exception:  # noqa: BLE001 — a corrupt cache must not kill the page
+        return None
+
+
+def render_liga(standings, team_id, rival_df, squad):
+    """Mini-league standings + rival template/differential from the cache."""
+    out = []
+
+    if standings:
+        league_name = ((standings.get("league") or {}).get("name")) or "Mini-league"
+        results = (standings.get("standings") or {}).get("results") or []
+        me = next((r for r in results if r.get("entry") == team_id), None)
+
+        head = f'<div class="card"><h2>{esc(league_name)}</h2>'
+        if me:
+            leader_total = max((r.get("total") or 0) for r in results) if results else 0
+            gap = leader_total - (me.get("total") or 0)
+            head += ('<div class="grid">'
+                     + _stat("Posisi", _num(me.get("rank")) or "—")
+                     + _stat("Total Poin", _num(me.get("total")) or "—")
+                     + _stat("Selisih dari Puncak", _num(gap) or "—")
+                     + "</div>")
+        else:
+            head += '<p class="muted">Tim lu tidak ada di halaman standings ini.</p>'
+
+        rows = "".join(
+            f"<tr><td>{_num(r.get('rank'))}</td>"
+            f"<td>{esc(r.get('entry_name') or '—')}</td>"
+            f"<td>{esc(r.get('player_name') or '—')}</td>"
+            f"<td class='n'>{_num(r.get('event_total')) or '—'}</td>"
+            f"<td class='n'>{_num(r.get('total')) or '—'}</td></tr>"
+            for r in results[:10])
+        head += ('<div class="table-wrap"><table><thead><tr><th>#</th><th>Tim</th>'
+                 "<th>Manajer</th><th class='n'>GW</th><th class='n'>Total</th>"
+                 f"</tr></thead><tbody>{rows}</tbody></table></div></div>")
+        out.append(head)
+    else:
+        out.append('<div class="card"><p class="muted">Data mini-league tidak '
+                   "tersedia (API FPL tidak terjangkau).</p></div>")
+
+    if rival_df is not None and len(rival_df):
+        tpl = rival_df[rival_df["template"] == True] if "template" in rival_df else rival_df.iloc[0:0]  # noqa: E712
+        my_ids = {p.get("element_id") for p in (squad or [])}
+        diff = (rival_df[(rival_df["differential"] == True)  # noqa: E712
+                         & (rival_df["element_id"].isin(my_ids))]
+                if "differential" in rival_df else rival_df.iloc[0:0])
+
+        def _rows(df):
+            return "".join(
+                f"<tr><td>{esc(r.get('name') or '?')}</td>"
+                f"<td class='n'>{_num(r.get('owned_by')) or '—'}</td>"
+                f"<td class='n'>{float(r.get('ownership_pct') or 0):.1f}%</td></tr>"
+                for _, r in df.sort_values("ownership_pct", ascending=False).iterrows())
+
+        n = _num(rival_df["n_managers"].iloc[0]) if "n_managers" in rival_df else "?"
+        out.append(
+            '<div class="card"><h2>Rival Tracker</h2>'
+            f'<p class="muted">Dari {esc(n)} manajer di mini-league.</p>'
+            '<h3 class="muted">Template lawan</h3><div class="table-wrap"><table>'
+            "<thead><tr><th>Pemain</th><th class='n'>Dimiliki</th>"
+            f"<th class='n'>%</th></tr></thead><tbody>{_rows(tpl)}</tbody></table></div>"
+            '<h3 class="muted">Differential lu</h3><div class="table-wrap"><table>'
+            "<thead><tr><th>Pemain</th><th class='n'>Dimiliki</th>"
+            f"<th class='n'>%</th></tr></thead><tbody>{_rows(diff) or '<tr><td colspan=3>—</td></tr>'}</tbody></table></div></div>")
+    elif rival_df is None:
+        out.append('<div class="card"><h2>Rival Tracker</h2><p class="muted">'
+                   "Cache rival belum ada. Jalankan <code>python -m "
+                   "src.rival_tracker</code> (atau <code>rival_tracker.run</code>) "
+                   "dulu untuk mengisi template &amp; differential.</p></div>")
+    else:
+        out.append('<div class="card"><h2>Rival Tracker</h2><p class="muted">'
+                   "Cache rival kosong.</p></div>")
+
+    return "".join(out)

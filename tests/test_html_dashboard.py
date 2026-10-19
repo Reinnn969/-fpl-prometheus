@@ -113,3 +113,32 @@ def test_riwayat_charts_defer_until_chartjs_is_loaded():
     out = render_riwayat(hist)
     assert "DOMContentLoaded" in out
     assert out.index("DOMContentLoaded") < out.index("new window.Chart")
+
+
+def test_liga_shows_my_rank_and_top10():
+    from html_dashboard import render_liga
+    standings = {"league": {"name": "Geromball"},
+                 "standings": {"results": [
+                     {"rank": i, "entry": 1000 + i, "entry_name": f"T{i}",
+                      "player_name": f"M{i}", "event_total": 50 + i, "total": 600 - i}
+                     for i in range(1, 12)]}}
+    out = render_liga(standings, 1005, None, [])
+    assert "Geromball" in out and "T5" in out
+    assert "T11" not in out          # top 10 only
+
+
+def test_liga_without_cache_says_run_rival_tracker():
+    from html_dashboard import render_liga
+    out = render_liga(None, 8089312, None, [])
+    assert "tidak tersedia" in out and "rival_tracker" in out
+
+
+def test_liga_differentials_intersect_with_my_squad(tmp_path):
+    import pandas as pd
+    from html_dashboard import render_liga
+    df = pd.DataFrame([{"element_id": 1, "name": "Mine", "ownership_pct": 4.0,
+                        "template": True, "differential": True, "n_managers": 50},
+                       {"element_id": 2, "name": "Theirs", "ownership_pct": 4.0,
+                        "template": False, "differential": True, "n_managers": 50}])
+    out = render_liga(None, 8089312, df, [{"element_id": 1, "name": "Mine"}])
+    assert "Mine" in out and "Theirs" not in out
