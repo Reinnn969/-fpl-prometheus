@@ -522,7 +522,7 @@ def chip_state(chip_row, history):
     gain = chip_row.get("est_gain")
 
     if best:
-        label = f"⏸ Ditahan — {best}"
+        label = f"⏸ Ditahan — {best.upper()}"
         if gain is not None:
             label += f" (+{float(gain):.2f} chip pts)"
         return "hold", label

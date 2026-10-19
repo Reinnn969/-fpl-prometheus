@@ -170,7 +170,7 @@ def test_rencana_renders_transfer_rows_and_xp():
                                  "captain": "Haaland"}],
               "chip_timing": [{"chip": "Bench Boost", "best_gw": "gw9", "est_gain": 6.01}]}
     out = render_rencana(export, {"chips": []})
-    assert "De Cuyper" in out and "Bogle" in out and "Haaland" in out and "gw9" in out
+    assert "De Cuyper" in out and "Bogle" in out and "Haaland" in out and "GW9" in out
 
 
 def test_pitch_escapes_bad_names():
@@ -268,3 +268,11 @@ def test_history_table_still_visible_when_chartjs_missing():
     out = render_riwayat({"current": [{"event": 1, "points": 44, "overall_rank": 900} ]})
     assert 'id="history-fallback"' in out
     assert "<table>" in out.split('id="history-fallback"')[1]
+
+
+def test_chip_hold_label_uses_uppercase_gw():
+    """The approved mockup renders 'GW9', matching the rest of the UI."""
+    from html_dashboard import chip_state
+    kind, label = chip_state({"chip": "Bench Boost", "best_gw": "gw9",
+                              "est_gain": 6.01}, {"chips": []})
+    assert "GW9" in label and "gw9" not in label
