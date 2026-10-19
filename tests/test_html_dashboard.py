@@ -54,3 +54,22 @@ def test_chart_js_inline_reads_local_asset(tmp_path):
 def test_chart_js_inline_empty_when_missing(tmp_path):
     from html_dashboard import chart_js_inline
     assert chart_js_inline(str(tmp_path / "absent.js")) == ""
+
+
+def test_shell_has_four_tabs_and_escapes_names():
+    from html_dashboard import render_shell
+    panels = {k: f"<p>{k}</p>" for k in ("akun", "liga", "riwayat", "rencana")}
+    html = render_shell('A & B <script>alert(1)</script>', "akun", panels, "", "")
+    for t in panels:
+        assert f'data-tab="{t}"' in html
+        assert f'id="panel-{t}"' in html
+    assert "A &amp; B &lt;script&gt;" in html
+    assert "<script>alert(1)</script>" not in html
+
+
+def test_shell_has_theme_toggle_and_media_query():
+    from html_dashboard import render_shell, DASH_CSS
+    html = render_shell("t", "akun", {"akun": ""}, DASH_CSS, "")
+    assert 'id="theme-toggle"' in html
+    assert ':root[data-theme="dark"]' in html
+    assert "prefers-color-scheme" in html
