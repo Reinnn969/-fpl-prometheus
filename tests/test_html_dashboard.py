@@ -41,3 +41,16 @@ def test_safe_fetch_returns_none_on_connection_error(monkeypatch):
 
     monkeypatch.setattr(hd, "fetch_json", boom)
     assert safe_fetch("https://example.invalid") is None
+
+
+def test_chart_js_inline_reads_local_asset(tmp_path):
+    from html_dashboard import chart_js_inline
+    p = tmp_path / "chart.umd.min.js"
+    p.write_text("window.Chart=function(){};")
+    out = chart_js_inline(str(p))
+    assert out.startswith("<script>") and "window.Chart" in out and out.endswith("</script>")
+
+
+def test_chart_js_inline_empty_when_missing(tmp_path):
+    from html_dashboard import chart_js_inline
+    assert chart_js_inline(str(tmp_path / "absent.js")) == ""

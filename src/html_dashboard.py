@@ -56,3 +56,19 @@ def safe_fetch(url):
     except Exception as e:  # noqa: BLE001 — any failure must degrade, not crash
         print(f"  ⚠️  {url}: {e}", file=sys.stderr)
         return None
+
+
+def chart_js_inline(path=CHARTJS_LOCAL):
+    """Inline the vendored Chart.js build, or "" when unavailable.
+
+    Vendoring happens at build time (download once into src/assets/); this
+    never fetches from the network, so the generated page stays offline-safe.
+    """
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            src = f.read()
+    except OSError:
+        return ""
+    if not src.strip():
+        return ""
+    return "<script>" + src + "</script>"
