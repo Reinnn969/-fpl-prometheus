@@ -16,7 +16,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
 
-from utils import fetch_json  # noqa: E402
+from utils import fetch_json, FPL_API  # noqa: E402
 from dashboard_style import DASHBOARD_CSS  # noqa: E402
 
 PROCESSED_DIR = os.path.join(os.path.dirname(__file__), "..", "data", "processed")
@@ -410,26 +410,47 @@ def load_rival_cache(experimental_dir=None):
         return None
 
 
-def render_liga(standings, team_id, rival_df, squad):
-    """Mini-league standings + rival template/differential from the cache."""
+def render_liga(standings, team_id, rival_df, squad, entry=None, league_id=None):
+    """Mini-league standings + rival template/differential from the cache.
+
+    The standings endpoint returns ONE page (50 rows). A league larger than
+    that may not contain the manager at all, so the personal rank falls back
+    to entry["leagues"]["classic"][..]["entry_rank"] — already fetched, no
+    paging.
+    """
     out = []
 
     if standings:
         league_name = ((standings.get("league") or {}).get("name")) or "Mini-league"
         results = (standings.get("standings") or {}).get("results") or []
         me = next((r for r in results if r.get("entry") == team_id), None)
+        league_meta = None
+        for c in ((entry or {}).get("leagues") or {}).get("classic") or []:
+            if league_id is None or c.get("id") == league_id:
+                league_meta = c
+                break
 
         head = f'<div class="card"><h2>{esc(league_name)}</h2>'
-        if me:
+        my_rank = (me or {}).get("rank") or (league_meta or {}).get("entry_rank")
+        my_total = ((me or {}).get("total") or (league_meta or {}).get("total")
+                    or (entry or {}).get("summary_overall_points"))
+        prev_rank = (league_meta or {}).get("entry_last_rank")
+
+        if my_rank:
             leader_total = max((r.get("total") or 0) for r in results) if results else 0
-            gap = leader_total - (me.get("total") or 0)
+            gap = (leader_total - my_total) if my_total is not None else None
+            delta = (prev_rank - my_rank) if prev_rank else None
             head += ('<div class="grid">'
-                     + _stat("Posisi", _num(me.get("rank")) or "—")
-                     + _stat("Total Poin", _num(me.get("total")) or "—")
+                     + _stat("Posisi", _num(my_rank) or "—")
+                     + _stat("Total Poin", _num(my_total) or "—")
                      + _stat("Selisih dari Puncak", _num(gap) or "—")
+                     + _stat("Rank Sebelumnya", _num(prev_rank) or "—")
+                     + _stat("Perubahan", ("▲ " if delta and delta > 0 else
+                                           "▼ " if delta and delta < 0 else "—")
+                             + (_num(abs(delta)) if delta else ""))
                      + "</div>")
         else:
-            head += '<p class="muted">Tim lu tidak ada di halaman standings ini.</p>'
+            head += '<p class="muted">Posisi tim lu tidak tersedia.</p>'
 
         rows = "".join(
             f"<tr><td>{_num(r.get('rank'))}</td>"
@@ -676,3 +697,73 @@ def render_rencana(export, history):
             + render_bench(squad) + "</div>"
             + render_xp_bars(squad, gw_cols)
             + render_squad_table(squad, gw_cols))
+
+
+# ---------------------------------------------------------------------------
+# Entry point
+# ---------------------------------------------------------------------------
+
+def build_dashboard(export_path, gw=None, team_id=None, league_id=LEAGUE_ID_DEFAULT,
+                    out_path=None):
+    """Assemble every tab and write one self-contained HTML file."""
+    export = load_export(export_path, gw)
+    meta = export.get("meta") or {}
+    next_gw = int(meta.get("next_gw") or gw or 0)
+    team_id = int(team_id or meta.get("team_id") or 0)
+
+    entry = safe_fetch(f"{FPL_API}/entry/{team_id}/") if team_id else None
+    history = safe_fetch(f"{FPL_API}/entry/{team_id}/history/") if team_id else None
+    standings = (safe_fetch(f"{FPL_API}/leagues-classic/{league_id}/standings/")
+                 if league_id else None)
+    rival_df = load_rival_cache(EXPERIMENTAL_DIR)
+
+    squad = export.get("squad") or []
+    panels = {
+        "akun": render_akun(entry, export),
+        "liga": render_liga(standings, team_id, rival_df, squad,
+                            entry=entry, league_id=league_id),
+        "riwayat": render_riwayat(history),
+        "rencana": render_rencana(export, history),
+    }
+
+    title = (entry or {}).get("name") or f"FPL Dashboard — GW{next_gw}"
+    html_out = render_shell(f"{title} · GW{next_gw}", "akun", panels,
+                            DASH_CSS, chart_js_inline())
+
+    out_path = out_path or os.path.join(PROCESSED_DIR, f"dashboard_gw{next_gw}.html")
+    with open(out_path, "w", encoding="utf-8") as f:
+        f.write(html_out)
+    print(f"Dashboard: {out_path}")
+    return out_path
+
+
+def main(argv=None):
+    import argparse
+
+    p = argparse.ArgumentParser(description="Offline single-file FPL dashboard.")
+    p.add_argument("--export", default=None, help="path to fpl_export_gw{N}.json")
+    p.add_argument("--gw", type=int, default=None, help="gameweek of the export")
+    p.add_argument("--team-id", type=int, default=None)
+    p.add_argument("--league-id", type=int, default=LEAGUE_ID_DEFAULT)
+    p.add_argument("--out", default=None)
+    p.add_argument("--open", action="store_true", help="buka hasilnya di browser")
+    args = p.parse_args(argv)
+
+    try:
+        out = build_dashboard(args.export, args.gw, args.team_id,
+                              args.league_id, args.out)
+    except FileNotFoundError as e:
+        print(f"ERROR: {e}", file=sys.stderr)
+        return 2
+
+    if args.open:
+        try:
+            import subprocess
+            subprocess.run(["xdg-open", out], check=False)
+        except Exception:  # noqa: BLE001 — opening is a convenience, never fatal
+            pass
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

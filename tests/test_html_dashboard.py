@@ -187,3 +187,84 @@ def test_pitch_escapes_bad_names():
     assert "A&amp;&quot;B&quot;" in pitch and "<svg" in pitch
     assert "Bench Guy" not in pitch
     assert "Bench Guy" in render_bench(squad)
+
+
+def test_build_dashboard_end_to_end(tmp_path, monkeypatch):
+    import json, html_dashboard as hd
+    export = {"meta": {"next_gw": 8, "horizon": 1, "team_id": 1, "free_transfers": 1},
+              "squad": [{"element_id": 1, "name": "A & B", "position": "GKP",
+                         "team": "ARS", "price_m": 0.5, "ownership_pct": 1.0,
+                         "squad_role": "starter", "captain": False,
+                         "predicted_points_per_gw": {"gw8": 1.0}}],
+              "squad_fixtures": [], "transfer_plan": [],
+              "chip_timing": [{"chip": "Free Hit", "best_gw": None, "est_gain": None}],
+              "all_players": []}
+    p = tmp_path / "fpl_export_gw8.json"
+    p.write_text(json.dumps(export))
+    monkeypatch.setattr(hd, "safe_fetch", lambda url: None)
+    monkeypatch.setattr(hd, "load_rival_cache", lambda d: None)
+    out = hd.build_dashboard(str(p), out_path=str(tmp_path / "dash.html"))
+    text = open(out, encoding="utf-8").read()
+    assert "A &amp; B" in text and "<!doctype html>" in text
+    for t in ("akun", "liga", "riwayat", "rencana"):
+        assert f'id="panel-{t}"' in text
+
+
+def test_cli_exit_code_on_missing_export(tmp_path, capsys):
+    import html_dashboard as hd
+    rc = hd.main(["--export", str(tmp_path / "missing.json")])
+    assert rc == 2 and "missing.json" in capsys.readouterr().err
+
+
+def test_liga_my_rank_comes_from_entry_leagues_when_not_on_page():
+    """A league with >50 teams only returns page 1 from the standings call.
+    /entry/{id}/ already carries my league rank, so no paging is needed."""
+    from html_dashboard import render_liga
+    entry = {"leagues": {"classic": [
+        {"id": 1348874, "name": "Geromball", "entry_rank": 702, "entry_last_rank": 1171}]}}
+    standings = {"league": {"name": "Geromball"},
+                 "standings": {"results": [
+                     {"rank": i, "entry": 1000 + i, "entry_name": f"T{i}",
+                      "player_name": f"M{i}", "event_total": 50, "total": 600 - i}
+                     for i in range(1, 11)]}}
+    out = render_liga(standings, 8089312, None, [], entry=entry, league_id=1348874)
+    assert "702" in out and "1.171" in out
+
+
+def test_liga_total_falls_back_to_summary_points():
+    """league entry_rank carries no `total`; the account summary does."""
+    from html_dashboard import render_liga
+    entry = {"summary_overall_points": 475,
+             "leagues": {"classic": [{"id": 1348874, "entry_rank": 702,
+                                      "entry_last_rank": 1171}]}}
+    standings = {"league": {"name": "G"}, "standings": {"results": [
+        {"rank": 1, "entry": 1, "entry_name": "L", "player_name": "L",
+         "event_total": 82, "total": 568}]}}
+    out = render_liga(standings, 8089312, None, [], entry=entry, league_id=1348874)
+    assert "475" in out and "93" in out   # 568 - 475 gap
+
+
+def test_dashboard_has_no_cdn_reference(tmp_path, monkeypatch):
+    """Offline requirement: the page must never point at a CDN."""
+    import json, html_dashboard as hd
+    export = {"meta": {"next_gw": 8, "horizon": 1, "team_id": 1, "free_transfers": 1},
+              "squad": [], "squad_fixtures": [], "transfer_plan": [], "chip_timing": [],
+              "all_players": []}
+    p = tmp_path / "e.json"
+    p.write_text(json.dumps(export))
+    monkeypatch.setattr(hd, "safe_fetch", lambda url: None)
+    monkeypatch.setattr(hd, "load_rival_cache", lambda d: None)
+    text = open(hd.build_dashboard(str(p), out_path=str(tmp_path / "d.html")),
+                encoding="utf-8").read()
+    assert "cdn.jsdelivr.net" not in text and "cdnjs.cloudflare.com" not in text
+    assert "<script src=" not in text          # no external script tag
+    assert "window.Chart" in text              # bundled build is present
+
+
+def test_history_table_still_visible_when_chartjs_missing():
+    """If Chart.js is absent, the fallback table is the only view — it must
+    exist in the markup, not be built by JS."""
+    from html_dashboard import render_riwayat
+    out = render_riwayat({"current": [{"event": 1, "points": 44, "overall_rank": 900} ]})
+    assert 'id="history-fallback"' in out
+    assert "<table>" in out.split('id="history-fallback"')[1]
