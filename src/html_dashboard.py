@@ -58,8 +58,13 @@ def load_export(path=None, gw=None):
         raise FileNotFoundError(
             f"{path} tidak ada. Jalankan `python src/weekly_report.py` dulu "
             "untuk membuat export plan terbaru.")
-    with open(path, "r", encoding="utf-8") as f:
-        return json.load(f)
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except json.JSONDecodeError as e:
+        raise FileNotFoundError(
+            f"{path} tidak bisa dibaca ({e}). Jalankan `python src/weekly_report.py` "
+            "dulu untuk membuat export plan terbaru.") from e
 
 
 def safe_fetch(url):
@@ -216,8 +221,18 @@ def render_shell(title, active, panels, css="", chart_js=""):
   try { saved = localStorage.getItem('fpl-theme'); } catch (e) {}
   if (saved) root.setAttribute('data-theme', saved);
 
+  // With no stored choice the page follows the OS, so `data-theme` is unset.
+  // Resolve the current theme from matchMedia or the first click does nothing
+  // on a dark-preference device.
+  function currentTheme() {
+    var attr = root.getAttribute('data-theme');
+    if (attr) { return attr; }
+    return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
+      ? 'dark' : 'light';
+  }
+
   document.getElementById('theme-toggle').addEventListener('click', function () {
-    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    var next = currentTheme() === 'dark' ? 'light' : 'dark';
     root.setAttribute('data-theme', next);
     try { localStorage.setItem('fpl-theme', next); } catch (e) {}
   });
@@ -294,7 +309,7 @@ def render_akun(entry, export):
     bank = _price_m(entry.get("last_deadline_bank"))
     manager = " ".join(x for x in (entry.get("player_first_name"),
                                    entry.get("player_last_name")) if x)
-    title = entry.get("name") or "—"
+    title = esc(entry.get("name") or "—")
     if manager:
         title += f' <span class="muted">({esc(manager)})</span>'
 
@@ -731,6 +746,7 @@ def build_dashboard(export_path, gw=None, team_id=None, league_id=LEAGUE_ID_DEFA
                             DASH_CSS, chart_js_inline())
 
     out_path = out_path or os.path.join(PROCESSED_DIR, f"dashboard_gw{next_gw}.html")
+    os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
     with open(out_path, "w", encoding="utf-8") as f:
         f.write(html_out)
     print(f"Dashboard: {out_path}")

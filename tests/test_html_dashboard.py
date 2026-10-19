@@ -276,3 +276,32 @@ def test_chip_hold_label_uses_uppercase_gw():
     kind, label = chip_state({"chip": "Bench Boost", "best_gw": "gw9",
                               "est_gain": 6.01}, {"chips": []})
     assert "GW9" in label and "gw9" not in label
+
+
+def test_akun_escapes_team_name():
+    """Team name is user-controlled API data; it must not emit live markup."""
+    from html_dashboard import render_akun
+    entry = {"name": "<img src=x onerror=alert(1)>",
+             "summary_overall_rank": 1, "summary_overall_points": 1}
+    out = render_akun(entry, {"meta": {"free_transfers": 1}})
+    assert "<img src=x" not in out
+    assert "&lt;img src=x" in out
+
+
+def test_load_export_corrupt_json_names_the_path(tmp_path):
+    """Review Focus #1: a bad file must produce the actionable message, not a
+    JSONDecodeError traceback out of main()."""
+    p = tmp_path / "fpl_export_gw9.json"
+    p.write_text("{ truncated")
+    with pytest.raises(FileNotFoundError) as e:
+        load_export(str(p), None)
+    assert "fpl_export_gw9.json" in str(e.value)
+    assert "weekly_report" in str(e.value)
+
+
+def test_theme_toggle_honours_system_preference():
+    """First click must work when data-theme was never set: the current theme
+    has to come from matchMedia, not from the (absent) attribute."""
+    from html_dashboard import render_shell
+    html = render_shell("t", "akun", {"akun": ""}, "", "")
+    assert "matchMedia" in html

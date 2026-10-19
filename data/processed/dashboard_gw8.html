@@ -367,8 +367,18 @@ tbody tr:nth-child(even) { background: var(--card-2); }
   try { saved = localStorage.getItem('fpl-theme'); } catch (e) {}
   if (saved) root.setAttribute('data-theme', saved);
 
+  // With no stored choice the page follows the OS, so `data-theme` is unset.
+  // Resolve the current theme from matchMedia or the first click does nothing
+  // on a dark-preference device.
+  function currentTheme() {
+    var attr = root.getAttribute('data-theme');
+    if (attr) { return attr; }
+    return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
+      ? 'dark' : 'light';
+  }
+
   document.getElementById('theme-toggle').addEventListener('click', function () {
-    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    var next = currentTheme() === 'dark' ? 'light' : 'dark';
     root.setAttribute('data-theme', next);
     try { localStorage.setItem('fpl-theme', next); } catch (e) {}
   });
