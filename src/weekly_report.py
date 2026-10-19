@@ -1168,6 +1168,32 @@ def write_export_json(branch, out, fc_df, fixtures_raw, bootstrap,
 # Main
 # ---------------------------------------------------------------------------
 
+def _build_dashboard_hook(export_path, team_id=None, league_id=None):
+    """Generate data/processed/dashboard_gwN.html from the export just written.
+
+    Imported lazily so an offline run that passes --no-dashboard never pays
+    for loading the module (or its vendored Chart.js read).
+    """
+    import html_dashboard
+    return html_dashboard.build_dashboard(export_path, team_id=team_id,
+                                          league_id=league_id)
+
+
+def maybe_build_dashboard(export_path, no_dashboard=False, team_id=None,
+                          league_id=None, build=None):
+    """Non-fatal: the transfer plan is already printed and exported, so a
+    dashboard failure must never abort the report. Returns the path or None."""
+    if no_dashboard:
+        return None
+    build = build or _build_dashboard_hook
+    try:
+        return build(export_path, team_id=team_id, league_id=league_id)
+    except Exception as e:  # noqa: BLE001 — advisory output only
+        print(f"⚠️  Dashboard HTML dilewati ({e}) — non-fatal. "
+              "Pakai --no-dashboard untuk melewati secara eksplisit.")
+        return None
+
+
 def main():
     parser = argparse.ArgumentParser(description="One-command weekly FPL report.")
     parser.add_argument("--team-id", type=int, default=8089312)
@@ -1175,7 +1201,8 @@ def main():
                         help="Use a manual squad JSON instead of the FPL API.")
     parser.add_argument("--horizon", type=int, default=4,
                         help="Gameweeks ahead used by transfer/chip/freehit (default 4).")
-    parser.add_argument("--gw", type=int, default=None, metavar="N",
+    parser.add_argument("--target-gw", "--gw", dest="gw", type=int, default=None,
+                        metavar="N",
                         help="Force next_gw instead of auto-detecting from the "
                              "API (useful for re-reporting a locked GW, e.g. "
                              "--gw 4 replays the GW4 dashboard with "
@@ -1192,6 +1219,9 @@ def main():
     parser.add_argument("--rival-pages", type=int, default=40,
                         help="Standings pages to crawl to find our own rank "
                              "(50 managers/page).")
+    parser.add_argument("--no-dashboard", action="store_true",
+                        help="Skip the offline HTML dashboard (terminal only). "
+                             "Default: dashboard ON.")
     parser.add_argument("--no-rivals", action="store_true",
                         help="Skip the rival tracker section entirely.")
     parser.add_argument("--hold", action="append", default=[], metavar="NAME",
@@ -1312,6 +1342,15 @@ def main():
                                     next_gw, args.horizon, args.team_id, ft,
                                     processed_dir)
     copy_to_storage(export_path)  # JSON export ke folder json/
+
+    # 7c. Offline dashboard, generated from the export just written (never a
+    #     re-solve). Non-fatal: a failed fetch must not cost the report.
+    dash_path = maybe_build_dashboard(export_path,
+                                      no_dashboard=args.no_dashboard,
+                                      team_id=args.team_id,
+                                      league_id=args.league_id)
+    if dash_path:
+        copy_to_storage(dash_path)
 
     # 8. Terminal ringkasan + HTML
     _print_ringkasan(next_gw, current_gw, out, branch)
