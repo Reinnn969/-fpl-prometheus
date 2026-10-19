@@ -1,4 +1,18 @@
 {
-  "szoboszlai": {"xM": 0, "status": "injured"},
-  "haaland": {"xM": 90, "status": "fit"}
+  "szoboszlai": {
+    "xM": 0,
+    "status": "injured"
+  },
+  "haaland": {
+    "xM": 90,
+    "status": "fit"
+  },
+  "ajer": {
+    "xM": 0,
+    "status": "benched"
+  },
+  "de cuyper": {
+    "xM": 90,
+    "status": "fit"
+  }
 }

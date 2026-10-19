@@ -1,0 +1,355 @@
+<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'><title>FPL Weekly Report GW8</title><style>
+:root {
+  color-scheme: light dark;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --radius: 14px;
+
+  /* light (default) */
+  --bg: #eef1f5;
+  --card: #ffffff;
+  --card-2: #f7f9fb;
+  --text: #1a1a1a;
+  --muted: #5f6b7a;
+  --border: #dbe0e6;
+  --head-bg: #eceff3;
+  --strip: #f4f6f9;
+  --input-bg: #ffffff;
+
+  --accent: #2e7d32;
+  --accent-text: #ffffff;
+  --accent-soft: #e4f0e5;
+  --danger: #c0392b;
+  --danger-text: #ffffff;
+  --danger-soft: #fbeae9;
+  --warn: #e65100;
+  --warn-soft: #fff3e0;
+
+  --cap: #1565c0;
+  --vc: #c2410c;
+
+  --gk: #1565c0;
+  --def: #2e7d32;
+  --mid: #c2410c;
+  --fwd: #c62828;
+  --setp: #455a64;
+  --risk: #c0392b;
+  --pill-text: #ffffff;
+
+  --home-bg: #d7ecd7;
+  --home-text: #1f5c2a;
+  --away-bg: #f7d9d6;
+  --away-text: #8e3a30;
+
+  --pitch-a: #2f8f5b;
+  --pitch-b: #2a8555;
+  --pitch-line: rgba(255, 255, 255, .55);
+  --pbox-bg: #ffffff;
+  --pbox-border: #c9d3dc;
+  --pbox-pts: #0b6e4f;
+
+  --bar-before: #b6c2cc;
+  --bar-after: #2e7d32;
+  --shadow: 0 1px 3px rgba(20, 30, 40, .10);
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #eef1f5; --card: #ffffff; --card-2: #f7f9fb;
+    --text: #1a1a1a; --muted: #5f6b7a; --border: #dbe0e6;
+    --head-bg: #eceff3; --strip: #f4f6f9; --input-bg: #ffffff;
+    --accent: #2e7d32; --accent-text: #ffffff; --accent-soft: #e4f0e5;
+    --danger: #c0392b; --danger-text: #ffffff; --danger-soft: #fbeae9;
+    --warn: #e65100; --warn-soft: #fff3e0;
+    --cap: #1565c0; --vc: #c2410c;
+    --gk: #1565c0; --def: #2e7d32; --mid: #c2410c; --fwd: #c62828;
+    --setp: #455a64; --risk: #c0392b; --pill-text: #ffffff;
+    --home-bg: #d7ecd7; --home-text: #1f5c2a;
+    --away-bg: #f7d9d6; --away-text: #8e3a30;
+    --pitch-a: #2f8f5b; --pitch-b: #2a8555;
+    --pitch-line: rgba(255, 255, 255, .55);
+    --pbox-bg: #ffffff; --pbox-border: #c9d3dc; --pbox-pts: #0b6e4f;
+    --bar-before: #b6c2cc; --bar-after: #2e7d32;
+    --shadow: 0 1px 3px rgba(20, 30, 40, .10);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14171c;
+    --card: #20242b;
+    --card-2: #262b33;
+    --text: #e8ecf1;
+    --muted: #9aa7b6;
+    --border: #333a44;
+    --head-bg: #2c323b;
+    --strip: #242930;
+    --input-bg: #20242b;
+
+    --accent: #7fce84;
+    --accent-text: #0d1f0e;
+    --accent-soft: #203324;
+    --danger: #ff8f85;
+    --danger-text: #2a0f0d;
+    --danger-soft: #3a211f;
+    --warn: #ffb35c;
+    --warn-soft: #3a2c1c;
+
+    --cap: #8fc8ff;
+    --vc: #ffb35c;
+
+    --gk: #8fc8ff;
+    --def: #a4d9a7;
+    --mid: #ffb35c;
+    --fwd: #ff9b95;
+    --setp: #9fb2c2;
+    --risk: #ff8f85;
+    --pill-text: #0d1117;
+
+    --home-bg: #214b28; --home-text: #a4d9a7;
+    --away-bg: #52231f; --away-text: #ffb0ab;
+
+    --pitch-a: #20583c; --pitch-b: #1c4f36;
+    --pitch-line: rgba(255, 255, 255, .45);
+    --pbox-bg: #2c333d; --pbox-border: #414b58; --pbox-pts: #8ee3b4;
+
+    --bar-before: #4c5a68; --bar-after: #7fce84;
+    --shadow: 0 2px 6px rgba(0, 0, 0, .45);
+  }
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  padding: 14px;
+  font-size: 16px;
+  line-height: 1.45;
+}
+header h1 { margin: 0 0 6px 0; font-size: 24px; letter-spacing: -.3px; }
+header .sub { color: var(--muted); font-size: 14px; margin-bottom: 18px; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+.card h2 { font-size: 17px; margin: 0 0 12px 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.card h2 .tag {
+  font-size: 12px; font-weight: 600; color: var(--muted);
+  background: var(--card-2); border: 1px solid var(--border);
+  padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+}
+
+.metric { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.metric .stat {
+  background: var(--card-2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 8px 12px; font-size: 13px; color: var(--muted);
+}
+.metric .stat b { color: var(--text); font-size: 15px; }
+
+.chip-callout {
+  border-radius: var(--radius); padding: 14px 16px; margin-bottom: 16px;
+  font-size: 16px; font-weight: 700; line-height: 1.4;
+  border: 1px solid var(--border); box-shadow: var(--shadow);
+}
+.chip-callout.recommend { background: var(--accent-soft); border-color: var(--accent); }
+.chip-callout.next { background: var(--warn-soft); border-color: var(--warn); }
+.chip-callout .sub { display: block; font-weight: 400; font-size: 13px; margin-top: 4px; color: var(--muted); }
+
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th {
+  background: var(--head-bg); text-align: left; padding: 9px 10px;
+  font-size: 13px; color: var(--muted); white-space: nowrap; position: sticky; top: 0;
+}
+td { padding: 9px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+tr:nth-child(even) td { background: var(--strip); }
+td.num, th.num { text-align: right; }
+
+.pill {
+  display: inline-block; padding: 2px 9px; border-radius: 999px;
+  font-size: 12px; font-weight: 800; color: var(--pill-text); white-space: nowrap;
+}
+.pill.GK { background: var(--gk); }
+.pill.DEF { background: var(--def); }
+.pill.MID { background: var(--mid); }
+.pill.FWD { background: var(--fwd); }
+.pill.H { background: var(--home-bg); color: var(--home-text); }
+.pill.A { background: var(--away-bg); color: var(--away-text); }
+.pill.setp { background: var(--setp); }
+.pill.risk { background: var(--risk); }
+.pill.tier {
+  background: var(--card-2); border: 1px solid var(--border);
+  color: var(--muted); font-weight: 700; font-size: 10px;
+}
+
+.badge-c {
+  display: inline-block; min-width: 20px; text-align: center;
+  background: var(--cap); color: var(--pill-text); border-radius: 6px;
+  padding: 1px 5px; font-size: 11px; font-weight: 800;
+}
+.badge-vc { background: var(--vc); }
+
+ul { margin: 6px 0; padding-left: 20px; }
+li { margin: 4px 0; }
+code { background: var(--card-2); border: 1px solid var(--border); padding: 1px 6px; border-radius: 5px; font-size: 13px; }
+
+.grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+
+.pitch-wrap { display: block; width: 100%; overflow-x: auto; }
+.pitch { width: 100%; height: auto; display: block; }
+.pbench { display: flex; flex-wrap: wrap; gap: 10px; }
+.bcard {
+  background: var(--card-2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 7px 11px; font-size: 13px;
+  display: flex; gap: 8px; align-items: center;
+}
+.bcard .pts { font-weight: 800; color: var(--pbox-pts); }
+.bench-head {
+  font-size: 12px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase;
+  color: var(--muted); margin: 14px 0 8px 0;
+}
+
+.bars { margin-top: 12px; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 8px; font-size: 12px; color: var(--muted); }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -2px; }
+svg text { font-family: var(--font); }
+</style></head><body><section class="card chip-callout next">Tidak ada chip yang direkomendasikan untuk GW ini. Chip terbaik berikutnya: Bench Boost di GW9 (+6.01 poin).<span class="sub">Evaluasi chip otomatis — detail chip timing di bawah.</span></section><header><h1>FPL Weekly Report — Gameweek 8</h1><div class='sub'>Team 8089312 &middot; chip: <b>tidak</b> &middot; Generated offline from local model</div></header><section class='card'><h2>Ringkasan Squad</h2><div class="metric"><div class="stat">Rating <b>82/100</b></div><div class="stat">XI pts (captain ×2) <b>46.38</b></div><div class="stat">Squad value <b>100.5m</b></div></div><div class="pitch-wrap"><svg class="pitch" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 506" role="img" aria-label="Starting XI 1-3-4-3">
+<rect width="680" height="506" fill="var(--pitch-a)"/>
+<rect x="0" y="0" width="680" height="34" fill="var(--pitch-b)"/>
+<rect x="0" y="68" width="680" height="34" fill="var(--pitch-b)"/>
+<rect x="0" y="136" width="680" height="34" fill="var(--pitch-b)"/>
+<rect x="0" y="204" width="680" height="34" fill="var(--pitch-b)"/>
+<rect x="0" y="272" width="680" height="34" fill="var(--pitch-b)"/>
+<rect x="0" y="340" width="680" height="34" fill="var(--pitch-b)"/>
+<rect x="0" y="408" width="680" height="34" fill="var(--pitch-b)"/>
+<rect x="0" y="476" width="680" height="34" fill="var(--pitch-b)"/>
+<line x1="0" y1="253.0" x2="680" y2="253.0" stroke="var(--pitch-line)" stroke-width="2"/>
+<circle cx="340.0" cy="253.0" r="36" fill="none" stroke="var(--pitch-line)" stroke-width="2"/>
+<circle cx="340.0" cy="253.0" r="3" fill="var(--pitch-line)"/>
+<rect x="14.0" y="0.0" width="652.0" height="92" fill="none" stroke="var(--pitch-line)" stroke-width="2"/>
+<rect x="54.0" y="0.0" width="572.0" height="30.7" fill="none" stroke="var(--pitch-line)" stroke-width="2"/>
+<rect x="14.0" y="414.0" width="652.0" height="92" fill="none" stroke="var(--pitch-line)" stroke-width="2"/>
+<rect x="54.0" y="414.0" width="572.0" height="30.7" fill="none" stroke="var(--pitch-line)" stroke-width="2"/>
+<rect x="52.7" y="16.0" width="140" height="66" rx="12" fill="var(--pbox-bg)" stroke="var(--pbox-border)" stroke-width="1.5"/>
+<rect x="52.7" y="16.0" width="140" height="5" rx="2.5" fill="var(--fwd)"/>
+<text x="122.7" y="38" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text)">Haaland</text>
+<text x="122.7" y="52" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--muted)">at AVL (A)</text>
+<text x="122.7" y="71" text-anchor="middle" font-size="13" font-weight="800" fill="var(--pbox-pts)">5.52</text>
+<circle cx="181.7" cy="28.0" r="9.5" fill="var(--cap)"/>
+<text x="181.7" y="31.2" text-anchor="middle" font-size="9.5" font-weight="800" fill="var(--pill-text)">C</text>
+<rect x="57.7" y="62.0" width="48" height="13.5" rx="6.7" fill="none" stroke="var(--pbox-border)" stroke-width="1"/>
+<text x="81.7" y="72.0" text-anchor="middle" font-size="8" font-weight="700" fill="var(--pbox-border)">TEMP 77%</text>
+<rect x="270.0" y="16.0" width="140" height="66" rx="12" fill="var(--pbox-bg)" stroke="var(--pbox-border)" stroke-width="1.5"/>
+<rect x="270.0" y="16.0" width="140" height="5" rx="2.5" fill="var(--fwd)"/>
+<text x="340.0" y="38" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text)">Wissa</text>
+<text x="340.0" y="52" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--muted)">at CRY (A)</text>
+<text x="340.0" y="71" text-anchor="middle" font-size="13" font-weight="800" fill="var(--pbox-pts)">2.95</text>
+<rect x="275.0" y="62.0" width="48" height="13.5" rx="6.7" fill="none" stroke="var(--cap)" stroke-width="1"/>
+<text x="299.0" y="72.0" text-anchor="middle" font-size="8" font-weight="700" fill="var(--cap)">DIFF 15%</text>
+<rect x="487.3" y="16.0" width="140" height="66" rx="12" fill="var(--pbox-bg)" stroke="var(--pbox-border)" stroke-width="1.5"/>
+<rect x="487.3" y="16.0" width="140" height="5" rx="2.5" fill="var(--fwd)"/>
+<text x="557.3" y="38" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text)">Barry</text>
+<text x="557.3" y="52" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--muted)">at ARS (A)</text>
+<text x="557.3" y="71" text-anchor="middle" font-size="13" font-weight="800" fill="var(--pbox-pts)">2.37</text>
+<rect x="492.3" y="62.0" width="48" height="13.5" rx="6.7" fill="none" stroke="var(--cap)" stroke-width="1"/>
+<text x="516.3" y="72.0" text-anchor="middle" font-size="8" font-weight="700" fill="var(--cap)">DIFF 9%</text>
+<text x="14" y="12" font-size="11" font-weight="700" fill="var(--pill-text)" opacity="0.85">FWD</text>
+<rect x="25.5" y="134.0" width="140" height="66" rx="12" fill="var(--pbox-bg)" stroke="var(--pbox-border)" stroke-width="1.5"/>
+<rect x="25.5" y="134.0" width="140" height="5" rx="2.5" fill="var(--mid)"/>
+<text x="95.5" y="156" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text)">Saka</text>
+<text x="95.5" y="170" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--muted)">vs EVE (H)</text>
+<text x="95.5" y="189" text-anchor="middle" font-size="13" font-weight="800" fill="var(--pbox-pts)">5.22</text>
+<circle cx="154.5" cy="146.0" r="9.5" fill="var(--vc)"/>
+<text x="154.5" y="149.2" text-anchor="middle" font-size="9.5" font-weight="800" fill="var(--pill-text)">VC</text>
+<rect x="30.5" y="180.0" width="48" height="13.5" rx="6.7" fill="none" stroke="var(--mid)" stroke-width="1"/>
+<text x="54.5" y="190.0" text-anchor="middle" font-size="8" font-weight="700" fill="var(--mid)">POPU 17%</text>
+<rect x="188.5" y="134.0" width="140" height="66" rx="12" fill="var(--pbox-bg)" stroke="var(--pbox-border)" stroke-width="1.5"/>
+<rect x="188.5" y="134.0" width="140" height="5" rx="2.5" fill="var(--mid)"/>
+<text x="258.5" y="156" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text)">B.Fernandes</text>
+<text x="258.5" y="170" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--muted)">vs BOU (H)</text>
+<text x="258.5" y="189" text-anchor="middle" font-size="13" font-weight="800" fill="var(--pbox-pts)">4.69</text>
+<rect x="193.5" y="180.0" width="48" height="13.5" rx="6.7" fill="none" stroke="var(--mid)" stroke-width="1"/>
+<text x="217.5" y="190.0" text-anchor="middle" font-size="8" font-weight="700" fill="var(--mid)">POPU 30%</text>
+<rect x="351.5" y="134.0" width="140" height="66" rx="12" fill="var(--pbox-bg)" stroke="var(--pbox-border)" stroke-width="1.5"/>
+<rect x="351.5" y="134.0" width="140" height="5" rx="2.5" fill="var(--mid)"/>
+<text x="421.5" y="156" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text)">Mbeumo</text>
+<text x="421.5" y="170" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--muted)">vs BOU (H)</text>
+<text x="421.5" y="189" text-anchor="middle" font-size="13" font-weight="800" fill="var(--pbox-pts)">3.50</text>
+<rect x="356.5" y="180.0" width="48" height="13.5" rx="6.7" fill="none" stroke="var(--mid)" stroke-width="1"/>
+<text x="380.5" y="190.0" text-anchor="middle" font-size="8" font-weight="700" fill="var(--mid)">POPU 20%</text>
+<rect x="514.5" y="134.0" width="140" height="66" rx="12" fill="var(--pbox-bg)" stroke="var(--pbox-border)" stroke-width="1.5"/>
+<rect x="514.5" y="134.0" width="140" height="5" rx="2.5" fill="var(--mid)"/>
+<text x="584.5" y="156" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text)">Groß</text>
+<text x="584.5" y="170" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--muted)">at LIV (A)</text>
+<text x="584.5" y="189" text-anchor="middle" font-size="13" font-weight="800" fill="var(--pbox-pts)">2.56</text>
+<rect x="519.5" y="180.0" width="48" height="13.5" rx="6.7" fill="none" stroke="var(--pbox-border)" stroke-width="1"/>
+<text x="543.5" y="190.0" text-anchor="middle" font-size="8" font-weight="700" fill="var(--pbox-border)">TEMP 45%</text>
+<text x="14" y="130" font-size="11" font-weight="700" fill="var(--pill-text)" opacity="0.85">MID</text>
+<rect x="52.7" y="252.0" width="140" height="66" rx="12" fill="var(--pbox-bg)" stroke="var(--pbox-border)" stroke-width="1.5"/>
+<rect x="52.7" y="252.0" width="140" height="5" rx="2.5" fill="var(--def)"/>
+<text x="122.7" y="274" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text)">Bogle</text>
+<text x="122.7" y="288" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--muted)">at SUN (A)</text>
+<text x="122.7" y="307" text-anchor="middle" font-size="13" font-weight="800" fill="var(--pbox-pts)">3.19</text>
+<rect x="57.7" y="298.0" width="48" height="13.5" rx="6.7" fill="none" stroke="var(--cap)" stroke-width="1"/>
+<text x="81.7" y="308.0" text-anchor="middle" font-size="8" font-weight="700" fill="var(--cap)">DIFF 10%</text>
+<rect x="270.0" y="252.0" width="140" height="66" rx="12" fill="var(--pbox-bg)" stroke="var(--pbox-border)" stroke-width="1.5"/>
+<rect x="270.0" y="252.0" width="140" height="5" rx="2.5" fill="var(--def)"/>
+<text x="340.0" y="274" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text)">Mukiele</text>
+<text x="340.0" y="288" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--muted)">vs LEE (H)</text>
+<text x="340.0" y="307" text-anchor="middle" font-size="13" font-weight="800" fill="var(--pbox-pts)">2.53</text>
+<rect x="275.0" y="298.0" width="48" height="13.5" rx="6.7" fill="none" stroke="var(--fwd)" stroke-width="1"/>
+<text x="299.0" y="308.0" text-anchor="middle" font-size="8" font-weight="700" fill="var(--fwd)">PUNT 2%</text>
+<rect x="487.3" y="252.0" width="140" height="66" rx="12" fill="var(--pbox-bg)" stroke="var(--pbox-border)" stroke-width="1.5"/>
+<rect x="487.3" y="252.0" width="140" height="5" rx="2.5" fill="var(--def)"/>
+<text x="557.3" y="274" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text)">Egan</text>
+<text x="557.3" y="288" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--muted)">vs BRE (H)</text>
+<text x="557.3" y="307" text-anchor="middle" font-size="13" font-weight="800" fill="var(--pbox-pts)">2.14</text>
+<rect x="492.3" y="298.0" width="48" height="13.5" rx="6.7" fill="none" stroke="var(--cap)" stroke-width="1"/>
+<text x="516.3" y="308.0" text-anchor="middle" font-size="8" font-weight="700" fill="var(--cap)">DIFF 7%</text>
+<text x="14" y="248" font-size="11" font-weight="700" fill="var(--pill-text)" opacity="0.85">DEF</text>
+<rect x="270.0" y="370.0" width="140" height="66" rx="12" fill="var(--pbox-bg)" stroke="var(--pbox-border)" stroke-width="1.5"/>
+<rect x="270.0" y="370.0" width="140" height="5" rx="2.5" fill="var(--gk)"/>
+<text x="340.0" y="392" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--text)">Raya</text>
+<text x="340.0" y="406" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--muted)">vs EVE (H)</text>
+<text x="340.0" y="425" text-anchor="middle" font-size="13" font-weight="800" fill="var(--pbox-pts)">2.57</text>
+<rect x="275.0" y="416.0" width="48" height="13.5" rx="6.7" fill="none" stroke="var(--pbox-border)" stroke-width="1"/>
+<text x="299.0" y="426.0" text-anchor="middle" font-size="8" font-weight="700" fill="var(--pbox-border)">TEMP 44%</text>
+<text x="14" y="366" font-size="11" font-weight="700" fill="var(--pill-text)" opacity="0.85">GK</text>
+</svg></div><h3 class="bench-head">Bench</h3><div class="pbench"><div class="bcard"><strong>Sub GK</strong><span class="pill GK">GK</span><b>Button</b><span class="pts">1.57</span><span class="pill tier">punt</span></div><div class="bcard"><strong>Sub 1</strong><span class="pill DEF">DEF</span><b>Konsa</b><span class="pts">1.85</span><span class="pill tier">popular</span></div><div class="bcard"><strong>Sub 2</strong><span class="pill DEF">DEF</span><b>Ajer</b><span class="pts">0.00</span><span class="pill tier">punt</span></div><div class="bcard"><strong>Sub 3</strong><span class="pill MID">MID</span><b>Slater</b><span class="pts">1.75</span><span class="pill tier">punt</span></div></div></section><div id='positions'><div class="grid"><section class='card'><h2>Top 10 Goalkeeper</h2><table><thead><tr><th>#</th><th>Player</th><th>Team</th><th>Pred pts</th></tr></thead><tbody><tr><td>1</td><td>Raya</td><td>Arsenal</td><td>2.57</td></tr><tr><td>2</td><td>Sels</td><td>Nott&#39;m Forest</td><td>2.49</td></tr><tr><td>3</td><td>Kelleher</td><td>Brentford</td><td>2.4</td></tr><tr><td>4</td><td>Leno</td><td>Fulham</td><td>2.32</td></tr><tr><td>5</td><td>Roefs</td><td>Sunderland</td><td>2.3</td></tr><tr><td>6</td><td>Donnarumma</td><td>Man City</td><td>2.11</td></tr><tr><td>7</td><td>Horníček</td><td>Newcastle</td><td>2.09</td></tr><tr><td>8</td><td>Walton</td><td>Ipswich Town</td><td>2.03</td></tr><tr><td>9</td><td>A.Becker</td><td>Liverpool</td><td>2.01</td></tr><tr><td>10</td><td>Trafford</td><td>Leeds</td><td>1.94</td></tr></tbody></table></section><section class='card'><h2>Top 10 Defender</h2><table><thead><tr><th>#</th><th>Player</th><th>Team</th><th>Pred pts</th></tr></thead><tbody><tr><td>1</td><td>Gabriel</td><td>Arsenal</td><td>3.43</td></tr><tr><td>2</td><td>N.Williams</td><td>Nott&#39;m Forest</td><td>3.21</td></tr><tr><td>3</td><td>Bogle</td><td>Leeds</td><td>3.19</td></tr><tr><td>4</td><td>Murillo</td><td>Nott&#39;m Forest</td><td>3.17</td></tr><tr><td>5</td><td>Calafiori</td><td>Arsenal</td><td>2.86</td></tr><tr><td>6</td><td>Davis</td><td>Ipswich Town</td><td>2.85</td></tr><tr><td>7</td><td>Muñoz</td><td>Nott&#39;m Forest</td><td>2.63</td></tr><tr><td>8</td><td>Mukiele</td><td>Sunderland</td><td>2.53</td></tr><tr><td>9</td><td>Gvardiol</td><td>Man City</td><td>2.49</td></tr><tr><td>10</td><td>Khalaili</td><td>Crystal Palace</td><td>2.45</td></tr></tbody></table></section><section class='card'><h2>Top 10 Midfielder</h2><table><thead><tr><th>#</th><th>Player</th><th>Team</th><th>Pred pts</th></tr></thead><tbody><tr><td>1</td><td>Saka</td><td>Arsenal</td><td>5.22</td></tr><tr><td>2</td><td>B.Fernandes</td><td>Man Utd</td><td>4.69</td></tr><tr><td>3</td><td>Ødegaard</td><td>Arsenal</td><td>3.91</td></tr><tr><td>4</td><td>King</td><td>Fulham</td><td>3.74</td></tr><tr><td>5</td><td>Rogers</td><td>Chelsea</td><td>3.65</td></tr><tr><td>6</td><td>Mbeumo</td><td>Man Utd</td><td>3.5</td></tr><tr><td>7</td><td>Palmer</td><td>Chelsea</td><td>3.44</td></tr><tr><td>8</td><td>Bobb</td><td>Fulham</td><td>3.22</td></tr><tr><td>9</td><td>Barcola</td><td>Liverpool</td><td>3.14</td></tr><tr><td>10</td><td>Iwobi</td><td>Fulham</td><td>3.11</td></tr></tbody></table></section><section class='card'><h2>Top 10 Forward</h2><table><thead><tr><th>#</th><th>Player</th><th>Team</th><th>Pred pts</th></tr></thead><tbody><tr><td>1</td><td>Haaland</td><td>Man City</td><td>5.52</td></tr><tr><td>2</td><td>Gonzalo</td><td>Fulham</td><td>4.05</td></tr><tr><td>3</td><td>Thiago</td><td>Brentford</td><td>3.4</td></tr><tr><td>4</td><td>Havertz</td><td>Arsenal</td><td>3.3</td></tr><tr><td>5</td><td>Delap</td><td>Nott&#39;m Forest</td><td>3.13</td></tr><tr><td>6</td><td>Wissa</td><td>Newcastle</td><td>2.95</td></tr><tr><td>7</td><td>João Pedro</td><td>Chelsea</td><td>2.92</td></tr><tr><td>8</td><td>Isak</td><td>Liverpool</td><td>2.92</td></tr><tr><td>9</td><td>Calvert-Lewin</td><td>Leeds</td><td>2.9</td></tr><tr><td>10</td><td>Strand Larsen</td><td>Crystal Palace</td><td>2.69</td></tr></tbody></table></section></div></div><section class='card'><h2>Rekomendasi Transfer (plan 8..11)</h2><ul><li>GW8  OUT: De Cuyper  IN: Bogle  (captain Haaland)  [1 tr / FT 1 / hit 0]</li><li>  • Captain GW8: Haaland — template (76.7% manager lain pegang dia)</li><li>  ⚡ Alternatif differential utk IN Bogle: Murillo (Nott&#39;m Forest, 5.5m 3.17pts, punt 2.0%)</li><li>GW9  OUT: Konsa  IN: Davis  (captain Haaland)  [1 tr / FT 1 / hit 0]</li><li>  • Captain GW9: Haaland — template (76.7% manager lain pegang dia)</li><li>GW10  OUT: Groß  IN: Ødegaard  (captain Haaland)  [1 tr / FT 1 / hit 0]</li><li>  • Captain GW10: Haaland — template (76.7% manager lain pegang dia)</li><li>GW11  OUT: Mukiele  IN: Van Hecke  (captain Haaland)  [1 tr / FT 1 / hit 0]</li><li>  • Captain GW11: Haaland — template (76.7% manager lain pegang dia)</li><li>  ⚡ Alternatif differential utk IN Van Hecke: Castagne (Fulham, 4.5m 2.25pts, punt 1.2%); Diomande (Nott&#39;m Forest, 5.4m 2.13pts, punt 0.5%)</li><li>Plan total XI (x2): 176.85 vs baseline 167.90 (gross +8.95; hits -0 -&gt; net +8.95 pts, Optimal)</li><li>Budget memakai harga jual per pemain yang AKURAT (FPL membayar setengah kenaikan harga sejak dibeli). Sisanya hanya selisih karena pergerakan harga antara laporan dibuat dan eksekusi transfer di app.</li><li>STATUS SOLVER: OPTIMAL — terbukti optimal global.</li></ul><div class="legend"><span><i style="background:var(--bar-before)"></i>XI sebelum</span><span><i style="background:var(--bar-after)"></i>XI sesudah (plan)</span></div><svg class="bars" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 222" role="img" aria-label="Total XI sebelum vs sesudah per GW">
+<rect x="64.0" y="16.0" width="456.9" height="12" rx="4" fill="var(--bar-before)"/>
+<rect x="64.0" y="34.0" width="471.8" height="12" rx="4" fill="var(--bar-after)"/>
+<text x="44.0" y="26.0" font-size="12" font-weight="700" fill="var(--text)" text-anchor="end">GW8</text>
+<text x="586.0" y="26.0" font-size="11" fill="var(--muted)">41.43</text>
+<text x="586.0" y="44.0" font-size="11" font-weight="800" fill="var(--bar-after)">42.78</text>
+<text x="628.0" y="44.0" font-size="10" font-weight="800" fill="var(--accent)">+1.35</text>
+<rect x="64.0" y="62.0" width="450.7" height="12" rx="4" fill="var(--bar-before)"/>
+<rect x="64.0" y="80.0" width="474.6" height="12" rx="4" fill="var(--bar-after)"/>
+<text x="44.0" y="72.0" font-size="12" font-weight="700" fill="var(--text)" text-anchor="end">GW9</text>
+<text x="586.0" y="72.0" font-size="11" fill="var(--muted)">40.86</text>
+<text x="586.0" y="90.0" font-size="11" font-weight="800" fill="var(--bar-after)">43.03</text>
+<text x="628.0" y="90.0" font-size="10" font-weight="800" fill="var(--accent)">+2.17</text>
+<rect x="64.0" y="108.0" width="479.8" height="12" rx="4" fill="var(--bar-before)"/>
+<rect x="64.0" y="126.0" width="518.0" height="12" rx="4" fill="var(--bar-after)"/>
+<text x="44.0" y="118.0" font-size="12" font-weight="700" fill="var(--text)" text-anchor="end">GW10</text>
+<text x="586.0" y="118.0" font-size="11" fill="var(--muted)">43.50</text>
+<text x="586.0" y="136.0" font-size="11" font-weight="800" fill="var(--bar-after)">46.97</text>
+<text x="628.0" y="136.0" font-size="10" font-weight="800" fill="var(--accent)">+3.46</text>
+<rect x="64.0" y="154.0" width="464.3" height="12" rx="4" fill="var(--bar-before)"/>
+<rect x="64.0" y="172.0" width="486.0" height="12" rx="4" fill="var(--bar-after)"/>
+<text x="44.0" y="164.0" font-size="12" font-weight="700" fill="var(--text)" text-anchor="end">GW11</text>
+<text x="586.0" y="164.0" font-size="11" fill="var(--muted)">42.10</text>
+<text x="586.0" y="182.0" font-size="11" font-weight="800" fill="var(--bar-after)">44.07</text>
+<text x="628.0" y="182.0" font-size="10" font-weight="800" fill="var(--accent)">+1.97</text>
+</svg></section><section class='card'><h2>Chip Timing (best GW / est gain)</h2><div class="legend"><span><i style="background:var(--accent)"></i>est gain (pts)</span></div><svg class="bars" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 72" role="img" aria-label="Estimasi gain chip per gameweek">
+<rect x="162.0" y="22.0" width="436.0" height="20" rx="6" fill="var(--accent)"/>
+<text x="154.0" y="36.0" font-size="12" font-weight="700" fill="var(--text)" text-anchor="end">Bench Boost @GW9</text>
+<text x="604.0" y="36.0" font-size="12" font-weight="800" fill="var(--accent)">+6.01</text>
+<text x="162.0" y="76.0" font-size="12" fill="var(--muted)" font-style="italic">Triple Captain  — n/a</text>
+<text x="162.0" y="116.0" font-size="12" fill="var(--muted)" font-style="italic">Free Hit  — n/a</text>
+<text x="162.0" y="156.0" font-size="12" fill="var(--muted)" font-style="italic">Wildcard  — n/a</text>
+</svg><table><thead><tr><th>Chip</th><th>Best GW</th><th>Est gain pts</th></tr></thead><tbody><tr><td>Bench Boost</td><td>GW9</td><td>6.01</td></tr><tr><td>Triple Captain</td><td>-</td><td>-</td></tr><tr><td>Free Hit</td><td>-</td><td>-</td></tr><tr><td>Wildcard</td><td>-</td><td>-</td></tr></tbody></table></section><section class='card'><h2>Catatan & Limitation</h2><ul><li>Chip timing = each evaluated independently (max 1 active/GW).</li><li>Re-run after the deadline passes if lineups change.</li></ul><p>Detail lengkap opdatering & metode — baca <code>README.md</code>.</p></section></body></html>
