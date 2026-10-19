@@ -243,3 +243,143 @@ def render_shell(title, active, panels, css="", chart_js=""):
         f"<nav class='tabs'>{tabs}</nav><main>{sections}</main>"
         f"{chart_js}<script>{js}</script></body></html>"
     )
+
+
+# ---------------------------------------------------------------------------
+# Tab: Akun
+# ---------------------------------------------------------------------------
+
+def _num(v):
+    """1000 -> '1.000' (Indonesian thousands separator)."""
+    try:
+        return f"{int(v):,}".replace(",", ".")
+    except (TypeError, ValueError):
+        return None
+
+
+def _price_m(tenths):
+    """API prices are in tenths of a million: 1005 -> '£100.5m'."""
+    try:
+        return f"£{float(tenths) / 10.0:.1f}m"
+    except (TypeError, ValueError):
+        return None
+
+
+def _stat(label, value, dash=False):
+    cls = "v dash" if dash else "v"
+    return (f'<div class="stat"><div class="k">{esc(label)}</div>'
+            f'<div class="{cls}">{value}</div></div>')
+
+
+def render_akun(entry, export):
+    """Account summary. Team value / bank come from the API ONLY.
+
+    Computing them from export squad prices would use now_cost while the
+    weekly report uses sell price, so the two documents would disagree.
+    """
+    meta = export.get("meta") or {}
+    ft = _num(meta.get("free_transfers"))
+    ft_html = ft if ft is not None else "—"
+
+    if not entry:
+        cards = (_stat("Overall Rank", "—", True) + _stat("Total Poin", "—", True)
+                 + _stat("Team Value", "—", True) + _stat("Bank", "—", True)
+                 + _stat("Free Transfers", ft_html))
+        return (f'<div class="card"><h2>Informasi Akun</h2><div class="grid">{cards}</div>'
+                '<p class="muted">⚠️ perlu koneksi internet untuk data akun.</p></div>')
+
+    rank = _num(entry.get("summary_overall_rank"))
+    pts = _num(entry.get("summary_overall_points"))
+    value = _price_m(entry.get("last_deadline_value"))
+    bank = _price_m(entry.get("last_deadline_bank"))
+    manager = " ".join(x for x in (entry.get("player_first_name"),
+                                   entry.get("player_last_name")) if x)
+    title = entry.get("name") or "—"
+    if manager:
+        title += f' <span class="muted">({esc(manager)})</span>'
+
+    cards = (_stat("Overall Rank", rank or "—") + _stat("Total Poin", pts or "—")
+             + _stat("Team Value", value or "—") + _stat("Bank", bank or "—")
+             + _stat("Free Transfers", ft_html))
+    return (f'<div class="card"><h2>{title}</h2><div class="grid">{cards}</div></div>')
+
+
+# ---------------------------------------------------------------------------
+# Tab: Riwayat
+# ---------------------------------------------------------------------------
+
+_UNAVAILABLE = ('<div class="card"><p class="muted">Data tidak tersedia '
+                '(API FPL tidak terjangkau).</p></div>')
+
+
+def _history_rows(history):
+    """[[event, points, rank], ...] ascending by GW, from history.current."""
+    if not history:
+        return []
+    rows = []
+    for g in history.get("current") or []:
+        try:
+            rows.append([int(g.get("event")), int(g.get("points") or 0),
+                         g.get("overall_rank")])
+        except (TypeError, ValueError):
+            continue
+    return sorted(rows, key=lambda r: r[0])
+
+
+def render_history_table(history):
+    """No-JS fallback: the same numbers as the charts, newest GW first."""
+    rows = _history_rows(history)
+    if not rows:
+        return _UNAVAILABLE
+    body = "".join(
+        f"<tr><td>{gw}</td><td class='n'>{pts}</td>"
+        f"<td class='n'>{(rank and _num(rank)) or '—'}</td></tr>"
+        for gw, pts, rank in reversed(rows))
+    return ('<div class="card"><h2>Riwayat Poin</h2><div class="table-wrap"><table>'
+            "<thead><tr><th>GW</th><th class='n'>Poin</th><th class='n'>Overall Rank</th>"
+            f"</tr></thead><tbody>{body}</tbody></table></div></div>")
+
+
+def render_riwayat(history):
+    """Points trend + OR trend. Charts hide the fallback table when they draw."""
+    rows = _history_rows(history)
+    if not rows:
+        return _UNAVAILABLE
+
+    payload = json.dumps(rows).replace("</", "<\\/")
+    js = """
+(function () {
+  // Chart.js is inlined at the end of <body>, i.e. AFTER this panel. Defer
+  // drawing to DOMContentLoaded or window.Chart is still undefined here.
+  function draw() {
+  var data = __DATA__;
+  var fb = document.getElementById('history-fallback');
+  if (!window.Chart || !data.length) { return; }
+  if (fb) { fb.style.display = 'none'; }
+  var labels = data.map(function (r) { return 'GW' + r[0]; });
+
+  new window.Chart(document.getElementById('chart-points'), {
+    type: 'bar',
+    data: { labels: labels, datasets: [{ label: 'Poin', data: data.map(function (r) { return r[1]; }) }] },
+    options: { responsive: true, plugins: { legend: { display: false } } }
+  });
+
+  new window.Chart(document.getElementById('chart-rank'), {
+    type: 'line',
+    data: { labels: labels, datasets: [{ label: 'Overall Rank', data: data.map(function (r) { return r[2]; }), tension: .3 }] },
+    options: { responsive: true, plugins: { legend: { display: false } },
+               scales: { y: { reverse: true } } }
+  });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', draw);
+  } else { draw(); }
+})();
+""".replace("__DATA__", payload)
+
+    return ('<div class="card"><h2>Riwayat Poin per GW</h2>'
+            '<canvas id="chart-points" height="180"></canvas></div>'
+            '<div class="card"><h2>Riwayat Overall Rank</h2>'
+            '<canvas id="chart-rank" height="180"></canvas></div>'
+            f'<div id="history-fallback">{render_history_table(history)}</div>'
+            f"<script>{js}</script>")

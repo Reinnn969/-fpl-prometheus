@@ -73,3 +73,43 @@ def test_shell_has_theme_toggle_and_media_query():
     assert 'id="theme-toggle"' in html
     assert ':root[data-theme="dark"]' in html
     assert "prefers-color-scheme" in html
+
+
+def test_akun_uses_api_value_and_bank_never_computed():
+    from html_dashboard import render_akun
+    export = {"meta": {"free_transfers": 1, "team_id": 8089312}}
+    entry = {"name": "Reinnn FC", "player_first_name": "Rafi",
+             "summary_overall_rank": 1204883, "summary_overall_points": 512,
+             "last_deadline_value": 1005, "last_deadline_bank": 3}
+    out = render_akun(entry, export)
+    assert "Reinnn FC" in out and "1.204.883" in out and "£100.5m" in out and "£0.3m" in out
+
+
+def test_akun_without_api_shows_dash_not_a_number():
+    from html_dashboard import render_akun
+    out = render_akun(None, {"meta": {"free_transfers": 1}})
+    assert "—" in out and "perlu koneksi" in out
+
+
+def test_riwayat_falls_back_to_table():
+    from html_dashboard import render_history_table
+    hist = {"current": [{"event": 1, "points": 44, "overall_rank": 900000},
+                        {"event": 2, "points": 61, "overall_rank": 700000}]}
+    out = render_history_table(hist)
+    assert "<td>2</td>" in out and "<td>1</td>" in out   # newest GW first
+    assert "900.000" in out and "61" in out
+
+
+def test_riwayat_none_says_unavailable():
+    from html_dashboard import render_riwayat
+    assert "tidak tersedia" in render_riwayat(None)
+
+
+def test_riwayat_charts_defer_until_chartjs_is_loaded():
+    """Chart.js is inlined at the end of <body>, after the panels. Drawing
+    immediately would run before window.Chart exists and silently never draw."""
+    from html_dashboard import render_riwayat
+    hist = {"current": [{"event": 1, "points": 44, "overall_rank": 900000}]}
+    out = render_riwayat(hist)
+    assert "DOMContentLoaded" in out
+    assert out.index("DOMContentLoaded") < out.index("new window.Chart")
