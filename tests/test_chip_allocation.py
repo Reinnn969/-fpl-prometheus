@@ -57,6 +57,9 @@ class TestChipNormalisation(unittest.TestCase):
         self.assertEqual(chip_planner.chip_deadline_gw(8), 19)
         self.assertEqual(chip_planner.chip_deadline_gw(19), 19)
         self.assertIsNone(chip_planner.chip_deadline_gw(20))
+        # None means "unknown GW"; available_chips() treats that as period 1,
+        # so the deadline must agree instead of raising TypeError.
+        self.assertEqual(chip_planner.chip_deadline_gw(None), 19)
 
 
 class TestSolveMilpChipGuardrail(unittest.TestCase):
@@ -165,6 +168,21 @@ class TestChipFetchNonFatal(unittest.TestCase):
         self.assertEqual(milp.call_args.kwargs["chip_types"], ("bench_boost",))
         self.assertEqual(milp.call_args.kwargs["chip_deadline_gw"], 19)
 
+    def test_chip_advisor_drops_options_past_gw19(self):
+        """The weekly report reads chip timing from chip_planner, NOT from
+        solve_milp's co-optimised chips. A GW18..GW20 horizon must not offer a
+        period-1 chip in GW20."""
+        rows = [{"gw": "gw18", "bench_pts": 1.0},
+                {"gw": "gw19", "bench_pts": 2.0},
+                {"gw": "gw20", "bench_pts": 99.0}]
+        best = max(rows, key=lambda r: r["bench_pts"])
+        capped, best_capped = chip_planner._cap_period1(rows, best, 19,
+                                                        "bench_pts")
+        self.assertEqual([r["gw"] for r in capped], ["gw18", "gw19"])
+        self.assertEqual(best_capped["gw"], "gw19")
+
+        _, best_p2 = chip_planner._cap_period1(rows, best, None, "bench_pts")
+        self.assertEqual(best_p2["gw"], "gw20")
 
 if __name__ == "__main__":
     unittest.main()

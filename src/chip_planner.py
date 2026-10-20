@@ -44,7 +44,7 @@ from utils import load_bootstrap, detect_next_gw, fetch_squad, load_manual_squad
 from transfer_planner import (build_pool, build_guardrail_dicts, solve_milp,
                               BIG_HORIZON_MIN, BIG_HORIZON_POOL_TOP,
                               BIG_HORIZON_TIME_LIMIT)
-from optimizer_engine import honest_status, cbc_solver
+from optimizer_engine import honest_status, cbc_solver, _gw_number
 
 # Chip name -> how many allocations remain this period for that chip type.
 # In 2026-27 each chip has 2 allocations across two periods; we only model the
@@ -65,8 +65,13 @@ def chip_deadline_gw(next_gw):
     next_gw <= 19 is period 1, so its chips must be played no later than GW19.
     next_gw > 19 is period 2: those chips are the fresh GW20+ allocation and
     have no artificial mid-season deadline.
+
+    next_gw=None means "unknown", which available_chips() treats as period 1,
+    so the deadline must fall back the same way instead of raising TypeError.
     """
-    return CHIP_PERIOD_1_END_GW if next_gw <= CHIP_PERIOD_1_END_GW else None
+    if next_gw is None or next_gw <= CHIP_PERIOD_1_END_GW:
+        return CHIP_PERIOD_1_END_GW
+    return None
 
 
 # ---------------------------------------------------------------------------
@@ -294,22 +299,48 @@ def evaluate_wildcard(pool, forecast, budget, results, horizon_cols,
 # Output
 # ---------------------------------------------------------------------------
 
+def _cap_period1(rows, best, deadline, metric):
+    """Drop chip options past the period-1 expiry, then re-pick the best row.
+
+    The per-GW evaluators scan the WHOLE horizon, so a horizon that crosses
+    GW19 would otherwise offer a period-1 chip in GW20+ — the allocation is
+    already gone by then. Filtering here keeps rows and best in agreement.
+    """
+    if deadline is None:
+        return rows, best
+    rows = [r for r in rows if _gw_number(r["gw"]) <= deadline]
+    ok = [r for r in rows if pd.notna(r[metric])]
+    return rows, (max(ok, key=lambda r: r[metric]) if ok else None)
+
+
 def evaluate_all_chips(results, forecast, budget, pool, horizon_cols, squad_ids,
-                       ft_start, max_hit_per_gw, fc_map, avail=None):
+                       ft_start, max_hit_per_gw, fc_map, avail=None,
+                       chip_deadline=None):
     """Compute each available chip's per-GW rows + best, ONCE, and return them.
 
     `avail` (optional) is the list of chips still available this period. When a
     chip has already been used this season it is skipped entirely (no MILP
     wasting time re-evaluating it).
+
+    `chip_deadline` (optional) is the last GW a period-1 chip may be played
+    (see `chip_deadline_gw`). None means period 2, so no cap.
     """
     avail = avail if avail is not None else CHIP_TYPES
     bench_rows, bench_best = evaluate_bench_boost(results, forecast, fc_map)
+    bench_rows, bench_best = _cap_period1(bench_rows, bench_best,
+                                          chip_deadline, "bench_pts")
     tc_rows, tc_best = evaluate_triple_captain(results, fc_map)
+    tc_rows, tc_best = _cap_period1(tc_rows, tc_best, chip_deadline,
+                                    "captain_pts")
     fh_rows, fh_best = evaluate_free_hit(results, forecast, budget)
+    fh_rows, fh_best = _cap_period1(fh_rows, fh_best, chip_deadline, "gain")
     if "wildcard" in avail:
         wc_rows, wc_best = evaluate_wildcard(pool, forecast, budget, results,
                                              horizon_cols, squad_ids, ft_start,
                                              max_hit_per_gw)
+        # A wildcard STARTED after GW19 would spend the period-2 allocation,
+        # but this reply is about the period-1 one.
+        wc_rows, wc_best = _cap_period1(wc_rows, wc_best, chip_deadline, "gain")
     else:
         wc_rows, wc_best = [], None
     return {
@@ -608,7 +639,7 @@ def run_chip_planner(team_id, free_transfers, horizon, max_hit_per_gw, gw,
 
     evals = evaluate_all_chips(results, forecast, budget, pool, horizon_cols,
                                squad_ids, free_transfers, max_hit_per_gw, fc_map,
-                               avail)
+                               avail, chip_deadline=chip_deadline_gw(next_gw))
     out["evals"] = evals
 
     if print_out:

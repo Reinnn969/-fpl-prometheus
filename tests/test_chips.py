@@ -118,10 +118,11 @@ class TestChips(unittest.TestCase):
 
     def test_period1_chip_cannot_be_played_after_gw19(self):
         """A horizon crossing GW19 must not park the period-1 allocation in
-        GW20. Without the deadline, GW20 is the only week with bench points;
-        with chip_deadline_gw=19, GW20 must be forced chip-free."""
-        zero, rich = [0.0] * 15, [10.0] * 15
-        pool, forecast, squad = _pool([zero, zero, rich], horizon=3,
+        GW20. GW20 has the most bench points, so an unguarded solve picks it;
+        with chip_deadline_gw=19 the chip must move to GW19 — still played,
+        not silently suppressed."""
+        zero, rich, richer = [0.0] * 15, [10.0] * 15, [20.0] * 15
+        pool, forecast, squad = _pool([zero, rich, richer], horizon=3,
                                       start_gw=18)
 
         _, _, res_free, _ = _solve(
@@ -133,7 +134,9 @@ class TestChips(unittest.TestCase):
             pool, forecast, squad, horizon=3, start_gw=18,
             chips_enabled=True, chip_types=("bench_boost",),
             chip_deadline_gw=19)
+        # Deadline moves the play back to GW19 instead of dropping it.
         self.assertIsNone(res_capped[2]["chip"])
+        self.assertEqual(res_capped[1]["chip"], "bench_boost")
 
 
 if __name__ == "__main__":
