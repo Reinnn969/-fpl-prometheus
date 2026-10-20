@@ -52,6 +52,22 @@ from optimizer_engine import honest_status, cbc_solver
 # used this period. Wildcard standard rule is 2/season but 2026-27 gives 2.
 CHIP_TYPES = ["wildcard", "bench_boost", "triple_captain", "free_hit"]
 
+# FPL splits the season's chips into two periods at GW19. The period-1
+# allocation is lost if it is not played by the end of GW19; period 2 gets a
+# fresh allocation at GW20. Keep the boundary in one place so the solver guard
+# and available_chips() cannot drift apart.
+CHIP_PERIOD_1_END_GW = 19
+
+
+def chip_deadline_gw(next_gw):
+    """Last GW a period-1 chip may be played, or None in period 2.
+
+    next_gw <= 19 is period 1, so its chips must be played no later than GW19.
+    next_gw > 19 is period 2: those chips are the fresh GW20+ allocation and
+    have no artificial mid-season deadline.
+    """
+    return CHIP_PERIOD_1_END_GW if next_gw <= CHIP_PERIOD_1_END_GW else None
+
 
 # ---------------------------------------------------------------------------
 # Chips used this season
@@ -104,10 +120,11 @@ def available_chips(chips_used, current_gw=None):
     for name in CHIP_TYPES:
         used_gws = chips_used.get(name, [])
         # Determine which period(s) the chip was used in
-        period1_used = any(gw <= 19 for gw in used_gws)
-        period2_used = any(gw >= 20 for gw in used_gws)
+        period1_used = any(gw <= CHIP_PERIOD_1_END_GW for gw in used_gws)
+        period2_used = any(gw > CHIP_PERIOD_1_END_GW for gw in used_gws)
         # Current period
-        current_period = 1 if (current_gw is None or current_gw <= 19) else 2
+        current_period = 1 if (current_gw is None
+                               or current_gw <= CHIP_PERIOD_1_END_GW) else 2
         # Chip available if current period allocation not used
         if current_period == 1 and not period1_used:
             avail.append(name)

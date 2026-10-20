@@ -18,7 +18,7 @@ from optimizer_engine import solve_milp            # noqa: E402
 CHIPS = ("bench_boost", "triple_captain")
 
 
-def _pool(gw7=None, horizon=1):
+def _pool(gw7=None, horizon=1, start_gw=7):
     """Valid 15-man FPL shape: 2 GKP / 5 DEF / 5 MID / 3 FWD, 3 per club."""
     if gw7 is None:
         gw7 = [5.0] * 15
@@ -32,12 +32,12 @@ def _pool(gw7=None, horizon=1):
         "value": [50] * 15,
     })
     for t in range(horizon):
-        pool[f"gw{7 + t}"] = gw7[t]
+        pool[f"gw{start_gw + t}"] = gw7[t]
     return pool, pool.copy(), list(pool["element_id"])
 
 
-def _solve(pool, forecast, squad, horizon=1, **kw):
-    cols = [f"gw{7 + t}" for t in range(horizon)]
+def _solve(pool, forecast, squad, horizon=1, start_gw=7, **kw):
+    cols = [f"gw{start_gw + t}" for t in range(horizon)]
     return solve_milp(pool=pool, forecast=forecast, budget=1000.0, ft_start=1,
                       horizon=horizon, max_hit_per_gw=1, squad_ids=squad,
                       horizon_cols=cols, time_limit=10, **kw)
@@ -115,6 +115,25 @@ class TestChips(unittest.TestCase):
                               chips_enabled=True, chip_types=("bench_boost",))
         played = [r["chip"] for r in res if r["chip"]]
         self.assertEqual(played, ["bench_boost"])
+
+    def test_period1_chip_cannot_be_played_after_gw19(self):
+        """A horizon crossing GW19 must not park the period-1 allocation in
+        GW20. Without the deadline, GW20 is the only week with bench points;
+        with chip_deadline_gw=19, GW20 must be forced chip-free."""
+        zero, rich = [0.0] * 15, [10.0] * 15
+        pool, forecast, squad = _pool([zero, zero, rich], horizon=3,
+                                      start_gw=18)
+
+        _, _, res_free, _ = _solve(
+            pool, forecast, squad, horizon=3, start_gw=18,
+            chips_enabled=True, chip_types=("bench_boost",))
+        self.assertEqual(res_free[2]["chip"], "bench_boost")
+
+        _, _, res_capped, _ = _solve(
+            pool, forecast, squad, horizon=3, start_gw=18,
+            chips_enabled=True, chip_types=("bench_boost",),
+            chip_deadline_gw=19)
+        self.assertIsNone(res_capped[2]["chip"])
 
 
 if __name__ == "__main__":

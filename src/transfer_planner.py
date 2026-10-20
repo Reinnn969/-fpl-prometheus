@@ -333,8 +333,10 @@ def run_plan(team_id, free_transfers, horizon, max_hit_per_gw, gw, squad_overrid
     # re-offer an already-burned chip (TC was burned in GW7 while the default
     # was None). Lazy import because chip_planner imports this module.
     effective_chips = ()
+    chip_deadline = None
     if chips_enabled:
-        from chip_planner import available_chips, fetch_chips_used
+        from chip_planner import (available_chips, fetch_chips_used,
+                                  chip_deadline_gw)
         api_ok = True
         try:
             used = chips_used if chips_used is not None else fetch_chips_used(team_id)
@@ -348,10 +350,17 @@ def run_plan(team_id, free_transfers, horizon, max_hit_per_gw, gw, squad_overrid
             avail, api_ok = set(), False
         effective_chips = tuple(c for c in chip_types if c in avail)
         missing = [c for c in chip_types if c not in avail]
+        # Period-1 chips may not be parked past GW19: the allocation is gone
+        # after that GW, and the MILP would otherwise be free to schedule it
+        # anywhere in a horizon that crosses the boundary.
+        chip_deadline = chip_deadline_gw(next_gw)
         if print_out and api_ok:
             print(f"Chips co-optimised: {list(effective_chips) or 'none'}"
                   + (f"  (skipped, already used this period: {missing})"
                      if missing else ""))
+            if effective_chips and chip_deadline is not None:
+                print(f"Chip periode 1: wajib dipakai paling lambat "
+                      f"GW{chip_deadline}.")
 
     current_gw = max(next_gw - 1, 1)
     if print_out:
@@ -435,6 +444,7 @@ def run_plan(team_id, free_transfers, horizon, max_hit_per_gw, gw, squad_overrid
         sell_price_by_id=sell_price_by_id, bank=bank,
         xM_dict=xm_dict, status_dict=status_dict, own_dict=own_dict,
         chips_enabled=chips_enabled, chip_types=effective_chips,
+        chip_deadline_gw=chip_deadline,
         log_path=log_path, no_sell_ids=no_sell_ids)
 
     result = {

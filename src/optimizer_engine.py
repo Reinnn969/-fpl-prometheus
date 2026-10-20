@@ -15,6 +15,12 @@ POS_SHORT = {1: "GKP", 2: "DEF", 3: "MID", 4: "FWD"}
 POS_NUM_ORDER = ["GKP", "DEF", "MID", "FWD"]
 BIG_M = 10
 
+
+def _gw_number(col):
+    """Numeric GW from a horizon column such as 'gw8'."""
+    return int(str(col).strip().lower().replace("gw", ""))
+
+
 # The one place the MILP tolerance is defined. CBC's own default is 1e-4
 # *percentage* (a loose 0.01%); 1e-4 as a fraction means it keeps searching
 # until the incumbent is provably within 0.01% of the bound.
@@ -134,7 +140,8 @@ def solve_milp(pool, forecast, budget, ft_start, horizon, max_hit_per_gw,
                sell_price_by_id=None, bank=None,
                xM_dict=None, status_dict=None, own_dict=None,
                risk_mode=None, sigma_by_id=None,
-               chips_enabled=False, chip_types=(), no_sell_ids=()):
+               chips_enabled=False, chip_types=(), no_sell_ids=(),
+               chip_deadline_gw=None):
     """
     Build and solve the multi-period transfer MILP.
 
@@ -157,6 +164,12 @@ def solve_milp(pool, forecast, budget, ft_start, horizon, max_hit_per_gw,
     non-linear term or iterative cut generation is needed. Wildcard and
     free_hit are NOT supported here — they sever the multi-period squad
     continuity chain, and are evaluated by chip_planner.py instead.
+
+    `chip_deadline_gw` (optional) caps every co-optimised chip to GWs whose
+    number is <= that deadline. This is how the FPL period-1 expiry is
+    enforced: a chip available at GW8 must be played by GW19, so a horizon
+    that reaches GW20+ cannot quietly park it in period 2. None means no cap
+    (period-2 chips).
     """
     if risk_mode is not None and risk_mode not in RISK_MODES:
         raise ValueError(f"unknown risk_mode {risk_mode!r}; "
@@ -409,6 +422,13 @@ def solve_milp(pool, forecast, budget, ft_start, horizon, max_hit_per_gw,
     # arrives absent from chip_types, so there is nothing to forbid here.
     for c in chip_types:
         prob += pulp.lpSum(play[t][c] for t in range(H)) <= 1, f"chip_once_{c}"
+        # Period-1 chips expire after GW19. Without this, a horizon crossing
+        # the boundary could schedule the P1 allocation in GW20+ and silently
+        # waste it. (Period-2 calls pass chip_deadline_gw=None.)
+        if chip_deadline_gw is not None:
+            for t in range(H):
+                if _gw_number(horizon_cols[t]) > chip_deadline_gw:
+                    prob += play[t][c] == 0, f"chip_deadline_{c}_{t}"
 
     # ---- Solve ----
     solver = cbc_solver(msg=msg, time_limit=time_limit, log_path=log_path,

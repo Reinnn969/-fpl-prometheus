@@ -52,6 +52,12 @@ class TestChipNormalisation(unittest.TestCase):
                          ["wildcard", "bench_boost", "triple_captain",
                           "free_hit"])
 
+    def test_period1_chip_deadline_is_gw19(self):
+        """The solver guard and available_chips() must share one boundary."""
+        self.assertEqual(chip_planner.chip_deadline_gw(8), 19)
+        self.assertEqual(chip_planner.chip_deadline_gw(19), 19)
+        self.assertIsNone(chip_planner.chip_deadline_gw(20))
+
 
 class TestSolveMilpChipGuardrail(unittest.TestCase):
     """solve_milp can only model BB/TC — WC/FH must never reach it, because
@@ -157,6 +163,7 @@ class TestChipFetchNonFatal(unittest.TestCase):
                 chips_used={"wildcard": [3], "free_hit": [5],
                             "triple_captain": [7]})
         self.assertEqual(milp.call_args.kwargs["chip_types"], ("bench_boost",))
+        self.assertEqual(milp.call_args.kwargs["chip_deadline_gw"], 19)
 
 
 if __name__ == "__main__":
