@@ -53,6 +53,14 @@ class TestCliFlags(unittest.TestCase):
         self.assertIn("--no-dashboard", out.stdout)
         self.assertIn("--target-gw", out.stdout)
 
+    def test_help_lists_time_limit(self):
+        """--time-limit is advertised to the user."""
+        out = subprocess.run(
+            [sys.executable, os.path.join(SRC, "weekly_report.py"), "--help"],
+            capture_output=True, text=True, timeout=60)
+        self.assertEqual(out.returncode, 0)
+        self.assertIn("--time-limit", out.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()
