@@ -4,6 +4,14 @@ solver for FPL transfer planning.
 
 This engine encapsulates the MILP problem formulation (transfers, XI, captaincy)
 and solver orchestration (PuLP/CBC).
+
+Hit pricing (why the model can be trusted with an unconstrained hit budget):
+the objective contains `-4 * hit[t]` for EVERY t in the horizon, and `hit[t]`
+is only lower-bounded by `TR[t] - FT[t]`, so the solver sets it to exactly the
+number of paid transfers. A hit is therefore taken if and only if the points it
+unlocks across the remaining horizon exceed 4 — the model is comparing the hit
+cost against the full multi-GW payoff, not against a single gameweek. That is
+the whole ROI rule; there is no separate heuristic layer.
 """
 
 import pulp
@@ -145,6 +153,12 @@ def solve_milp(pool, forecast, budget, ft_start, horizon, max_hit_per_gw,
     """
     Build and solve the multi-period transfer MILP.
 
+    `max_hit_per_gw` caps EXTRA transfers per GW (TR[t] - FT[t]), not hit cost:
+    a value of 1 allows one -4 hit per GW. `None` means unconstrained — the
+    solver is free to pay for as many hits as the objective justifies. TR[t] is
+    already bounded by the pool size, so "unconstrained" is finite and cannot
+    make the model unbounded.
+
     `risk_mode` (None / "agresif" / "chase") is the opt-in variance lever
     described above RISK_MODES. It is a no-op unless `sigma_by_id` is given,
     and risk_mode=None leaves the objective BIT-IDENTICAL to the un-tilted
@@ -191,6 +205,15 @@ def solve_milp(pool, forecast, budget, ft_start, horizon, max_hit_per_gw,
     ids = list(pool["element_id"])
     N = len(ids)
     H = horizon
+
+    # Big-M for the hit/FT linearisation. The original constant 10 silently
+    # capped TR[t] - FT[t] at 10 even when max_hit_per_gw asked for more, so a
+    # "free" run would have been truncated by the big-M instead of the bound.
+    # Keep it as TIGHT as the bound in force: a loose M weakens the LP
+    # relaxation and can cost the Optimal proof. TR[t] <= 15 (the squad size,
+    # see squad15), so 15 is a valid M for an unconstrained run.
+    free_hits = max_hit_per_gw is None
+    M_hit = max(5, 15 if free_hits else min(int(max_hit_per_gw), 15))
 
     # Lookup dicts from forecast
     fc_map = {}
@@ -371,9 +394,9 @@ def solve_milp(pool, forecast, budget, ft_start, horizon, max_hit_per_gw,
 
         prob += u[t] >= FT[t] - tr_used, f"u_ge_{t}"
         prob += u[t] >= 0, f"u_nn_{t}"
-        prob += u[t] <= FT[t] - tr_used + BIG_M * z[t], f"u_ub_{t}"
-        prob += u[t] <= BIG_M * (1 - z[t]), f"u_hit_{t}"
-        prob += tr_used - FT[t] <= BIG_M * z[t], f"z_act_{t}"
+        prob += u[t] <= FT[t] - tr_used + M_hit * z[t], f"u_ub_{t}"
+        prob += u[t] <= M_hit * (1 - z[t]), f"u_hit_{t}"
+        prob += tr_used - FT[t] <= M_hit * z[t], f"z_act_{t}"
         ft_plus = u[t] + 1
         if t < H - 1:
             z2 = pulp.LpVariable(f"z2_{t}", cat="Binary")
@@ -386,7 +409,8 @@ def solve_milp(pool, forecast, budget, ft_start, horizon, max_hit_per_gw,
             prob += hit[t] == 0, f"hit_zero_{t}"
         else:
             prob += hit[t] >= TR[t] - FT[t], f"hit_ge_{t}"
-            prob += TR[t] - FT[t] <= max_hit_per_gw, f"max_hit_{t}"
+            if not free_hits:
+                prob += TR[t] - FT[t] <= max_hit_per_gw, f"max_hit_{t}"
 
         # ---- Chip constraints ----
         # At most one chip active per GW. (For a single chip type this also

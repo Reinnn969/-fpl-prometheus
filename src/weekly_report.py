@@ -533,7 +533,8 @@ def _print_ringkasan(next_gw, current_gw, out, branch_result):
 # ---------------------------------------------------------------------------
 
 def _run_tidak(next_gw, current_gw, team_id, horizon, ft, squad_override, bootstrap, out,
-               fc=None, fixtures=None, hold_names=(), time_limit=None):
+               fc=None, fixtures=None, hold_names=(), time_limit=None,
+               max_hit_per_gw=None):
     print("\n## SQUAD ANALYSIS ##")
     # ONE forecast basis: the squad analysis consumes the FRESH forecast's
     # next-GW column (not the single-GW serve), so transfer plan, chip timing
@@ -578,7 +579,13 @@ def _run_tidak(next_gw, current_gw, team_id, horizon, ft, squad_override, bootst
     # Only forward when set, so each callee keeps its own default (120; the
     # big-horizon path raises it to 300 via max()).
     solver_kw = {"time_limit": time_limit} if time_limit else {}
-    pl = run_plan(team_id, ft, horizon, 1, next_gw, squad_override,
+    # No manager-imposed cap by default: the MILP decides how many hits the
+    # horizon actually pays for (objective already charges -4 per hit).
+    print("  Hit policy: "
+          + ("BEBAS — solver memutuskan berapa hit yang layak dibayar."
+             if max_hit_per_gw is None else
+             f"dibatasi manual max {max_hit_per_gw} extra transfer/GW."))
+    pl = run_plan(team_id, ft, horizon, max_hit_per_gw, next_gw, squad_override,
                   forecast_override=fc, no_sell_ids=hold_ids, **solver_kw)
     rec_lines = []
 
@@ -696,7 +703,7 @@ def _run_tidak(next_gw, current_gw, team_id, horizon, ft, squad_override, bootst
 
     print("\n## CHIP TIMING ##")
     chip = run_chip_planner(team_id, ft, horizon,
-                            1, next_gw, squad_override, print_out=True,
+                            max_hit_per_gw, next_gw, squad_override, print_out=True,
                             forecast_override=fc, no_sell_ids=hold_ids,
                             **solver_kw)
 
@@ -1232,6 +1239,11 @@ def main():
                         help="web_name of a player the solver must NOT sell in "
                              "any GW (repeatable). Use for manager decisions "
                              "that override the model, e.g. --hold Wissa.")
+    parser.add_argument("--max-hit-per-gw", type=int, default=None, metavar="N",
+                        help="Cap EXTRA transfers per GW beyond free transfers "
+                             "(1 = at most one -4 hit per GW). Omit for the "
+                             "default: NO cap, the solver takes a hit whenever "
+                             "the horizon pays for it.")
     parser.add_argument("--time-limit", type=int, default=None, metavar="SEC",
                         help="MILP time limit per solve in seconds. Omit to use "
                              "the defaults (120; 300 for horizons >= 10). Raise "
@@ -1344,7 +1356,8 @@ def main():
     branch = _run_tidak(next_gw, current_gw, args.team_id, args.horizon, ft,
                         args.squad_override, bootstrap, out,
                         fc=(fc_df, fc_path), fixtures=fixtures_raw,
-                        hold_names=args.hold, time_limit=args.time_limit)
+                        hold_names=args.hold, time_limit=args.time_limit,
+                        max_hit_per_gw=args.max_hit_per_gw)
 
     # 7b. JSON export — dump MURNI hasil ter-solve dari memori (no re-solve).
     export_path = write_export_json(branch, out, fc_df, fixtures_raw, bootstrap,

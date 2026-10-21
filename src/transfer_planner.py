@@ -170,9 +170,10 @@ def print_results(results, baseline_capt, status_str, obj_val, solve_time,
                    "(gap terbuka).\n  Ini solusi terbaik yang ditemukan dalam "
                    "batas waktu; belum tentu solusi global.")
     print(f"\nSolver status: {status_str}{opt_tag}")
+    hit_tag = "unconstrained" if max_hit_per_gw is None else max_hit_per_gw
     print(f"Solve time: {solve_time:.1f}s | Budget: {budget:.1f}m "
           f"(harga jual akurat) | "
-          f"FT start: {ft_start} | Max hit/GW: {max_hit_per_gw}")
+          f"FT start: {ft_start} | Max hit/GW: {hit_tag}")
 
     total_xi_capt = 0
     total_baseline = 0
@@ -496,8 +497,11 @@ def main():
     parser.add_argument("--time-limit", type=int, default=120,
                         help="CBC solve time limit in seconds (default 120; "
                              "auto-raised to 300 for horizon >= 10).")
-    parser.add_argument("--max-hit-per-gw", type=int, default=1,
-                        help="Max extra transfers per GW (default 1, i.e. max -4 hit).")
+    parser.add_argument("--max-hit-per-gw", type=int, default=None,
+                        help="Max EXTRA transfers per GW beyond free transfers "
+                             "(so 1 = at most one -4 hit in a GW). Omit for "
+                             "UNCONSTRAINED: the solver takes a hit whenever "
+                             "the extra points over the horizon beat the -4.")
     parser.add_argument("--gw", type=int, default=None,
                         help="Override current gameweek (auto if omitted).")
     parser.add_argument("--squad-override", default=None, metavar="PATH",

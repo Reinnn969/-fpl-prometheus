@@ -61,6 +61,22 @@ class TestCliFlags(unittest.TestCase):
         self.assertEqual(out.returncode, 0)
         self.assertIn("--time-limit", out.stdout)
 
+    def test_help_lists_max_hit_per_gw(self):
+        """--max-hit-per-gw stays available as a MANUAL override."""
+        out = subprocess.run(
+            [sys.executable, os.path.join(SRC, "weekly_report.py"), "--help"],
+            capture_output=True, text=True, timeout=60)
+        self.assertEqual(out.returncode, 0)
+        self.assertIn("--max-hit-per-gw", out.stdout)
+
+    def test_max_hit_default_is_free(self):
+        """The default must be None (unconstrained), not a manager-imposed cap."""
+        src = open(os.path.join(SRC, "weekly_report.py")).read()
+        self.assertIn('parser.add_argument("--max-hit-per-gw", type=int, '
+                      'default=None', src)
+        self.assertIn('parser.add_argument("--hold", action="append", '
+                      'default=[]', src)
+
 
 if __name__ == "__main__":
     unittest.main()

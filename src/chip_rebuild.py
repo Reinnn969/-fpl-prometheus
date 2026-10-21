@@ -390,9 +390,9 @@ def main():
     parser.add_argument("--time-limit", type=int, default=120,
                         help="CBC time limit in seconds (auto-raised to 300 "
                              "for horizon >= 10).")
-    parser.add_argument("--max-hit-per-gw", type=int, default=1,
-                        help="Max extra transfers per GW after the chip GW "
-                             "(default 1).")
+    parser.add_argument("--max-hit-per-gw", type=int, default=None,
+                        help="Max EXTRA transfers per GW after the chip GW "
+                             "(1 = at most one -4 hit). Omit for unconstrained.")
     parser.add_argument("--squad-override", default=None, metavar="PATH",
                         help="Manual squad JSON instead of the FPL API.")
     parser.add_argument("--forecast", default=None, metavar="PATH",

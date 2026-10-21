@@ -338,7 +338,7 @@ CLI flag + konstanta di kode.
 | `--top` | Jumlah baris top picks | tidak | 50 (inference) / 15 (forecast) | `inference.py:935`, `multi_gw_forecast.py:321` |
 | `--models` | Path model artifact | tidak | `models/` | `inference.py:937`, `multi_gw_forecast.py:319` |
 | `--time-limit` | Batas waktu solver (detik) | tidak | 120 (→300 bila horizon≥10, `transfer_planner.py:39-41`) | `transfer_planner.py:718` |
-| `--max-hit-per-gw` | Maks penalty hit per GW | tidak | 1 | `transfer_planner.py` |
+| `--max-hit-per-gw` | Maks *extra transfer* per GW (1 = maksimal satu hit -4). Kosong = **tanpa batas**: solver membayar hit selama ROI-nya positif | tidak | None (bebas) | `transfer_planner.py` |
 | `--free-transfers` | Jumlah FT (CLI planner) | **wajib** di CLI | — (`required=True`) | `transfer_planner.py:714`, `chip_planner.py:570` |
 | `DEFAULT_HORIZON` | Konstanta menu | — | 6 | `fpl_menu.py:97` |
 | `MIN_HORIZON`/`MAX_HORIZON` | Batas horizon | — | 1/19 | `fpl_menu.py:98-99` |

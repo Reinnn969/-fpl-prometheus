@@ -655,7 +655,9 @@ def main():
                         help="Current number of free transfers available.")
     parser.add_argument("--horizon", type=int, default=4,
                         help="Number of gameweeks in the plan (default 4).")
-    parser.add_argument("--max-hit-per-gw", type=int, default=1)
+    parser.add_argument("--max-hit-per-gw", type=int, default=None,
+                        help="Max EXTRA transfers per GW (1 = at most one -4 "
+                             "hit). Omit for unconstrained.")
     parser.add_argument("--gw", type=int, default=None,
                         help="Override current gameweek (auto if omitted).")
     parser.add_argument("--squad-override", default=None, metavar="PATH",
