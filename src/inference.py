@@ -79,6 +79,39 @@ def _project_root():
 from utils import fetch_json  # single impl (dedupe: identical copy was in utils.py)
 
 
+def player_selected_count(player, total_players):
+    """Managers who own `player`, on the scale TRAINING used.
+
+    Training (`merged_gw.csv`) carries a `selected` column = absolute number of
+    managers. The live bootstrap does NOT have it — it only exposes
+    `selected_by_percent`. Reading `player["selected"]` therefore silently
+    returned 0 for EVERY player, and the two ownership features built from it
+    (`differential_index`, `xg_xa_ownership_ratio`) collapsed into pure
+    functions of recent form:
+
+        differential_index = (r3 + 1) / (0 + 1) * 1000 = (r3 + 1) * 1000
+
+    Training's differential_index has p99 = 2.9; serving produced 333-10667,
+    perfectly collinear with rolling_3_avg_total_points (corr +1.000 vs +0.004
+    in training). Ridge's negative coefficient on that feature then punished
+    in-form players harder the better they were playing: Groß (r3 8.33) lost
+    4.48 pts, King (r3 2.00) only 1.44 — which is the whole reason the GW8
+    plan recommended selling Groß for King.
+
+    Reconstructing the absolute count from the percentage restores the
+    training scale. `total_players` is bootstrap["total_players"] (11.1M).
+    """
+    try:
+        pct = float(player.get("selected_by_percent") or 0.0)
+    except (TypeError, ValueError):
+        pct = 0.0
+    try:
+        total = float(total_players or 0.0)
+    except (TypeError, ValueError):
+        total = 0.0
+    return pct / 100.0 * total
+
+
 def detect_next_gw(bootstrap):
     """Return the next gameweek id based on the events list."""
     events = bootstrap["events"]
@@ -362,7 +395,7 @@ def build_player_features(bootstrap, target_gw, fixtures_df,
         r3_xa = feats.get("rolling_3_avg_expected_assists", 0) or 0
         r3_pts = feats.get("rolling_3_avg_total_points", 0) or 0
         r5_pts = feats.get("rolling_5_avg_total_points", 0) or 0
-        sel = player.get("selected", 0) or 0
+        sel = player_selected_count(player, bootstrap.get("total_players"))
 
         feats["xg_xa_ownership_ratio"] = (r3_xg + r3_xa) / (sel + 1.0)
         feats["short_form_trend"] = r3_pts - r5_pts

@@ -41,6 +41,7 @@ from inference import (
     load_models,
     _posthoc_maps,
     chance_multiplier,
+    player_selected_count,
 )
 
 
@@ -106,7 +107,7 @@ def build_base_features(bootstrap, next_gw, summaries):
         r3_xa = feats.get("rolling_3_avg_expected_assists", 0) or 0
         r3_pts = feats.get("rolling_3_avg_total_points", 0) or 0
         r5_pts = feats.get("rolling_5_avg_total_points", 0) or 0
-        sel = player.get("selected", 0) or 0
+        sel = player_selected_count(player, bootstrap.get("total_players"))
 
         feats["xg_xa_ownership_ratio"] = (r3_xg + r3_xa) / (sel + 1.0)
         feats["short_form_trend"] = r3_pts - r5_pts
