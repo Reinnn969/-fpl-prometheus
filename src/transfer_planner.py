@@ -16,14 +16,14 @@ Usage:
     python src/transfer_planner.py --team-id 8089312 --free-transfers 1 --horizon 4
 """
 
-import os, sys, argparse, json
+import os, sys, argparse
 import pandas as pd
 
 sys.path.insert(0, os.path.dirname(__file__))
-from inference import _project_root
+from inference import _project_root, load_overrides_resolved
 from utils import (load_bootstrap, detect_next_gw, fetch_squad,
                    load_manual_squad, find_forecast)
-from wildcard_optimizer import BENCH_WEIGHT
+from wildcard_optimizer import BENCH_WEIGHT, UNAVAILABLE_STATUS
 from optimizer_engine import solve_milp
 
 BENCH_W = BENCH_WEIGHT  # 0.1
@@ -68,18 +68,37 @@ def build_pool(bootstrap, forecast, squad_ids, horizon_cols, top_n=40):
     """
     Candidate pool = current squad + top-N per position by total horizon pts
     (N = top_n; default 40). Returns forecast rows for pool players only.
+
+    Players the API marks UNAVAILABLE (injured / suspended / left the league)
+    are excluded from the BUYABLE candidates. Without this the solver happily
+    signs a player with `news='Knee injury - Unknown return date'`: the
+    chance_of_playing discount in multi_gw_forecast applies to the NEXT GW
+    only, so from GW+1 onward an injured player carries a full, undiscounted
+    prediction and ranks into the top-N per position. Verified live on
+    2026-10-22: Semenyo (i, 40.3 pts), Martinez (i, 33.6) and Ekitike (i,
+    20.6) were all inside the pool, and a forced solve bought Semenyo.
+
+    A player ALREADY in the squad stays in the pool even when unavailable:
+    he must remain sellable, otherwise `squad15` would be infeasible and the
+    plan would strand a dead asset instead of moving it on.
     """
     fc = forecast.copy()
     fc["horizon_total"] = fc[horizon_cols].sum(axis=1)
     avail = set(fc[fc["horizon_total"].notna()]["element_id"])
 
-    # current squad (always in pool)
+    # current squad (always in pool, even if unavailable — must stay sellable)
     in_squad = set(squad_ids) & avail
 
-    # top-40 per position (excluding those already in squad)
+    status_by_id = {int(e["id"]): e.get("status", "a")
+                    for e in bootstrap.get("elements") or []}
+    buyable = fc[~fc["element_id"].map(
+        lambda i: status_by_id.get(int(i)) in UNAVAILABLE_STATUS)]
+
+    # top-N per position (excluding those already in squad)
     pool_ids = set(in_squad)
     for pos in [1, 2, 3, 4]:
-        pos_fc = fc[(fc["position"] == pos) & (~fc["element_id"].isin(in_squad))]
+        pos_fc = buyable[(buyable["position"] == pos) &
+                         (~buyable["element_id"].isin(in_squad))]
         top_n_ids = pos_fc.nlargest(top_n, "horizon_total")["element_id"].tolist()
         pool_ids.update(top_n_ids)
 
@@ -271,29 +290,50 @@ def build_guardrail_dicts(bootstrap):
     the same report — so the chip estimates described a plan nobody was going
     to follow.
     """
-    overrides_path = os.path.join(_project_root(), "data", "overrides.json")
-    overrides = {}
-    if os.path.exists(overrides_path):
-        try:
-            with open(overrides_path, "r") as f:
-                overrides = json.load(f)
-        except Exception:
-            pass
-    overrides_lower = {k.lower(): v for k, v in overrides.items()}
+    # Keyed by ELEMENT ID via the shared resolver, not by web_name: names are
+    # not unique (18 duplicates live on 2026-10-22, e.g. Martinez 28/419), so
+    # a name-keyed dict silently applied one entry to every namesake — and
+    # because this dict is built with `{k.lower(): v}` the LAST element won,
+    # which is an arbitrary pick rather than a decision.
+    by_id, ambiguous = load_overrides_resolved(bootstrap)
 
     xm_dict, status_dict, own_dict = {}, {}, {}
     for el in bootstrap["elements"]:
         eid = el["id"]
         status = el.get("status", "a")
-        chance = el.get("chance_of_playing_this_round")
+        # `chance_of_playing_next_round`, NOT `_this_round`: once a deadline
+        # passes, `_this_round` still describes the gameweek that just locked,
+        # so it goes stale for the GW the plan is actually about. On
+        # 2026-10-22, 25 of the 464 players with status='a' and empty `news`
+        # (unambiguously fit) still carried `_this_round` < 100 while
+        # `_next_round` was 100 for all of them. Using the stale field put
+        # 13 available players below the xM<60 captaincy guardrail — including
+        # Isak (25 -> 100, xM 22.5), a planned GW15 transfer-in.
+        # inference.py and multi_gw_forecast.py both read _next_round; this
+        # keeps the planner consistent with the predictions it plans against.
+        chance = el.get("chance_of_playing_next_round")
         if chance is None:
             chance = 100 if status == 'a' else 0
+        # The live API returns several numeric fields as STRINGS
+        # (`selected_by_percent` is '44.5', and `ep_next`/`form` likewise), so
+        # never assume `chance` is already a number. inference.chance_multiplier
+        # coerces for exactly this reason; this path must too, or a stringified
+        # field turns into `TypeError: unsupported operand type(s) for /`.
+        try:
+            chance = float(chance)
+        except (TypeError, ValueError):
+            chance = 100.0 if status == 'a' else 0.0
         xm = 90.0 * (chance / 100.0)
 
-        ov = overrides_lower.get(el["web_name"].lower())
+        ov = by_id.get(eid)
         if ov:
             if "xM" in ov:
-                xm = float(ov["xM"])
+                # A null/typo'd xM must not take the whole guardrail build
+                # down: fall back to the API-derived value for this player.
+                try:
+                    xm = float(ov["xM"])
+                except (TypeError, ValueError):
+                    pass
             if "status" in ov:
                 ov_s = ov["status"].lower()
                 if ov_s in ("fit", "available", "a"): status = "a"
@@ -306,6 +346,10 @@ def build_guardrail_dicts(bootstrap):
             own_dict[eid] = float(el.get("selected_by_percent") or 0.0)
         except (TypeError, ValueError):
             own_dict[eid] = 0.0
+    for name, ids in ambiguous:
+        print(f"  WARNING: override {name!r} is ambiguous — {len(ids)} players "
+              f"share that web_name (ids {ids}); entry skipped. Add "
+              f"\"id\": <element_id> to target one of them.")
     return xm_dict, status_dict, own_dict
 
 

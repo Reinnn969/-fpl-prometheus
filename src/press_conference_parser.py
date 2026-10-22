@@ -29,7 +29,14 @@ def fetch_fpl_news():
     for p in elements:
         news = p.get("news", "").strip()
         if news:
-            news_text += f"{p['web_name']} (status: {p.get('status')}, chance: {p.get('chance_of_playing_this_round')}): {news}\n"
+            # The element id is carried through so the override file can be
+            # keyed unambiguously: `web_name` is NOT unique (18 duplicates live
+            # on 2026-10-22, three of them two real players each), and a
+            # name-keyed entry applies to every namesake.
+            news_text += (f"id={p['id']} {p['web_name']} "
+                          f"(status: {p.get('status')}, "
+                          f"chance: {p.get('chance_of_playing_next_round')}): "
+                          f"{news}\n")
 
     return news_text
 
@@ -53,11 +60,12 @@ def parse_text_with_llm(text):
     prompt = f"""
 You are an expert FPL (Fantasy Premier League) analyst. Extract player injury updates, fitness status, expected minutes (xM, between 0 and 90), and rotation risk ("low", "medium", "high") from the following list of player news snippets.
 
-Return ONLY a valid JSON object mapping player web_name (lowercase) to an object with "xM" (integer 0-90), "status" (string like "fit", "doubtful", "injured"), and "rotation_risk" (string "low", "medium", "high").
+Return ONLY a valid JSON object mapping each player's numeric element id (the `id=` field, as a STRING key) to an object with "id" (that same id as an integer), "xM" (integer 0-90), "status" (string like "fit", "doubtful", "injured"), and "rotation_risk" (string "low", "medium", "high").
+Keying by id is required: player web_name is not unique and several players share a name.
 Example:
 {{
-  "haaland": {{"xM": 90, "status": "fit", "rotation_risk": "low"}},
-  "saka": {{"xM": 45, "status": "doubtful", "rotation_risk": "medium"}}
+  "355": {{"id": 355, "xM": 90, "status": "fit", "rotation_risk": "low"}},
+  "19": {{"id": 19, "xM": 45, "status": "doubtful", "rotation_risk": "medium"}}
 }}
 
 Player News:

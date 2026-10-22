@@ -83,15 +83,35 @@ def load_bootstrap():
     return fetch_json(FPL_API + "/bootstrap-static/")
 
 
+def season_end_gw(bootstrap):
+    """Highest gameweek id in the season, or 38 when it cannot be derived.
+
+    Everything that turns a horizon into a list of `gwN` columns must stop
+    here: `range(next_gw, next_gw + horizon)` runs past the end of the season
+    when the caller is near GW38, and a phantom `gw39` column does not exist in
+    the fixtures feed. `build_forecast_rows` then takes its "no fixtures this
+    GW" branch, which returns a frame with only 9 of the 43 model columns —
+    and because that frame is not empty, `generate_forecast` proceeds to
+    `rows_df[get_feature_columns()]` and dies with a KeyError.
+    """
+    ids = [int(e["id"]) for e in bootstrap.get("events") or []
+           if e.get("id") is not None]
+    return max(ids) if ids else 38
+
+
 def detect_next_gw(bootstrap):
     """Return the id of the next (upcoming) gameweek."""
     events = bootstrap["events"]
+    last = season_end_gw(bootstrap)
     nxt = [e for e in events if e.get("is_next")]
     if nxt:
         return nxt[0]["id"]
     cur = [e for e in events if e.get("is_current")]
     if cur:
-        return cur[0]["id"] + 1
+        # After the GW38 deadline `is_next` is empty and this fallback would
+        # otherwise hand callers gw39, which has no fixtures and no forecast
+        # column. Clamp to the last real gameweek instead.
+        return min(cur[0]["id"] + 1, last)
     import datetime
     now = datetime.datetime.now(datetime.timezone.utc)
     for e in events:

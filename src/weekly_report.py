@@ -1360,6 +1360,16 @@ def main():
         models_dir=os.path.join(_project_root(), "models"),
         summaries=summaries)
 
+    # 5b-bis. generate_forecast clamps the horizon at the final gameweek of the
+    #     season (a phantom gw39 has no fixtures and no column). Every consumer
+    #     below derives its `gwN` list from `horizon`, so it must be the CLAMPED
+    #     value or the report would ask for a column the forecast never wrote.
+    horizon = len([c for c in fc_df.columns
+                   if c.startswith("gw") and c[2:].isdigit()])
+    if horizon != args.horizon:
+        print(f"  [INFO] horizon dipakai: {horizon} (diminta {args.horizon}, "
+              f"dibatasi akhir musim GW{next_gw + horizon - 1})")
+
     # 5c. Guard: the single-GW serve (out) and the fresh multi-GW forecast
     #     must agree on next_gw — otherwise the report would mix two bases.
     seq = fc_df.set_index("element_id")[f"gw{next_gw}"]
@@ -1373,7 +1383,7 @@ def main():
     _check_fresh_predictions(save_path, bootstrap)
 
     # 7. Normal flow: squad + transfer plan + chip timing (with auto callout).
-    branch = _run_tidak(next_gw, current_gw, args.team_id, args.horizon, ft,
+    branch = _run_tidak(next_gw, current_gw, args.team_id, horizon, ft,
                         args.squad_override, bootstrap, out,
                         fc=(fc_df, fc_path), fixtures=fixtures_raw,
                         hold_names=args.hold, time_limit=args.time_limit,
@@ -1381,7 +1391,7 @@ def main():
 
     # 7b. JSON export — dump MURNI hasil ter-solve dari memori (no re-solve).
     export_path = write_export_json(branch, out, fc_df, fixtures_raw, bootstrap,
-                                    next_gw, args.horizon, args.team_id, ft,
+                                    next_gw, horizon, args.team_id, ft,
                                     processed_dir)
     copy_to_storage(export_path)  # JSON export ke folder json/
 

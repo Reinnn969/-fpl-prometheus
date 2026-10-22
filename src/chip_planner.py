@@ -45,6 +45,7 @@ from transfer_planner import (build_pool, build_guardrail_dicts, solve_milp,
                               BIG_HORIZON_MIN, BIG_HORIZON_POOL_TOP,
                               BIG_HORIZON_TIME_LIMIT)
 from optimizer_engine import honest_status, cbc_solver, _gw_number
+from wildcard_optimizer import UNAVAILABLE_STATUS
 
 # Chip name -> how many allocations remain this period for that chip type.
 # In 2026-27 each chip has 2 allocations across two periods; we only model the
@@ -209,11 +210,25 @@ def one_off_gw_opt(pool, pts_for_gw, budget, time_limit=60):
 # Chip evaluation
 # ---------------------------------------------------------------------------
 
-def build_gw_pool(forecast, gw_col, top_n=50):
-    """Top-N per position by a single GW's predicted points (for Free Hit)."""
+def build_gw_pool(forecast, gw_col, top_n=50, bootstrap=None):
+    """Top-N per position by a single GW's predicted points (for Free Hit).
+
+    When `bootstrap` is given, players the API marks UNAVAILABLE (injured /
+    suspended / left the league) are dropped. The multi-GW forecast only
+    discounts `chance_of_playing` on the NEXT gameweek, so from GW+1 onward an
+    injured player still carries a full prediction and ranks into the top-N —
+    which is how 14 unavailable players ended up in the GW9 Free-Hit pool.
+    Without `bootstrap` the old behaviour is kept (callers that pass no live
+    snapshot cannot classify status); every production call site passes it.
+    """
     fc = forecast.copy()
     fc["__gw"] = fc[gw_col].fillna(0)
     fc = fc[fc["__gw"] > 0]
+    if bootstrap is not None:
+        status_by_id = {int(e["id"]): e.get("status", "a")
+                        for e in bootstrap.get("elements") or []}
+        fc = fc[~fc["element_id"].map(
+            lambda i: status_by_id.get(int(i)) in UNAVAILABLE_STATUS)]
     out = []
     for pnum in [1, 2, 3, 4]:
         sub = fc[fc["position"] == pnum].nlargest(top_n, "__gw")
@@ -249,12 +264,12 @@ def evaluate_triple_captain(results, fc_map):
     return rows, best
 
 
-def evaluate_free_hit(results, forecast, budget):
+def evaluate_free_hit(results, forecast, budget, bootstrap=None):
     """Best GW for Free Hit = largest one-off Vs plan gain."""
     rows = []
     for r in results:
         gc = r["gw"]
-        pool = build_gw_pool(forecast, gc)
+        pool = build_gw_pool(forecast, gc, bootstrap=bootstrap)
         pts_gw = dict(zip(forecast["element_id"], forecast[gc]))
         one_capt, one_base, cap_id, st, obj = one_off_gw_opt(pool, pts_gw, budget)
         gain = one_capt - r["xi_capt"]
@@ -315,7 +330,7 @@ def _cap_period1(rows, best, deadline, metric):
 
 def evaluate_all_chips(results, forecast, budget, pool, horizon_cols, squad_ids,
                        ft_start, max_hit_per_gw, fc_map, avail=None,
-                       chip_deadline=None):
+                       chip_deadline=None, bootstrap=None):
     """Compute each available chip's per-GW rows + best, ONCE, and return them.
 
     `avail` (optional) is the list of chips still available this period. When a
@@ -332,7 +347,8 @@ def evaluate_all_chips(results, forecast, budget, pool, horizon_cols, squad_ids,
     tc_rows, tc_best = evaluate_triple_captain(results, fc_map)
     tc_rows, tc_best = _cap_period1(tc_rows, tc_best, chip_deadline,
                                     "captain_pts")
-    fh_rows, fh_best = evaluate_free_hit(results, forecast, budget)
+    fh_rows, fh_best = evaluate_free_hit(results, forecast, budget,
+                                         bootstrap=bootstrap)
     fh_rows, fh_best = _cap_period1(fh_rows, fh_best, chip_deadline, "gain")
     if "wildcard" in avail:
         wc_rows, wc_best = evaluate_wildcard(pool, forecast, budget, results,
@@ -486,7 +502,7 @@ def run_free_hit(team_id, next_gw, bootstrap, current_gw, free_transfers,
 
     # One-off rebuild pool = top-N per position by GW points.
     gw_col = "gw" + str(next_gw)
-    pool = build_gw_pool(forecast, gw_col, top_n=50)
+    pool = build_gw_pool(forecast, gw_col, top_n=50, bootstrap=bootstrap)
     pts_gw = dict(zip(forecast["element_id"], forecast[gw_col]))
     one_capt, one_base, cap_id, st, obj = one_off_gw_opt(pool, pts_gw, budget)
     if st not in ("Optimal", "Feasible"):
@@ -639,7 +655,8 @@ def run_chip_planner(team_id, free_transfers, horizon, max_hit_per_gw, gw,
 
     evals = evaluate_all_chips(results, forecast, budget, pool, horizon_cols,
                                squad_ids, free_transfers, max_hit_per_gw, fc_map,
-                               avail, chip_deadline=chip_deadline_gw(next_gw))
+                               avail, chip_deadline=chip_deadline_gw(next_gw),
+                               bootstrap=bootstrap)
     out["evals"] = evals
 
     if print_out:

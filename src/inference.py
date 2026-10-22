@@ -108,19 +108,58 @@ def audit_overrides(bootstrap, min_starts=3, min_minutes=270):
     except Exception:
         return []
 
-    by_name = {}
+    by_name, by_id = {}, {}
     for e in bootstrap.get("elements") or []:
-        by_name[str(e.get("web_name", "")).lower()] = e
+        by_name.setdefault(str(e.get("web_name", "")).lower(), []).append(e)
+        by_id[int(e["id"])] = e
 
     stale = []
     for name, ov in overrides.items():
         if not isinstance(ov, dict):
-            continue
-        el = by_name.get(str(name).lower())
-        if el is None:
-            stale.append({"name": name, "reason": "not in the live API pool",
+            stale.append({"name": name, "reason":
+                          f"entry is {type(ov).__name__}, expected an object",
                           "override": ov})
             continue
+        # A non-numeric xM can never be applied; the prediction path now skips
+        # it per-player, but it should be surfaced here rather than sitting in
+        # the file looking authoritative.
+        if "xM" in ov:
+            try:
+                float(ov["xM"])
+            except (TypeError, ValueError):
+                stale.append({"name": name, "reason":
+                              f"xM={ov['xM']!r} is not a number — entry "
+                              "cannot be applied", "override": ov})
+                continue
+        # An entry may pin its target with "id" — the only unambiguous form,
+        # and the one new entries should use.
+        if "id" in ov:
+            try:
+                el = by_id.get(int(ov["id"]))
+            except (TypeError, ValueError):
+                el = None
+            if el is None:
+                stale.append({"name": name, "reason":
+                              f"id={ov['id']!r} is not in the live API pool",
+                              "override": ov})
+                continue
+        else:
+            matches = by_name.get(str(name).lower(), [])
+            if not matches:
+                stale.append({"name": name,
+                              "reason": "not in the live API pool",
+                              "override": ov})
+                continue
+            if len(matches) > 1:
+                # Applying it to all of them (old behaviour) corrupts the
+                # namesake; applying it to one is a coin flip. Make the author
+                # disambiguate with "id".
+                stale.append({"name": name, "reason": (
+                    f"{len(matches)} players share this web_name (ids "
+                    f"{[int(m['id']) for m in matches]}) — add \"id\": "
+                    f"<element_id> to target one"), "override": ov})
+                continue
+            el = matches[0]
         xm = ov.get("xM")
         api_status = el.get("status", "a")
         starts = int(el.get("starts") or 0)
@@ -138,6 +177,69 @@ def audit_overrides(bootstrap, min_starts=3, min_minutes=270):
                 "override": ov, "api_status": api_status,
                 "starts": starts, "minutes": minutes})
     return stale
+
+
+def load_overrides_resolved(bootstrap, path=None):
+    """Resolve `data/overrides.json` to a map keyed by ELEMENT ID.
+
+    The file is hand-written and keyed by lowercased `web_name`, but web_name
+    is not unique: the live bootstrap contains 18 duplicated names, and three
+    of those pairs are both real assets (Henderson 101/198, Martinez 28/419,
+    Thomas 173/642 — all >= 270 minutes). Matching on the name alone therefore
+    applies one entry to EVERY player who shares it: a single
+    `"martinez": {"xM": 0}` zeroed both the Chelsea and the Man Utd Martinez.
+
+    Resolution rules, in order:
+      1. An entry carrying `"id": <element_id>` targets exactly that player.
+         This is the unambiguous form and is what new entries should use.
+      2. Otherwise the lowercased name is matched. If exactly one player in
+         the live bootstrap has that name, it applies to him.
+      3. If the name matches several players, the entry is AMBIGUOUS and is
+         dropped — reported in `ambiguous` so the caller can warn. Applying it
+         to all of them (the old behaviour) is a silent corruption; applying it
+         to whichever happens to be last in the list is a coin flip.
+
+    Returns (by_id, ambiguous) where by_id maps element_id -> override dict and
+    ambiguous is a list of (name, [candidate element_ids]).
+    """
+    import json as _json
+    if path is None:
+        path = os.path.join(_project_root(), "data", "overrides.json")
+    if not os.path.exists(path):
+        return {}, []
+    try:
+        with open(path, "r") as f:
+            raw = _json.load(f)
+    except Exception as e:
+        print(f"  WARNING: could not read {path}: {e}")
+        return {}, []
+    if not isinstance(raw, dict):
+        print(f"  WARNING: {path} must be a JSON object; ignoring it")
+        return {}, []
+
+    by_name = {}
+    for e in bootstrap.get("elements") or []:
+        by_name.setdefault(str(e.get("web_name", "")).lower(), []).append(e)
+
+    by_id, ambiguous = {}, []
+    for key, ov in raw.items():
+        if not isinstance(ov, dict):
+            continue
+        if "id" in ov:
+            try:
+                by_id[int(ov["id"])] = ov
+            except (TypeError, ValueError):
+                print(f"  WARNING: override {key!r} has a non-integer id "
+                      f"{ov['id']!r}; ignored")
+            continue
+        matches = by_name.get(str(key).lower(), [])
+        if len(matches) == 1:
+            by_id[int(matches[0]["id"])] = ov
+        elif len(matches) > 1:
+            ambiguous.append((key, [int(m["id"]) for m in matches]))
+        # len(matches) == 0: a name no longer in the API — audit_overrides
+        # reports it; there is nothing to apply.
+    return by_id, ambiguous
 
 
 def player_selected_count(player, total_players):
@@ -991,27 +1093,44 @@ def run_prediction(bootstrap, fixtures_raw, target_gw, models_dir=None,
     y_post = y_ens * adj
 
     # ---- SYSTEM OVERRIDES (Expected Minutes xM) ----
-    import json
-    overrides_path = os.path.join(_project_root(), "data", "overrides.json")
-    if os.path.exists(overrides_path):
-        try:
-            with open(overrides_path, "r") as f:
-                overrides = json.load(f)
-            overrides_lower = {k.lower(): v for k, v in overrides.items()}
-
-            adjusted_y_post = []
-            for name, pred in zip(feats_df["web_name"].values, y_post):
-                name_lower = str(name).lower()
-                if name_lower in overrides_lower:
-                    xM = overrides_lower[name_lower].get("xM", 90.0)
-                    ratio = float(xM) / 90.0
-                    adjusted_y_post.append(pred * ratio)
-                else:
-                    adjusted_y_post.append(pred)
-            y_post = np.array(adjusted_y_post)
-            print("  Applied system overrides from data/overrides.json")
-        except Exception as e:
-            print(f"  WARNING: Could not apply overrides: {e}")
+    # Per-PLAYER error isolation: a single malformed entry (xM: null, a typo'd
+    # string, an override whose value is not a dict) used to raise inside the
+    # loop and be caught by the OUTER handler, which then discarded EVERY
+    # override in the file. One bad row silently disabled all the good ones.
+    # Now each entry is applied independently and a bad one is reported and
+    # skipped, leaving the rest in force.
+    # Keyed by ELEMENT ID, not web_name: `web_name` is not unique (18 duplicate
+    # names live on 2026-10-22, three of them two real players each), so a
+    # name-keyed lookup applied one entry to every namesake. See
+    # `load_overrides_resolved`.
+    by_id, ambiguous = load_overrides_resolved(bootstrap)
+    if by_id:
+        adjusted_y_post = []
+        applied, rejected = 0, []
+        for pid, name, pred in zip(feats_df["element_id"].values,
+                                   feats_df["web_name"].values, y_post):
+            ov = by_id.get(int(pid))
+            if ov is None:
+                adjusted_y_post.append(pred)
+                continue
+            try:
+                xM = float(ov.get("xM", 90.0))
+                adjusted_y_post.append(pred * (xM / 90.0))
+                applied += 1
+            except (TypeError, ValueError, AttributeError) as e:
+                # Keep the model's own value for THIS player only.
+                adjusted_y_post.append(pred)
+                rejected.append(f"{name} ({e})")
+        y_post = np.array(adjusted_y_post)
+        print(f"  Applied system overrides from data/overrides.json "
+              f"({applied} player(s))")
+        if rejected:
+            print("  WARNING: ignored malformed override entries: "
+                  + "; ".join(rejected))
+    for name, ids in ambiguous:
+        print(f"  WARNING: override {name!r} is ambiguous — {len(ids)} players "
+              f"share that web_name (ids {ids}); entry skipped. Add "
+              f"\"id\": <element_id> to target one of them.")
 
     chance_series = pd.Series(
         [None if chance.get(int(pid)) is None else chance.get(int(pid))

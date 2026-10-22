@@ -42,7 +42,9 @@ from inference import (
     _posthoc_maps,
     chance_multiplier,
     player_selected_count,
+    load_overrides_resolved,
 )
+from utils import season_end_gw
 
 
 def fetch_all_summaries(pids):
@@ -299,6 +301,20 @@ def generate_forecast(bootstrap, fixtures_raw, next_gw, horizon,
     if processed_dir is None:
         processed_dir = os.path.join(_project_root(), "data", "processed")
 
+    # Never build a column past the final gameweek of the season. A horizon
+    # that runs off the end (e.g. GW36 with --horizon 4) would otherwise emit a
+    # phantom `gw39` whose fixture list is empty; build_forecast_rows returns a
+    # 9-column frame for it, and the KeyError surfaces far downstream. Clamp
+    # here and say so, rather than producing a file nobody can load.
+    season_end = season_end_gw(bootstrap)
+    if horizon is None or horizon < 1:
+        raise ValueError(f"horizon must be >= 1, got {horizon!r}")
+    requested = horizon
+    horizon = min(horizon, max(season_end - next_gw + 1, 1))
+    if horizon < requested:
+        print(f"  [WARN] horizon {requested} runs past GW{season_end}; "
+              f"clamped to {horizon}")
+
     gw_list = list(range(next_gw, next_gw + horizon))
     print(f"Regenerating FRESH forecast GW{next_gw} -> GW{next_gw + horizon - 1} "
           f"({horizon} gameweeks)")
@@ -365,24 +381,39 @@ def generate_forecast(bootstrap, fixtures_raw, next_gw, horizon,
     out["chance_pct"] = out["element_id"].map(chance)
 
     # ---- SYSTEM OVERRIDES (Expected Minutes xM) ----
-    import json
-    overrides_path = os.path.join(_project_root(), "data", "overrides.json")
-    if os.path.exists(overrides_path):
-        try:
-            with open(overrides_path, "r") as f:
-                overrides = json.load(f)
-            overrides_lower = {k.lower(): v for k, v in overrides.items()}
-
-            for i, row in out.iterrows():
-                name_lower = str(row["name"]).lower()
-                if name_lower in overrides_lower:
-                    xM = overrides_lower[name_lower].get("xM", 90.0)
-                    ratio = float(xM) / 90.0
-                    for g in gw_list:
-                        out.at[i, f"gw{g}"] *= ratio
-            print("  Applied system overrides from data/overrides.json")
-        except Exception as e:
-            print(f"  WARNING: Could not apply overrides: {e}")
+    # Per-ROW error isolation, and the row is only written AFTER its ratio is
+    # known-good. The previous version multiplied `out.at[i, ...] *= ratio`
+    # inside the loop, so a malformed entry raised halfway through and left the
+    # forecast PARTIALLY overridden — worse than dropping the override, because
+    # the surviving file looks valid and nothing marks which rows were scaled.
+    #
+    # Keyed by ELEMENT ID: `name` is `web_name`, which is not unique (18
+    # duplicate names live on 2026-10-22), so a name-keyed lookup scaled every
+    # namesake of an override target.
+    by_id, ambiguous = load_overrides_resolved(bootstrap)
+    if by_id:
+        applied, rejected = 0, []
+        for i, row in out.iterrows():
+            ov = by_id.get(int(row["element_id"]))
+            if ov is None:
+                continue
+            try:
+                ratio = float(ov.get("xM", 90.0)) / 90.0
+            except (TypeError, ValueError, AttributeError) as e:
+                rejected.append(f"{row['name']} ({e})")
+                continue
+            for g in gw_list:
+                out.at[i, f"gw{g}"] = out.at[i, f"gw{g}"] * ratio
+            applied += 1
+        print(f"  Applied system overrides from data/overrides.json "
+              f"({applied} player(s))")
+        if rejected:
+            print("  WARNING: ignored malformed override entries: "
+                  + "; ".join(rejected))
+    for name, ids in ambiguous:
+        print(f"  WARNING: override {name!r} is ambiguous — {len(ids)} players "
+              f"share that web_name (ids {ids}); entry skipped. Add "
+              f"\"id\": <element_id> to target one of them.")
 
     # ---- Price-change projections (live bootstrap element fields) ----
     # cost_change_event/fall = per-GW delta in 0.1 units; price_change_percent
