@@ -157,6 +157,7 @@ def _differential_alts(eid, fc_df, own_by_id, next_gw, owned_eids,
             continue
         cands.append({"element_id": int(ceid), "name": r["name"],
                       "team": r.get("team", "?"), "price_m": cprice,
+                      "position": POS_SHORT.get(int(r.get("position") or 0), "?"),
                       "predicted_points": cpred, "ownership_pct": cpct,
                       "ownership_tier": ctier})
     cands.sort(key=lambda d: d["predicted_points"], reverse=True)
@@ -980,7 +981,11 @@ def write_export_json(branch, out, fc_df, fixtures_raw, bootstrap,
             "name": name_by_id.get(eid, "?"),
             "team": _team_short(team_by_id.get(eid)),
             "position": _posname(pos_by_id.get(eid)),
-            "price_m": (price_by_id.get(eid) or 0) / 100.0,
+            # now_cost is in TENTHS of a million (61 -> £6.1m), same scale as
+            # the `value` column used everywhere else. Dividing by 100 made
+            # every exported price 10x too small (£0.6m for a £6.1m Raya),
+            # which the HTML dashboard renders verbatim.
+            "price_m": (price_by_id.get(eid) or 0) / 10.0,
             "ownership_pct": round(opct, 1),
             "ownership_tier": _ownership_tier(opct),
             "predicted_points_per_gw": {
@@ -1043,7 +1048,7 @@ def write_export_json(branch, out, fc_df, fixtures_raw, bootstrap,
                 diffs.append({"for_player": a["name"],
                               "element_id": a["element_id"],
                               "name": a["name"], "team": a["team"],
-                              "position": "?", "price_m": a["price_m"],
+                              "position": a["position"], "price_m": a["price_m"],
                               "predicted_points": a["predicted_points"],
                               "ownership_pct": round(a["ownership_pct"], 1),
                               "ownership_tier": a["ownership_tier"]})

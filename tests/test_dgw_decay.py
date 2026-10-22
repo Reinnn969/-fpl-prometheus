@@ -55,10 +55,39 @@ def test_blank_and_mixed_players_stay_independent():
     assert len(out) == 2
 
 
+def test_single_fixture_negative_is_not_shrunk_by_the_cap():
+    """A NEGATIVE prediction must pass through unchanged.
+
+    The saturation cap is `best * 1.667`. For a single-fixture player
+    `total == best`, so a plain `.clip(upper=best * 1.667)` is a no-op while
+    `best > 0` — but when `best < 0` the ceiling lands BELOW the value and
+    shrinks it by a factor of 1.667. Chilwell (ridge -2.07, lgbm +1.48 ->
+    -0.297) came out as -0.495, which is what tripped the single-GW vs
+    multi-GW basis guard (0.198 max diff) on an otherwise consistent run.
+    """
+    out = combine_fixture_predictions([-0.296898], [643])
+    assert abs(out[643] - (-0.296898)) < 1e-12
+
+
+def test_zero_single_fixture_passes_through():
+    out = combine_fixture_predictions([0.0], [9])
+    assert out[9] == 0.0
+
+
+def test_negative_double_is_still_a_sum_not_a_capped_shrink():
+    """A double whose best is negative: the cap must not multiply it."""
+    out = combine_fixture_predictions([-1.0, -1.0], [11, 11])
+    want = -1.0 + (-1.0 * DGW_SECOND_FIXTURE_DECAY)
+    assert abs(out[11] - want) < 1e-9
+
+
 if __name__ == "__main__":
     test_single_fixture_player_is_untouched()
     test_dgw_second_fixture_is_decayed()
     test_dgw_sum_is_capped_at_saturation()
     test_symmetric_double_is_governed_by_decay_not_capped()
     test_blank_and_mixed_players_stay_independent()
-    print("test_dgw_decay: 5/5 OK")
+    test_single_fixture_negative_is_not_shrunk_by_the_cap()
+    test_zero_single_fixture_passes_through()
+    test_negative_double_is_still_a_sum_not_a_capped_shrink()
+    print("test_dgw_decay: 8/8 OK")

@@ -160,6 +160,14 @@ def combine_fixture_predictions(y_ens, element_ids):
 
     `y_ens` and `element_ids` are aligned arrays in fixture order; fixtures for
     one player must be contiguous with the first fixture first.
+
+    The cap is an UPPER bound, so it must never move a value DOWN when `best`
+    is negative: `best * 1.667` is then SMALLER than `best`, and a plain
+    `.clip(upper=...)` would push a single-fixture player's prediction away
+    from its model output (Chilwell: -0.297 -> -0.495, a 0.6x shrink that made
+    the single-GW serve and this forecast disagree). Multiplying only when
+    `best > 0` keeps the cap a saturation limit and leaves the negative
+    branch — and every single-fixture player — untouched.
     """
     s = pd.Series(np.asarray(y_ens, dtype=float), index=np.asarray(element_ids))
     grouped = s.groupby(level=0)
@@ -169,7 +177,11 @@ def combine_fixture_predictions(y_ens, element_ids):
     d = pd.Series(decayed, index=s.index)
     total = d.groupby(level=0).sum()
     best = d.groupby(level=0).max()
-    return total.clip(upper=best * DGW_MINUTE_SATURATION)
+    # Saturation only scales the cap upward from a POSITIVE best. With a
+    # non-positive best the ceiling is `best` itself, so the cap can only
+    # shrink a genuine double and never re-scores a single fixture.
+    upper = best.where(best <= 0, best * DGW_MINUTE_SATURATION)
+    return total.clip(upper=upper)
 
 
 STRENGTH_COLS = {
