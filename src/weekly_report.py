@@ -47,7 +47,7 @@ import pandas as pd
 sys.path.insert(0, os.path.dirname(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
 from inference import (_project_root, FPL_API, fetch_json, run_prediction,
-                       copy_to_storage as sync_gw_to_storage)
+                       copy_to_storage as sync_gw_to_storage, audit_overrides)
 from utils import load_bootstrap, detect_next_gw, copy_to_storage, detect_ft_from_api
 from squad_analysis import analyze_squad
 from transfer_planner import run_plan
@@ -178,7 +178,7 @@ def _preflight(bootstrap, fixtures_df, next_gw, summaries):
     print("\n=== PRE-FLIGHT CHECKS (fail-fast guardrails) ===")
 
     # 1. Feature parity — ALL players (~650), REAL data, shared summaries.
-    print("\n[1/2] Feature parity (feature_engine / inference / multi_gw_forecast)...")
+    print("\n[1/3] Feature parity (feature_engine / inference / multi_gw_forecast)...")
     ok_p, fails_p, notes_p = parity.run_parity(
         bootstrap=bootstrap, fixtures_df=fixtures_df, summaries=summaries,
         strength=None, target_gw=next_gw, fast=True, verbose=False)
@@ -194,8 +194,23 @@ def _preflight(bootstrap, fixtures_df, next_gw, summaries):
         if "VALUE parity" in n or "Cohort" in n:
             print("  " + n)
 
-    # 2. Team labels in every persisted inference output MUST match the live API.
-    print("\n[2/2] Team-label audit (all predictions/forecast CSVs vs bootstrap)...")
+    # 2. Stale overrides — a hand-maintained xM=0 entry silently zeroes every
+    #    prediction for a player the API says is available and starting. The
+    #    parser can never clear one (it only merges, and only sees players
+    #    that still have `news`), so check the file against the live API here.
+    print("\n[2/3] Override freshness (data/overrides.json vs live API)...")
+    stale_ovr = audit_overrides(bootstrap)
+    if stale_ovr:
+        for s in stale_ovr:
+            print(f"  STALE OVERRIDE {s['name']}: {s['reason']}",
+                  file=sys.stderr)
+        print("OVERRIDE AUDIT: FAILED — fix data/overrides.json before "
+              "recommending.", file=sys.stderr)
+        sys.exit(1)
+    print("  OK.")
+
+    # 3. Team labels in every persisted inference output MUST match the live API.
+    print("\n[3/3] Team-label audit (all predictions/forecast CSVs vs bootstrap)...")
     bootstrap_teams = teamck.bootstrap_teams_from_bootstrap(bootstrap)
     ok_t, hard_t, _ = teamck.run_team_check(bootstrap_teams=bootstrap_teams,
                                             verbose=False)

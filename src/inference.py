@@ -79,6 +79,67 @@ def _project_root():
 from utils import fetch_json  # single impl (dedupe: identical copy was in utils.py)
 
 
+def audit_overrides(bootstrap, min_starts=3, min_minutes=270):
+    """Flag `data/overrides.json` entries that CONTRADICT the live API.
+
+    The overrides file is hand-maintained and `update_overrides` only ever
+    MERGES (`current.update(...)`), while `fetch_fpl_news` feeds the parser
+    only players that still carry a non-empty `news` string. A player who
+    recovers therefore stops appearing in the parser's input and his old
+    entry is never revised or deleted — it just sits there pinning xM to 0.
+
+    That is not hypothetical: "ajer" carried `{"xM": 0, "status": "benched"}`
+    from 19 Oct while the live API had him available, 7/7 starts, 630
+    minutes. The xM=0 multiplied every one of his 12 GW predictions to 0.00,
+    which dropped him to the bench and made the solver spend a free transfer
+    selling a fully-fit starter.
+
+    Returns a list of dicts describing each contradiction. An override is
+    "stale" when it suppresses a player the API says is available and who has
+    demonstrably been starting.
+    """
+    import json as _json
+    path = os.path.join(_project_root(), "data", "overrides.json")
+    if not os.path.exists(path):
+        return []
+    try:
+        with open(path, "r") as f:
+            overrides = _json.load(f)
+    except Exception:
+        return []
+
+    by_name = {}
+    for e in bootstrap.get("elements") or []:
+        by_name[str(e.get("web_name", "")).lower()] = e
+
+    stale = []
+    for name, ov in overrides.items():
+        if not isinstance(ov, dict):
+            continue
+        el = by_name.get(str(name).lower())
+        if el is None:
+            stale.append({"name": name, "reason": "not in the live API pool",
+                          "override": ov})
+            continue
+        xm = ov.get("xM")
+        api_status = el.get("status", "a")
+        starts = int(el.get("starts") or 0)
+        minutes = int(el.get("minutes") or 0)
+        suppressed = (xm is not None and float(xm) <= 0.0) or \
+                     (str(ov.get("status", "")).lower() in
+                      ("injured", "i", "benched", "unavailable", "suspended"))
+        if suppressed and api_status == "a" and \
+                starts >= min_starts and minutes >= min_minutes:
+            stale.append({
+                "name": name, "reason": (
+                    f"override suppresses him (xM={xm}, status="
+                    f"{ov.get('status')!r}) but the API has him available "
+                    f"with {starts} starts / {minutes} minutes"),
+                "override": ov, "api_status": api_status,
+                "starts": starts, "minutes": minutes})
+    return stale
+
+
 def player_selected_count(player, total_players):
     """Managers who own `player`, on the scale TRAINING used.
 
