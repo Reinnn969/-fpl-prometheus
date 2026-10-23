@@ -1,0 +1,9 @@
+{
+  "gw": 8,
+  "bank": 0.4,
+  "captain": "Haaland",
+  "vice_captain": "Saka",
+  "starting_xi": ["Raya", "De Cuyper", "Egan", "Mukiele", "Mbeumo", "B.Fernandes", "Saka", "Groß", "Barry", "Evanilson", "Haaland"],
+  "bench": ["Button", "Ajer", "Konsa", "Slater"],
+  "sell_prices": {"Evanilson": 6.1}
+}

@@ -90,7 +90,8 @@ def _load_squad(team_id, squad_override, current_gw, bootstrap, forecast,
         print(f"📋 Menggunakan squad manual dari {squad_override} "
               "(bukan fetch API) — pastikan datanya sesuai kondisi terkini.")
         squad, meta = load_manual_squad(squad_override, bootstrap,
-                                        pred_by_id, name_by_id, price_by_id)
+                                        pred_by_id, name_by_id, price_by_id,
+                                        team_id=team_id)
     else:
         squad, meta = fetch_squad(team_id, current_gw, bootstrap,
                                   pred_by_id, name_by_id, price_by_id)

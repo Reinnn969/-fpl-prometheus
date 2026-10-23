@@ -302,7 +302,8 @@ def find_latest_predictions(processed_dir):
 
 
 def load_manual_squad(json_path, bootstrap, pred_by_id=None,
-                      name_by_id=None, price_by_id=None, sell_prices=None):
+                      name_by_id=None, price_by_id=None, sell_prices=None,
+                      team_id=None):
     """
     Build a squad_df + meta from a manual squad JSON (instead of the FPL API
     picks endpoint). The returned structure is EXACTLY the same format as
@@ -325,8 +326,11 @@ def load_manual_squad(json_path, bootstrap, pred_by_id=None,
     element_id for that player instead.
 
     `sell_prices`: optional {element_id: sell_price_m} (see build_sell_prices);
-    when provided it also drives meta["value_total"] (= selling power). When
-    absent, current prices are used as the estimate.
+    when provided it also drives meta["value_total"] (= selling power).
+    `team_id`: alternative to `sell_prices` — when given (and sell_prices is
+    not), the real sell prices are looked up from the FPL API. Pass one of the
+    two, or the budget falls back to current prices and OVERSTATES what the
+    squad can raise (1.20m on team 8089312).
     """
     import json as _json
 
@@ -437,10 +441,32 @@ def load_manual_squad(json_path, bootstrap, pred_by_id=None,
         })
     squad_df = pd.DataFrame(rows)
 
-    # Sell-price column (accurate when caller supplies sell_prices, e.g. from
-    # build_sell_prices(); otherwise the current price is used as an estimate).
-    if sell_prices:
-        squad_df["sell_price_m"] = squad_df["element_id"].map(sell_prices)
+    # Sell-price column. A price pinned in the JSON wins for that player
+    # (most specific statement); the rest come from the `sell_prices` argument
+    # or, failing that, a team_id lookup. Only when no source at all is
+    # available does the current price get used — and that OVERSTATES selling
+    # power, so callers that can reach the API should pass team_id.
+    # The JSON pin exists because a transfer confirmed in the app may not be
+    # visible in entry/{id}/transfers/ yet; the JSON is then the only record
+    # of what the new player cost, and he sells at that price this week.
+    pinned = {}
+    for val, price in (cfg.get("sell_prices") or {}).items():
+        eid, _ = resolve(val, f"sell_prices[{val}]")
+        pinned[eid] = float(price)
+    if not sell_prices and team_id:
+        try:
+            sell_prices = build_sell_prices(
+                bootstrap, squad_df["element_id"].tolist(), team_id=team_id)
+        except Exception as e:
+            print(f"  (load_manual_squad: harga jual tak dapat dihitung "
+                  f"({e}) — fallback ke harga sekarang.)")
+    if sell_prices or pinned:
+        merged = dict(sell_prices or {})
+        merged.update(pinned)
+        squad_df["sell_price_m"] = squad_df["element_id"].map(merged)
+        # Any player with no price at all falls back to the current price.
+        squad_df["sell_price_m"] = squad_df["sell_price_m"].fillna(
+            squad_df["price_m"])
     else:
         squad_df["sell_price_m"] = squad_df["price_m"]
 

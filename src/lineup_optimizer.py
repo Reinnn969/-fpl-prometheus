@@ -443,7 +443,8 @@ def main():
     if args.squad_override:
         from utils import load_manual_squad
         squad, meta = load_manual_squad(args.squad_override, bootstrap,
-                                        pred_by_id, name_by_id, price_by_id)
+                                        pred_by_id, name_by_id, price_by_id,
+                                        team_id=args.team_id)
     else:
         squad, meta = fetch_squad(args.team_id, current_gw, bootstrap,
                                   pred_by_id, name_by_id, price_by_id)

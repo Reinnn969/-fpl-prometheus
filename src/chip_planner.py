@@ -493,7 +493,8 @@ def run_free_hit(team_id, next_gw, bootstrap, current_gw, free_transfers,
         print(f"📋 Menggunakan squad manual dari {squad_override} "
               "(bukan fetch API) — pastikan datanya sesuai kondisi terkini.")
         squad, meta = load_manual_squad(squad_override, bootstrap,
-                                        pred_by_id, name_by_id, price_by_id)
+                                        pred_by_id, name_by_id, price_by_id,
+                                        team_id=team_id)
     else:
         squad, meta = fetch_squad(team_id, current_gw, bootstrap,
                                   pred_by_id, name_by_id, price_by_id)
@@ -594,7 +595,8 @@ def run_chip_planner(team_id, free_transfers, horizon, max_hit_per_gw, gw,
             print(f"📋 Menggunakan squad manual dari {squad_override} "
                   "(bukan fetch API) — pastikan datanya sesuai kondisi terkini.")
         squad, meta = load_manual_squad(squad_override, bootstrap,
-                                        pred_by_id, name_by_id, price_by_id)
+                                        pred_by_id, name_by_id, price_by_id,
+                                        team_id=team_id)
     else:
         squad, meta = fetch_squad(team_id, current_gw, bootstrap,
                                   pred_by_id, name_by_id, price_by_id)
