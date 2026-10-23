@@ -294,6 +294,29 @@ def _export_money(v):
         return None
 
 
+def _ft_note(meta, ft_html):
+    """Flag a disagreement between the FT the plan used and the API's count.
+
+    The plan is driven by whatever FT number the operator supplied (a CLI flag
+    or a prompt), and that number decides real recommendations: with FT=1 the
+    solver sells Saka, with FT=0 it does not. The API's own roll rule can
+    disagree — it did on GW8 — so the panel must show both rather than
+    presenting a hand-typed figure as fact.
+    """
+    api_ft = meta.get("api_free_transfers")
+    used = meta.get("free_transfers")
+    try:
+        api_ft = int(api_ft) if api_ft is not None else None
+        used = int(used) if used is not None else None
+    except (TypeError, ValueError):
+        return ""
+    if api_ft is None or used is None or api_ft == used:
+        return ""
+    return (f'<p class="muted">⚠️ FT dipakai untuk plan: <b>{used}</b>, '
+            f'tapi API FPL menyebut <b>{api_ft}</b> — beda. Cek aplikasi FPL '
+            f'sebelum eksekusi.</p>')
+
+
 def render_akun(entry, export):
     """Account summary. Value/bank prefer the SOLVED squad in the export.
 
@@ -316,7 +339,8 @@ def render_akun(entry, export):
                  + _stat("Team Value", "—", True) + _stat("Bank", "—", True)
                  + _stat("Free Transfers", ft_html))
         return (f'<div class="card"><h2>Informasi Akun</h2><div class="grid">{cards}</div>'
-                '<p class="muted">⚠️ perlu koneksi internet untuk data akun.</p></div>')
+                '<p class="muted">⚠️ perlu koneksi internet untuk data akun.</p>'
+                f'{_ft_note(meta, ft_html)}</div>')
 
     if not entry:
         rank = pts = "—"
@@ -324,6 +348,7 @@ def render_akun(entry, export):
         bank = export_bank or "—"
         manager = ""
         title = "Informasi Akun"
+        note = _ft_note(meta, ft_html)
     else:
         rank = _num(entry.get("summary_overall_rank")) or "—"
         pts = _num(entry.get("summary_overall_points")) or "—"
@@ -334,11 +359,13 @@ def render_akun(entry, export):
         title = esc(entry.get("name") or "—")
         if manager:
             title += f' <span class="muted">({esc(manager)})</span>'
+        note = _ft_note(meta, ft_html)
 
     cards = (_stat("Overall Rank", rank) + _stat("Total Poin", pts)
              + _stat("Team Value", value or "—") + _stat("Bank", bank or "—")
              + _stat("Free Transfers", ft_html))
-    return (f'<div class="card"><h2>{title}</h2><div class="grid">{cards}</div></div>')
+    return (f'<div class="card"><h2>{title}</h2><div class="grid">{cards}</div>'
+            f'{note}</div>')
 
 
 # ---------------------------------------------------------------------------
@@ -587,19 +614,45 @@ def render_chip_cards(chip_timing, history):
            + "".join(cards) + "</div></div>"
 
 
+def _fmt_prices(prices):
+    """'£11.8m' / '£11.8m, £8.0m' / '' when unknown."""
+    try:
+        vals = [float(x) for x in (prices or [])]
+    except (TypeError, ValueError):
+        return ""
+    if not vals:
+        return ""
+    return ", ".join(f"£{v:.1f}m" for v in vals)
+
+
 def render_transfer_table(transfer_plan):
     if not transfer_plan:
         return ('<div class="card"><h2>Rencana Transfer</h2>'
                 '<p class="muted">Tidak ada transfer yang direkomendasikan.</p></div>')
+
+    def _cell(names, prices):
+        names = names or []
+        if not names:
+            return "—"
+        shown = _fmt_prices(prices)
+        if not shown:
+            return esc(", ".join(names))
+        # Pair each name with its price when the counts line up.
+        ps = [p for p in (prices or [])]
+        if len(ps) == len(names):
+            return esc(", ".join(
+                f"{n} ({float(p):.1f}m)" for n, p in zip(names, ps)))
+        return esc(", ".join(names)) + f" <span class='muted'>({shown})</span>"
+
     rows = "".join(
         f"<tr><td>{esc((p.get('gw') or '').upper())}</td>"
-        f"<td>{esc(', '.join(p.get('transfers_out') or []) or '—')}</td>"
-        f"<td>{esc(', '.join(p.get('transfers_in') or []) or '—')}</td>"
+        f"<td>{_cell(p.get('transfers_out'), p.get('out_prices_m'))}</td>"
+        f"<td>{_cell(p.get('transfers_in'), p.get('in_prices_m'))}</td>"
         f"<td class='n'>{int(p.get('hit_cost') or 0)}</td>"
         f"<td>{esc(p.get('captain') or '—')} 🧢</td></tr>"
         for p in transfer_plan)
     return ('<div class="card"><h2>Rencana Transfer</h2><div class="table-wrap"><table>'
-            "<thead><tr><th>GW</th><th>Keluar</th><th>Masuk</th>"
+            "<thead><tr><th>GW</th><th>Keluar (jual)</th><th>Masuk (beli)</th>"
             f"<th class='n'>Hit</th><th>Captain</th></tr></thead><tbody>{rows}</tbody>"
             "</table></div></div>")
 
@@ -702,17 +755,39 @@ def render_xp_bars(squad, gw_cols):
 
 
 def render_squad_table(squad, gw_cols):
+    """Squad table. "Harga" is the SELL price — the same basis as the Akun
+    panel — with the current price alongside it for context.
+
+    Showing only now_cost here made the column sum to 101.5m while the panel
+    above said 100.3m: the 1.2m gap reappearing inside a single document.
+    """
+    has_sell = any(p.get("sell_price_m") is not None for p in (squad or []))
+
+    def _price_cells(p):
+        cur = float(p.get("price_m") or 0)
+        sell = p.get("sell_price_m")
+        if not has_sell:
+            return f"<td class='n'>£{cur:.1f}m</td>"
+        sell_txt = (f"£{float(sell):.1f}m" if sell is not None else "—")
+        # Flag a player who would lose money on a sale.
+        diff = (cur - float(sell)) if sell is not None else 0.0
+        warn = " <span class='muted'>▼</span>" if diff > 0.001 else ""
+        return (f"<td class='n'>{sell_txt}{warn}</td>"
+                f"<td class='n muted'>£{cur:.1f}m</td>")
+
     rows = "".join(
         f"<tr><td>{esc(p.get('name') or '?')}</td>"
         f"<td>{esc(p.get('position') or '')}</td><td>{esc(p.get('team') or '')}</td>"
-        f"<td class='n'>£{float(p.get('price_m') or 0):.1f}m</td>"
-        f"<td class='n'>{float(p.get('ownership_pct') or 0):.1f}%</td>"
+        + _price_cells(p)
+        + f"<td class='n'>{float(p.get('ownership_pct') or 0):.1f}%</td>"
         + "".join(f"<td class='n'>{_xP_for(p, c):.2f}</td>" for c in gw_cols)
         + f"<td>{esc(p.get('squad_role') or '')}</td></tr>"
         for p in squad or [])
     cols = "".join(f"<th class='n'>{c.upper()}</th>" for c in gw_cols)
+    price_head = ("<th class='n'>Harga Jual</th><th class='n'>Harga Kini</th>"
+                  if has_sell else "<th class='n'>Harga</th>")
     return ('<div class="card"><h2>Skuad Lengkap (15)</h2><div class="table-wrap"><table>'
-            "<thead><tr><th>Nama</th><th>Pos</th><th>Tim</th><th class='n'>Harga</th>"
+            f"<thead><tr><th>Nama</th><th>Pos</th><th>Tim</th>{price_head}"
             f"<th class='n'>Own%</th>{cols}<th>Peran</th></tr></thead>"
             f"<tbody>{rows}</tbody></table></div></div>")
 

@@ -959,7 +959,8 @@ POS_PILL_EXP = {1: "GKP", 2: "DEF", 3: "MID", 4: "FWD"}
 
 
 def write_export_json(branch, out, fc_df, fixtures_raw, bootstrap,
-                      next_gw, horizon, team_id, ft, processed_dir):
+                      next_gw, horizon, team_id, ft, processed_dir,
+                      api_free_transfers=None, ft_source=None):
     """Tulis data/processed/fpl_export_gw{next_gw}.json (indent=2).
 
     SEMUA data dibaca dari objek yang SUDAH ada di memori hasil solve
@@ -1015,6 +1016,26 @@ def write_export_json(branch, out, fc_df, fixtures_raw, bootstrap,
     #     diambil dari fc_df multi-GW solved rows (element_id/name/team/pos/
     #     price + per-GW pred).  DETERMINISTIK: selalu 15 row dari objek
     #     solved, TIDAK bergantung pd struktur dict "xi"/"bench" yg kosong.
+    # Per-player sell prices, so the transfer table can show what a move
+    # actually costs and the squad table can match the Akun panel's basis.
+    # Sell and buy are different numbers for the same player (FPL refunds only
+    # half of a rise), so both must be exported.
+    # The DataFrame lives on branch["plan"]["squad"]; branch["squad"] is the
+    # {"xi": ..., "bench": ...} markup dict and carries no prices.
+    _sell_by_id = {}
+    _squad_for_prices = (branch.get("plan") or {}).get("squad")
+    if isinstance(_squad_for_prices, pd.DataFrame) and "sell_price_m" in _squad_for_prices:
+        _sell_by_id = dict(zip(_squad_for_prices["element_id"],
+                               _squad_for_prices["sell_price_m"]))
+    _now_m_by_id = {int(k): v / 10.0 for k, v in price_by_id.items()}
+
+    def _sell_m(eid):
+        v = _sell_by_id.get(eid)
+        try:
+            return round(float(v), 1)
+        except (TypeError, ValueError):
+            return round(_now_m_by_id.get(int(eid), 0.0), 1)
+
     squad_rows = []
     _solved_ids = (branch.get("squad_ids")
                    or branch.get("squad", {}).get("squad_ids")) or []
@@ -1029,6 +1050,7 @@ def write_export_json(branch, out, fc_df, fixtures_raw, bootstrap,
         if eid in (None, ""):
             continue
         row = _player(int(eid))
+        row["sell_price_m"] = _sell_m(int(eid))
         row["squad_role"] = "starter" if i < 11 else "bench"
         row["captain"] = False
         row["vice_captain"] = False
@@ -1040,6 +1062,7 @@ def write_export_json(branch, out, fc_df, fixtures_raw, bootstrap,
                 if eid in (None, ""):
                     continue
                 row = _player(eid)
+                row["sell_price_m"] = _sell_m(int(eid))
                 row["squad_role"] = role
                 row["captain"] = "C" in (r.get("flag") or "")
                 row["vice_captain"] = "VC" in (r.get("flag") or "")
@@ -1071,9 +1094,18 @@ def write_export_json(branch, out, fc_df, fixtures_raw, bootstrap,
             "gw": r.get("gw"),
             "transfers_out": [n for _, n in (r.get("transfers_out") or [])],
             "transfers_in": [n for _, n in (r.get("transfers_in") or [])],
+            # What you bank for each sale / pay for each buy.
+            "out_prices_m": [_sell_m(eid)
+                             for eid, _ in (r.get("transfers_out") or [])],
+            "in_prices_m": [round(_now_m_by_id.get(int(eid), 0.0), 1)
+                            for eid, _ in (r.get("transfers_in") or [])],
             "hit_cost": r.get("hit_cost"),
             "n_transfers": r.get("n_transfers"),
-            "ft_used": r.get("ft_available"),
+            # ft_used counts transfers made; ft_available is what was left.
+            # Writing ft_available here made a field named "used" hold
+            # "available" — invisible only because nothing rendered it.
+            "ft_used": r.get("n_transfers"),
+            "ft_available": r.get("ft_available"),
             "captain": r.get("captain"),
             "captain_ownership_pct": (round(cap_pct, 1)
                                       if cap_pct is not None else None),
@@ -1194,6 +1226,14 @@ def write_export_json(branch, out, fc_df, fixtures_raw, bootstrap,
             "horizon": horizon,
             "team_id": team_id,
             "free_transfers": ft,
+            # Provenance: `free_transfers` above is whatever drove the plan
+            # (a CLI flag or a prompt), and it changes the recommendation —
+            # FT=1 sells Saka, FT=0 does not. Recording the API's own count
+            # lets the dashboard flag a disagreement instead of presenting a
+            # hand-typed number as fact.
+            "ft_source": ft_source,
+            **({"api_free_transfers": int(api_free_transfers)}
+               if api_free_transfers is not None else {}),
             **_budget_meta,
         },
         "squad": squad_rows,
@@ -1356,10 +1396,27 @@ def main():
         if ft < 0:
             print("ERROR: --free-transfers must be >= 0", file=sys.stderr)
             sys.exit(1)
+        ft_source = "cli"
         print(f"  -> free transfers (from CLI): {ft}\n")
     else:
         ft = ask_free_transfers()
+        ft_source = "prompt"
         print(f"  -> free transfers: {ft}\n")
+
+    # Cross-check against the API's own roll rule. This never overrides what
+    # the operator supplied — only the operator knows about a transfer made in
+    # the app that the API has not published yet — but a disagreement changes
+    # real recommendations (FT=1 sells Saka, FT=0 does not), so it is reported
+    # loudly and carried into the export for the dashboard.
+    try:
+        api_ft = detect_ft_from_api(args.team_id)
+    except Exception:
+        api_ft = None
+    if api_ft is not None and api_ft != ft:
+        print(f"  ⚠️  FT dari input = {ft}, tapi API FPL menyebut {api_ft}. "
+              f"Kalau kamu sudah menekan Confirm di app dan API belum "
+              f"memperbarui, input kamu yang benar — kalau tidak, "
+              f"rencana ini bisa salah (FT=1 menjual Saka, FT=0 tidak).\n")
 
     # 5. Run inference (live prediction) — reuses the shared summaries
     out, save_path = run_prediction(bootstrap, fixtures_raw, next_gw,
@@ -1407,7 +1464,9 @@ def main():
     # 7b. JSON export — dump MURNI hasil ter-solve dari memori (no re-solve).
     export_path = write_export_json(branch, out, fc_df, fixtures_raw, bootstrap,
                                     next_gw, horizon, args.team_id, ft,
-                                    processed_dir)
+                                    processed_dir,
+                                    api_free_transfers=api_ft,
+                                    ft_source=ft_source)
     copy_to_storage(export_path)  # JSON export ke folder json/
 
     # 7c. Offline dashboard, generated from the export just written (never a
