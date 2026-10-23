@@ -286,34 +286,56 @@ def _stat(label, value, dash=False):
             f'<div class="{cls}">{value}</div></div>')
 
 
-def render_akun(entry, export):
-    """Account summary. Team value / bank come from the API ONLY.
+def _export_money(v):
+    """Export money is already in £m (100.3), unlike the API's tenths."""
+    try:
+        return f"£{float(v):.1f}m"
+    except (TypeError, ValueError):
+        return None
 
-    Computing them from export squad prices would use now_cost while the
-    weekly report uses sell price, so the two documents would disagree.
+
+def render_akun(entry, export):
+    """Account summary. Value/bank prefer the SOLVED squad in the export.
+
+    `last_deadline_value` is the value at the last deadline, so a transfer made
+    after it (Wissa -> Evanilson on GW8) leaves the API figure stale: it showed
+    £101.7m while the plan, correctly priced at sell value, worked from
+    £100.7m. One dashboard must not display two budgets, so the export wins
+    and the API is only the fallback for legacy/offline exports.
     """
     meta = export.get("meta") or {}
     ft = _num(meta.get("free_transfers"))
     ft_html = ft if ft is not None else "—"
 
-    if not entry:
+    export_value = _export_money(meta.get("squad_value_m"))
+    export_bank = _export_money(meta.get("bank_m"))
+    has_export_money = export_value is not None
+
+    if not entry and not has_export_money:
         cards = (_stat("Overall Rank", "—", True) + _stat("Total Poin", "—", True)
                  + _stat("Team Value", "—", True) + _stat("Bank", "—", True)
                  + _stat("Free Transfers", ft_html))
         return (f'<div class="card"><h2>Informasi Akun</h2><div class="grid">{cards}</div>'
                 '<p class="muted">⚠️ perlu koneksi internet untuk data akun.</p></div>')
 
-    rank = _num(entry.get("summary_overall_rank"))
-    pts = _num(entry.get("summary_overall_points"))
-    value = _price_m(entry.get("last_deadline_value"))
-    bank = _price_m(entry.get("last_deadline_bank"))
-    manager = " ".join(x for x in (entry.get("player_first_name"),
-                                   entry.get("player_last_name")) if x)
-    title = esc(entry.get("name") or "—")
-    if manager:
-        title += f' <span class="muted">({esc(manager)})</span>'
+    if not entry:
+        rank = pts = "—"
+        value = export_value
+        bank = export_bank or "—"
+        manager = ""
+        title = "Informasi Akun"
+    else:
+        rank = _num(entry.get("summary_overall_rank")) or "—"
+        pts = _num(entry.get("summary_overall_points")) or "—"
+        value = export_value or _price_m(entry.get("last_deadline_value"))
+        bank = export_bank or _price_m(entry.get("last_deadline_bank"))
+        manager = " ".join(x for x in (entry.get("player_first_name"),
+                                       entry.get("player_last_name")) if x)
+        title = esc(entry.get("name") or "—")
+        if manager:
+            title += f' <span class="muted">({esc(manager)})</span>'
 
-    cards = (_stat("Overall Rank", rank or "—") + _stat("Total Poin", pts or "—")
+    cards = (_stat("Overall Rank", rank) + _stat("Total Poin", pts)
              + _stat("Team Value", value or "—") + _stat("Bank", bank or "—")
              + _stat("Free Transfers", ft_html))
     return (f'<div class="card"><h2>{title}</h2><div class="grid">{cards}</div></div>')

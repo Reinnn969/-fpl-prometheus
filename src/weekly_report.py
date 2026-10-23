@@ -1174,12 +1174,27 @@ def write_export_json(branch, out, fc_df, fixtures_raw, bootstrap,
         f"gw{next_gw}", 0) or 0), reverse=True)
 
     # ---- komposisi dokumen export terakhir (semua dari memori solved) ----
+    # squad_value_m / bank_m feed the dashboard's Akun panel. They come from
+    # the solved plan (sell-price basis), NOT from the entry API: the API's
+    # last_deadline_value is frozen at the last deadline, so a transfer made
+    # after it leaves that figure stale (GW8 showed 101.7 vs the real 100.7)
+    # and the Akun and Rencana panels would show two different budgets.
+    _plan = branch.get("plan") or {}
+    _plan_budget = _plan.get("budget")
+    _plan_bank = (_plan.get("meta") or {}).get("bank")
+    _budget_meta = {}
+    if _plan_budget is not None and _plan_bank is not None:
+        _budget_meta = {"squad_value_m": round(float(_plan_budget)
+                                               - float(_plan_bank), 1),
+                        "bank_m": round(float(_plan_bank), 1)}
+
     export_doc = {
         "meta": {
             "next_gw": next_gw,
             "horizon": horizon,
             "team_id": team_id,
             "free_transfers": ft,
+            **_budget_meta,
         },
         "squad": squad_rows,
         "squad_fixtures": squad_fixtures,
