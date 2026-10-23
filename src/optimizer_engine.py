@@ -18,6 +18,9 @@ import pulp
 import time
 import logging
 
+from bench_order import order_bench
+import price_predictor
+
 # Constants used in formulation
 POS_SHORT = {1: "GKP", 2: "DEF", 3: "MID", 4: "FWD"}
 POS_NUM_ORDER = ["GKP", "DEF", "MID", "FWD"]
@@ -148,6 +151,7 @@ def solve_milp(pool, forecast, budget, ft_start, horizon, max_hit_per_gw,
                sell_price_by_id=None, bank=None,
                xM_dict=None, status_dict=None, own_dict=None,
                risk_mode=None, sigma_by_id=None,
+               price_delta_by_id=None,
                chips_enabled=False, chip_types=(), no_sell_ids=(),
                chip_deadline_gw=None):
     """
@@ -222,6 +226,32 @@ def solve_milp(pool, forecast, budget, ft_start, horizon, max_hit_per_gw,
     pts = {i: {gc: fc_map[i].get(gc, 0) for gc in horizon_cols} for i in ids}
     cost = {i: fc_map[i]["value"] / 10.0 for i in ids}
     sell = {i: (sell_price_by_id or {}).get(i, cost[i]) for i in ids}
+
+    # ---- Predicted price drift (price_predictor.py) -----------------------
+    # `price_delta_by_id` is E[dprice] in TENTHS per GW, the unit
+    # price_predictor.predict_delta returns. A player predicted to rise costs
+    # MORE in every later gameweek, so a plan that defers his purchase is
+    # charged the higher price and the solver learns to buy him early while he
+    # is cheap. That is the "future budget gets eroded" effect.
+    #
+    # The SELL price deliberately does NOT drift. FPL pays back only a fraction
+    # of a rise, so letting `sell` drift would let the solver buy a riser and
+    # book the whole rise as profit — cash out of nothing. Holding a riser is
+    # therefore a no-op here, which is the conservative, honest treatment.
+    #
+    # No table, or all-zero deltas, leaves `buy[t][i] == cost[i]` for every t,
+    # so the formulation is bit-identical to the static-price one.
+    buy = {t: {} for t in range(H)}
+    for t in range(H):
+        for i in ids:
+            d = price_delta_by_id.get(i) if price_delta_by_id else None
+            if d:
+                # cost_series owns the drift AND the 4.0m floor, so the MILP
+                # cannot drift a price below FPL's hard minimum.
+                series = price_predictor.cost_series(cost[i], float(d), H)
+                buy[t][i] = series[t]
+            else:
+                buy[t][i] = cost[i]
 
     pos = {i: int(fc_map[i]["position"]) for i in ids}
     club = {i: fc_map[i]["team"] for i in ids}
@@ -356,12 +386,12 @@ def solve_milp(pool, forecast, budget, ft_start, horizon, max_hit_per_gw,
             prob += pulp.lpSum(s[t][i] for i in ids if club[i] == c) <= 3, f"club_{t}_{c}"
 
         if free_t0:
-            prob += pulp.lpSum(cost[i] * s[t][i] for i in ids) <= effective_budget, f"budget_{t}"
+            prob += pulp.lpSum(buy[t][i] * s[t][i] for i in ids) <= effective_budget, f"budget_{t}"
         else:
             if t == 0:
                 prob += cash[0] == cash0_seed, f"cash_seed_0"
             inflow = pulp.lpSum(sell[i] * out[t][i] for i in ids)
-            outflow = pulp.lpSum(cost[i] * inn[t][i] for i in ids)
+            outflow = pulp.lpSum(buy[t][i] * inn[t][i] for i in ids)
             prob += cash[t] + inflow >= outflow, f"cash_afford_{t}"
             if t + 1 < H:
                 prob += cash[t + 1] == cash[t] + inflow - outflow, f"cash_carry_{t}"
@@ -504,16 +534,27 @@ def solve_milp(pool, forecast, budget, ft_start, horizon, max_hit_per_gw,
         bench_ids = [i for i in squad_ids_gw if i not in set(xi_ids)]
 
         def _row(eid):
+            # p_play is the probability the player actually appears, taken from
+            # the same xM the captain guardrails use (xM = 90 * P(plays), so
+            # xM/90 recovers it). It drives the BENCH ORDER: FPL substitutes
+            # in bench order, so the likeliest player to score must be Sub 1.
+            # Ordered by position instead (the old behaviour), every defender
+            # sat ahead of every forward regardless of who would play.
+            _xm = xM_dict.get(eid) if xM_dict else None
+            p_play = (float(_xm) / 90.0) if _xm is not None else None
             return {"id": eid, "name": name[eid],
                     "pos": POS_SHORT.get(pos[eid], "???"),
                     "pred": pts[eid][gc], "cost": cost[eid],
+                    "p_play": p_play,
                     "captain": eid == cap_id,
                     "vice_captain": eid == vc_id}
 
         xi_list = sorted([_row(i) for i in xi_ids],
                          key=lambda r: (POS_NUM_ORDER.index(r["pos"]), -r["pred"]))
-        bench_list = sorted([_row(i) for i in bench_ids],
-                            key=lambda r: (POS_NUM_ORDER.index(r["pos"]), -r["pred"]))
+        # Bench order is a GAME RULE, not a display preference: the bench GK is
+        # the fixed "Sub GK", then outfield subs come on in listed order. See
+        # bench_order.py for why this is not sorted by position.
+        bench_list = order_bench([_row(i) for i in bench_ids])
 
         gk = sum(1 for i in xi_ids if pos[i] == 1)
         df = sum(1 for i in xi_ids if pos[i] == 2)

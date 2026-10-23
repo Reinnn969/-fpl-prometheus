@@ -45,6 +45,7 @@ from transfer_planner import (build_pool, build_guardrail_dicts, solve_milp,
                               BIG_HORIZON_MIN, BIG_HORIZON_POOL_TOP,
                               BIG_HORIZON_TIME_LIMIT)
 from optimizer_engine import honest_status, cbc_solver, _gw_number
+import price_predictor
 from wildcard_optimizer import UNAVAILABLE_STATUS
 
 # Chip name -> how many allocations remain this period for that chip type.
@@ -629,12 +630,17 @@ def run_chip_planner(team_id, free_transfers, horizon, max_hit_per_gw, gw,
     sell_price_by_id = dict(zip(squad["element_id"], squad["sell_price_m"]))
     bank = float(meta["bank"])
     xm_dict, status_dict, own_dict = build_guardrail_dicts(bootstrap)
+    # Same predicted price drift run_plan uses: without it the chip advisor
+    # prices a DIFFERENT plan and its Bench Boost bench names players who are
+    # not the plan's bench. Empty bootstrap -> {} -> unchanged formulation.
+    price_deltas = price_predictor.predict_from_bootstrap(bootstrap)
     status, obj, results, solve_t = solve_milp(
         pool, forecast, budget, free_transfers, horizon,
         max_hit_per_gw, squad_ids, horizon_cols,
         time_limit=eff_time_limit if big_horizon else time_limit,
         sell_price_by_id=sell_price_by_id, bank=bank,
         xM_dict=xm_dict, status_dict=status_dict, own_dict=own_dict,
+        price_delta_by_id=price_deltas,
         no_sell_ids=no_sell_ids)
     if status not in ("Optimal", "Feasible"):
         if print_out:

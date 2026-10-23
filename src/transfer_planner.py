@@ -25,6 +25,7 @@ from utils import (load_bootstrap, detect_next_gw, fetch_squad,
                    load_manual_squad, find_forecast)
 from wildcard_optimizer import BENCH_WEIGHT, UNAVAILABLE_STATUS
 from optimizer_engine import solve_milp
+import price_predictor
 
 BENCH_W = BENCH_WEIGHT  # 0.1
 BIG_M = 10              # upper bound for big-M linearisation (FT <= 5, u <= 5)
@@ -261,7 +262,9 @@ def print_results(results, baseline_capt, status_str, obj_val, solve_time,
           f"({(diff/max(total_baseline,1e-9))*100:+.1f}%)")
 
     print("\n  LIMITATION:")
-    print("  - Harga pemain diasumsikan tetap (tidak ada price rise/fall).")
+    print("  - Harga BELI diproyeksikan dari arus transfer GW ini (price_predictor);"
+          " harga JUAL sengaja tidak ikut bergerak karena FPL hanya membayar"
+          " sebagian kenaikan.")
     if total_chip_pts:
         print("  - Hanya Bench Boost + Triple Captain yang di-ko-optimasi. "
               "Wildcard/FH masih dievaluasi terpisah oleh chip_planner.py.")
@@ -476,6 +479,22 @@ def run_plan(team_id, free_transfers, horizon, max_hit_per_gw, gw, squad_overrid
     # xM, status and ownership dicts (captain guardrails + stability weight)
     xm_dict, status_dict, own_dict = build_guardrail_dicts(bootstrap)
 
+    # Predicted price drift for the coming GW, in TENTHS (see price_predictor).
+    # Without this the solver assumes every price is frozen for the whole
+    # horizon, so it plans purchases it cannot actually afford later. An empty
+    # bootstrap (API down / manual squad) yields {} and the formulation is
+    # unchanged.
+    price_deltas = price_predictor.predict_from_bootstrap(bootstrap)
+    if print_out and price_deltas:
+        risers, fallers = price_predictor.summarize(
+            price_deltas,
+            {el["id"]: el.get("web_name", "?")
+             for el in bootstrap.get("elements", [])}, top_n=3)
+        if risers or fallers:
+            r_str = ", ".join(f"{n} +{d:.1f}" for _, n, d in risers) or "-"
+            f_str = ", ".join(f"{n} {d:.1f}" for _, n, d in fallers) or "-"
+            print(f"Prediksi harga GW ini (tenths): naik {r_str} | turun {f_str}")
+
     # Solve MILP
     if print_out:
         print(f"\n--- Solving MILP (time limit {eff_time_limit}s) ---")
@@ -488,6 +507,7 @@ def run_plan(team_id, free_transfers, horizon, max_hit_per_gw, gw, squad_overrid
         max_hit_per_gw, squad_ids, horizon_cols, time_limit=eff_time_limit,
         sell_price_by_id=sell_price_by_id, bank=bank,
         xM_dict=xm_dict, status_dict=status_dict, own_dict=own_dict,
+        price_delta_by_id=price_deltas,
         chips_enabled=chips_enabled, chip_types=effective_chips,
         chip_deadline_gw=chip_deadline,
         log_path=log_path, no_sell_ids=no_sell_ids)

@@ -46,6 +46,7 @@ sys.path.insert(0, ROOT)
 
 from utils import (POS_SHORT, load_bootstrap, detect_next_gw, fetch_squad,
                    find_forecast)
+from bench_order import order_bench
 
 POS_NUM_ORDER = ["GKP", "DEF", "MID", "FWD"]
 FORMATIONS = []  # (def, mid, fwd) — filled below
@@ -185,7 +186,8 @@ def _best_xi_for_formation(squad_ids, fc_map, gw_col, squad_pos_by_id,
 
 def optimize_lineup_for_gw(squad_ids, fc_map, gw_col, squad_pos_by_id=None,
                            squad_name_by_id=None, squad_price_by_id=None,
-                           own_by_id=None, include_rankings=True):
+                           own_by_id=None, include_rankings=True,
+                           xm_by_id=None):
     """
     Best starting XI + bench + captain + vice-captain for a single GW from the
     CURRENT squad (no transfers/MILP involved).
@@ -201,6 +203,9 @@ def optimize_lineup_for_gw(squad_ids, fc_map, gw_col, squad_pos_by_id=None,
                 back to fc_map 'name' / 'value'/10).
         own_by_id: dict {element_id: selected_by_percent} dari bootstrap
                 (untuk penalti ownership mode 'rank'; opsional).
+        xm_by_id: dict {element_id: expected minutes} (optional). Drives the
+                BENCH ORDER via p_play = xM/90; without it the bench falls
+                back to ordering by predicted points.
         include_rankings: include per-formation totals in the result.
 
     Returns dict: {gw, formation, xi_ids, bench_ids, base_total, capt_total,
@@ -269,6 +274,11 @@ def optimize_lineup_for_gw(squad_ids, fc_map, gw_col, squad_pos_by_id=None,
     vc_id = ranked_xi[1] if len(ranked_xi) > 1 else None
 
     def _row(eid, is_captain, is_vc):
+        # p_play drives the bench order (see bench_order.py). Derived from the
+        # same ownership/xM table the captain logic uses when available.
+        _xm = None
+        if xm_by_id:
+            _xm = xm_by_id.get(eid)
         return {
             "id": eid,
             "name": disp(eid, "name", "?"),
@@ -276,6 +286,7 @@ def optimize_lineup_for_gw(squad_ids, fc_map, gw_col, squad_pos_by_id=None,
                                  "???"),
             "pred": _pred_of(fc_map.get(eid), gw_col),
             "cost": price(eid),
+            "p_play": (float(_xm) / 90.0) if _xm is not None else None,
             "captain": is_captain,
             "vice_captain": is_vc,
         }
@@ -283,9 +294,10 @@ def optimize_lineup_for_gw(squad_ids, fc_map, gw_col, squad_pos_by_id=None,
     xi_list = sorted(
         [_row(e, e == captain_id, e == vc_id) for e in xi_ids],
         key=lambda r: (POS_NUM_ORDER.index(r["pos"]), -r["pred"]))
-    bench_list = sorted(
-        [_row(e, False, False) for e in bench_ids],
-        key=lambda r: (POS_NUM_ORDER.index(r["pos"]), -r["pred"]))
+    # Bench order is a GAME RULE: the bench GK is the fixed "Sub GK", then
+    # outfield subs come on in the order listed. Sorting by position (the old
+    # behaviour) put a defender who never plays ahead of a forward who does.
+    bench_list = order_bench([_row(e, False, False) for e in bench_ids])
 
     # Reason string: how the winner beat its closest rival (or equal total).
     runner = candidates[1] if len(candidates) > 1 else None
@@ -444,13 +456,18 @@ def main():
     fc_map = {r["element_id"]: r for _, r in forecast.iterrows()}
     own_by_id = {int(e["id"]): _to_float(e.get("selected_by_percent"), 0.0)
                  for e in bootstrap.get("elements", [])}
+    # Same xM table the transfer planner uses, so the standalone CLI orders the
+    # bench by P(plays) instead of silently falling back to predicted points.
+    from transfer_planner import build_guardrail_dicts
+    xm_by_id, _status, _own = build_guardrail_dicts(bootstrap)
     print(f"Squad: {len(squad_ids)} pemain | manager {meta['manager_name']}")
 
     plan = optimize_lineup_for_gw(squad_ids, fc_map, gw_col,
                                   squad_pos_by_id=pos_by_id,
                                   squad_name_by_id=name_by_id_sq,
                                   squad_price_by_id=price_by_id_sq,
-                                  own_by_id=own_by_id)
+                                  own_by_id=own_by_id,
+                                  xm_by_id=xm_by_id)
     print_lineup(plan, title_fmt="LINEUP OPTIMIZER (STANDALONE)")
 
 

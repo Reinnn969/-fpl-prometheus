@@ -48,12 +48,15 @@ src/
 ├── opta_strength.py      # Dynamic fixture difficulty adjustment engine
 ├── opta_snapshots.py     # Weekly snapshot logger & post-GW outcome recorder
 ├── play_prob.py          # Stage-1 hurdle: P(minutes>30) multiplier on the ensemble
+├── price_predictor.py    # Price-drift model (net transfers vs ownership) feeding the MILP
+├── bench_order.py        # FPL-legal bench order (Sub GK, then P(plays)) + autosub rules
 └── utils.py              # FPL API helpers, accurate sell-price calculations, & squad loaders
 
 scripts/
 ├── verify_feature_parity.py # Fail-fast 43-column parity checker
 ├── verify_sorting.py        # Chronological leakage & ordering auditor
 ├── train_play_prob.py       # Trains the stage-1 classifier + calibration
+├── calibrate_price_predictor.py # Re-fits the price slopes from merged_gw history
 ├── experiments/             # Accuracy research harness & experiments
 └── analyze_models.py        # Per-position & per-GW diagnostics
 
@@ -123,6 +126,8 @@ python3 src/weekly_report.py --team-id <YOUR_TEAM_ID>
 - [x] **Phase 4a-4b**: Multi-GW MILP transfer planner, accurate FPL sell-price reconstruction, and chip timing advisor.
 - [x] **Opta Tactical Integration**: Real-time ingestion of Opta match stats, PPDA, Field Tilt, and automated weekly snapshot logging.
 - [x] **Two-Stage Hurdle Model**: Decoupling probability of playing ($P(\text{plays})$) from conditional points ($E(\text{points} \mid \text{plays})$) for enhanced rotation resilience. Shipped as `src/play_prob.py`: a LightGBM classifier on `P(minutes > 30)` multiplying the 43-column ensemble, `y = p30 * (a * prod + b)`. Test-season Spearman 0.3330 → 0.3731 (+0.0504), MAE 2.0312 → 1.9976. The 43-column regression contract is untouched; stage 1 adds five minutes-history columns built from element-summary. See `docs/ACCURACY_RESEARCH.md`.
+- [x] **Price-Aware MILP**: The solver no longer assumes frozen prices. `src/price_predictor.py` predicts the next-GW price delta from net transfers against ownership (fitted through the origin on 97,266 player-gameweek rows, 2022-23..2025-26: +0.4581 on buying, +0.9805 on selling), and the buy price drifts with the horizon so a target predicted to rise is bought before he does. Sell prices deliberately stay static — FPL refunds only part of a rise, so drifting them would mint cash. An absent or all-zero table leaves the plan bit-identical. See `scripts/calibrate_price_predictor.py`.
+- [x] **FPL-Legal Bench Order**: `src/bench_order.py` orders the bench as Sub GK then outfield by P(plays) — the old `(position, -pred)` sort put a defender who would not play ahead of a forward who would. It also resolves autosubs under the real FPL rules: at most 3 outfield subs, and a sub only if the resulting XI is legal (1 GK, 3-5 DEF, 2-5 MID, 1-3 FWD).
 - [ ] **Player-Level Opta Retraining**: Full model retraining incorporating accumulated historical player Opta snapshots as they build up over the season.
 
 ---
