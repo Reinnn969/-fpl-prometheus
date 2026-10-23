@@ -77,6 +77,9 @@ def _project_root():
 
 
 from utils import fetch_json  # single impl (dedupe: identical copy was in utils.py)
+import play_prob  # P(minutes>30) multiplier; no-op when its artifacts are absent
+
+play_prob_extra_from_history = play_prob.extra_history_features
 
 
 def audit_overrides(bootstrap, min_starts=3, min_minutes=270):
@@ -569,6 +572,16 @@ def build_player_features(bootstrap, target_gw, fixtures_df,
         t_out = player.get("transfers_out_event", 0) or 0
         feats["transfer_velocity"] = t_out / (t_in + 1.0)
 
+        # ---- Minutes-history features for the play-probability model ----
+        # `play_prob` multiplies the points prediction by P(minutes > 30) to
+        # correct a measured compression: the regression is trained only on
+        # played rows (data_loader drops the 59.5% that are 0-minute), so it
+        # scores a 15-minute cameo at 2.17 against an actual 1.20. These five
+        # columns are shift(1) reductions over the SAME history the rolling
+        # features use — bench rows included, because element-summary returns a
+        # row for every gameweek and that is what training saw.
+        feats.update(play_prob_extra_from_history(hist))
+
         # ---- Context (pre-match) ----
         round_col = target_gw
         opponent_team = None
@@ -619,6 +632,8 @@ def build_player_features(bootstrap, target_gw, fixtures_df,
         row["opp_attack_strength"] = opp_attack
         row["opp_defence_strength"] = opp_defence
         row["fixture_difficulty"] = diff
+        for _c in play_prob.EXTRA_COLS:
+            row[_c] = feats.get(_c, np.nan)
         # For output only (not features)
         row["element_id"] = pid
         row["web_name"] = player.get("web_name")
@@ -1091,6 +1106,31 @@ def run_prediction(bootstrap, fixtures_raw, target_gw, models_dir=None,
     adj = np.array([chance_multiplier(chance.get(int(pid))) for pid in fids],
                    dtype=float)
     y_post = y_ens * adj
+
+    # ---- PLAY PROBABILITY (P(minutes > 30)) ----
+    # BEFORE the chance discount, so an unavailable player still ends at 0.
+    # The other order is wrong: the hurdle is p30*(a*prod+b), so discounting
+    # first would give `0 * (a*0 + b) = 0` for a chance-0 player but the
+    # intercept b would survive for anyone whose chance multiplier is nonzero
+    # and whose p30 is small. Multiplying the finished hurdle by chance/100
+    # keeps 0 at 0 and applies the two availability signals multiplicatively,
+    # which is the only combination that cannot resurrect an unavailable
+    # player.
+    #
+    # BEFORE the xM overrides, so an explicit override still has the last word
+    # (it is a human saying "this player will play", which must beat a learned
+    # probability).
+    #
+    # Measured on the 2025-26 test season: rho 0.3330 -> 0.3731, MAE
+    # 2.0312 -> 1.9976, P@DEF and P@MID both +0.016. Validated on 2024-25
+    # (+0.0188) and against a permuted-label control (fell back to baseline).
+    # No-op when models/play_prob_* is missing, so a fresh checkout still runs.
+    y_pp, _pp_info = play_prob.apply(feats_df, y_ens)
+    y_post = y_pp * adj
+    if _pp_info:
+        print(f"  Play-probability multiplier applied "
+              f"(mean p={_pp_info['p_mean']:.3f}, "
+              f"calibration {_pp_info['slope']:.3f}x+{_pp_info['intercept']:.3f})")
 
     # ---- SYSTEM OVERRIDES (Expected Minutes xM) ----
     # Per-PLAYER error isolation: a single malformed entry (xM: null, a typo'd

@@ -1,0 +1,96 @@
+{
+  "target": "P(minutes > 30)",
+  "features": [
+    "position",
+    "opponent_team",
+    "round",
+    "value",
+    "was_home",
+    "rolling_3_avg_total_points",
+    "rolling_5_avg_total_points",
+    "rolling_3_avg_minutes",
+    "rolling_5_avg_minutes",
+    "rolling_3_avg_goals_scored",
+    "rolling_5_avg_goals_scored",
+    "rolling_3_avg_assists",
+    "rolling_5_avg_assists",
+    "rolling_3_avg_expected_goals",
+    "rolling_5_avg_expected_goals",
+    "rolling_3_avg_expected_assists",
+    "rolling_5_avg_expected_assists",
+    "rolling_3_avg_bps",
+    "rolling_5_avg_bps",
+    "rolling_3_avg_ict_index",
+    "rolling_5_avg_ict_index",
+    "rolling_3_avg_clean_sheets",
+    "rolling_5_avg_clean_sheets",
+    "rolling_3_avg_goals_conceded",
+    "rolling_5_avg_goals_conceded",
+    "std_avg_total_points",
+    "std_avg_minutes",
+    "std_avg_goals_scored",
+    "std_avg_assists",
+    "std_avg_expected_goals",
+    "std_avg_expected_assists",
+    "std_avg_bps",
+    "std_avg_ict_index",
+    "std_avg_clean_sheets",
+    "std_avg_goals_conceded",
+    "points_vs_rolling3",
+    "opp_attack_strength",
+    "opp_defence_strength",
+    "fixture_difficulty",
+    "rolling_3_avg_starts",
+    "rolling_5_avg_starts",
+    "prev_starts",
+    "prev_played",
+    "prev_minutes"
+  ],
+  "calibration": {
+    "slope": 0.8687520086572824,
+    "intercept": 0.9232099757319222,
+    "form": "p30 * (slope * prod + intercept)"
+  },
+  "best_iteration": 123,
+  "train_seasons": [
+    "2021-22",
+    "2022-23",
+    "2023-24"
+  ],
+  "val_seasons": [
+    "2024-25"
+  ],
+  "test_seasons": [
+    "2025-26"
+  ],
+  "test_metrics": [
+    {
+      "name": "production",
+      "mae": 2.0311879755086117,
+      "rmse": 2.851466399651739,
+      "rho": 0.332957568069701,
+      "std_pred": 0.8902807065888954,
+      "std_true": 2.970159837860644,
+      "n": 11198
+    },
+    {
+      "name": "prod * p30",
+      "mae": 1.9461966637298698,
+      "rmse": 2.9542560912432627,
+      "rho": 0.37402891180942893,
+      "std_pred": 1.2079099882073125,
+      "std_true": 2.970159837860644,
+      "n": 11198
+    },
+    {
+      "name": "p30 * (a*prod + b)",
+      "mae": 1.9976281873752182,
+      "rmse": 2.8884035733274787,
+      "rho": 0.37313586134904353,
+      "std_pred": 1.2707560877169417,
+      "std_true": 2.970159837860644,
+      "n": 11198
+    }
+  ],
+  "note": "Multiplies the 43-column ensemble prediction. Stage-2 keeps its 43-column contract; stage 1 adds 5 minutes-history columns built from element-summary, which already contains bench rows. The calibration is applied INSIDE the multiplier so it vanishes for a player who does not play."
+}

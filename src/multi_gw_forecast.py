@@ -45,6 +45,7 @@ from inference import (
     load_overrides_resolved,
 )
 from utils import season_end_gw
+import play_prob  # P(minutes>30) multiplier; no-op when its artifacts are absent
 
 
 def fetch_all_summaries(pids):
@@ -119,6 +120,11 @@ def build_base_features(bootstrap, next_gw, summaries):
         t_in = player.get("transfers_in_event", 0) or 0
         t_out = player.get("transfers_out_event", 0) or 0
         feats["transfer_velocity"] = t_out / (t_in + 1.0)
+
+        # ---- Minutes-history features for the play-probability model ----
+        # Same five columns the single-GW serve path builds, from the same
+        # element-summary history (bench rows included).
+        feats.update(play_prob.extra_history_features(hist))
 
         rows.append({
             "element_id": pid,
@@ -357,6 +363,49 @@ def generate_forecast(bootstrap, fixtures_raw, next_gw, horizon,
             y_lgbm = lgb_predict(X)
             y_ens = 0.5 * y_ridge + 0.5 * y_lgbm
             fpred = combine_fixture_predictions(y_ens, rows_df["element_id"].values)
+
+            # ---- PLAY PROBABILITY (P(minutes > 30)) ----
+            # The same multiplier the single-GW path applies (inference.
+            # run_prediction), and for the same reason: the regression is
+            # trained only on played rows (data_loader drops the 59.5% that are
+            # 0-minute), so it scores a 15-minute cameo at 2.17 against an
+            # actual 1.20. Multiplying by P(minutes > 30) restores the ordering
+            # without touching the 43-column regression contract.
+            #
+            # The classifier's own inputs are built here, per fixture, by
+            # joining `base`'s five minutes-history columns onto the row set.
+            # They are deliberately NOT added to `build_forecast_rows`'s
+            # output: that frame must stay exactly [element_id] +
+            # get_feature_columns(), and the parity pre-flight enforces it.
+            #
+            # Applied to the COLLAPSED per-player value, once per gameweek, so
+            # the level correction is not paid twice for a double gameweek.
+            # `p` is the fixture-averaged probability: a DGW player with one
+            # easy and one hard fixture gets the mean, which is the only
+            # reading that keeps one player on one scale.
+            if play_prob.available() and all(
+                    c in base.columns for c in play_prob.EXTRA_COLS):
+                stage1 = rows_df.merge(
+                    base[["element_id"] + list(play_prob.EXTRA_COLS)],
+                    on="element_id", how="left")
+                p_fix = play_prob.probability(stage1)
+                if p_fix is not None:
+                    p_series = pd.Series(p_fix, index=rows_df["element_id"].values)
+                    p_player = p_series.groupby(level=0).mean()
+                    _, _pp_meta = play_prob.load()
+                    _slope = _pp_meta["calibration"]["slope"]
+                    _intercept = _pp_meta["calibration"]["intercept"]
+                    fpred = fpred.copy()
+                    common = fpred.index.intersection(p_player.index)
+                    _p = p_player.loc[common]
+                    # zero-preserving hurdle: p * (a*base + b)
+                    fpred.loc[common] = _p * (_slope * fpred.loc[common]
+                                              + _intercept)
+                    if g == next_gw:
+                        print(f"  Play-probability multiplier applied "
+                              f"(mean p={_p.mean():.3f}, "
+                              f"calibration {_slope:.3f}x+{_intercept:.3f})")
+
             preds = preds.add(fpred, fill_value=0.0)
         gw_vectors[g] = preds
 
