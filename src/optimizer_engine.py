@@ -529,7 +529,14 @@ def solve_milp(pool, forecast, budget, ft_start, horizon, max_hit_per_gw,
         cap_id = cap_id[0] if cap_id else xi_ids[0]
         xi_capt_pts = xi_pts + pts[cap_id][gc]
         sorted_xi = sorted(xi_ids, key=lambda i: pts[i][gc], reverse=True)
-        vc_id = next((i for i in sorted_xi if i != cap_id), None)
+        # The VC is the armband's automatic fallback, so it has to clear the
+        # same bar as the captain. Without this the second-highest scorer was
+        # taken unconditionally — including a player the captain guardrails
+        # had just rejected. Degrades to the old ordering when nobody in the
+        # XI is eligible, matching the captain's graceful-degradation rule.
+        _vc_pool = ([i for i in sorted_xi if _clears_guardrails(i)]
+                    or sorted_xi)
+        vc_id = next((i for i in _vc_pool if i != cap_id), None)
         squad_ids_gw = [i for i in ids if pulp.value(s[t][i]) and pulp.value(s[t][i]) > 0.5]
         bench_ids = [i for i in squad_ids_gw if i not in set(xi_ids)]
 

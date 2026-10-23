@@ -201,6 +201,7 @@ Captain, Free Hit, Wildcard. `chip_rebuild.py` (418) menambah mode rebuild skuad
 | Anti-leakage | `SHIFT(1)` per pemain-season; drop kolom performa same-GW (`feature_engine.py:5-8`) |
 | DGW/BGW | `build_forecast_rows` (157) satu baris per fixture; `groupby.sum` menjumlahkan DGW; BGW = 0 |
 | Start-prob | Post-hoc `chance_multiplier` (`inference.py:804`) dari `chance_of_playing_next_round`, hanya GW pertama |
+| Availability | `apply_availability_guard` (`multi_gw_forecast.py`) menolkan GW sisa horizon untuk status `i`/`s`/`u`, memakai `news` ("Expected back"/"Suspended until") bila ada tanggalnya |
 | Team strength | Fallback ke `teams.csv` musim terakhir bila rating live 0 (`build_live_strength_lookup` 174) |
 
 ## 6. Entry point & alur eksekusi

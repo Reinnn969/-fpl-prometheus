@@ -20,9 +20,11 @@ Usage:
 """
 
 import os
+import re
 import sys
 import glob
 import argparse
+import datetime as dt
 import numpy as np
 import pandas as pd
 from concurrent.futures import ThreadPoolExecutor
@@ -190,6 +192,150 @@ def combine_fixture_predictions(y_ens, element_ids):
     # shrink a genuine double and never re-scores a single fixture.
     upper = best.where(best <= 0, best * DGW_MINUTE_SATURATION)
     return total.clip(upper=upper)
+
+
+# ---- Availability across the horizon -------------------------------------
+# `chance_of_playing_next_round` answers a one-gameweek question, so it cannot
+# say anything about GW+2. The API does not publish a per-gameweek probability,
+# but it does publish two things that survive further out: the player's status
+# and, for roughly a tenth of unavailable players, the club's own return date
+# in `news`. This guard reads those.
+_MONTHS = {m: i for i, m in enumerate(
+    ["jan", "feb", "mar", "apr", "may", "jun",
+     "jul", "aug", "sep", "oct", "nov", "dec"], start=1)}
+
+# "Hamstring injury - Expected back 1 Nov" / "Suspended until 31 Oct".
+# The API never includes a year.
+_RETURN_RE = re.compile(
+    r"(?:expected back|suspended until)\s+(\d{1,2})\s+([A-Za-z]{3})", re.I)
+
+# A date this far in the past is read as next year rather than as stale news:
+# a January note seen in October means January of NEXT year. Anything closer
+# than this is a return date that has simply passed, and the player is back.
+_STALE_DAYS = 30
+
+# Statuses that mean "cannot play". `d` is deliberately absent: a doubtful
+# player is a real option and the next-GW multiplier already prices him.
+_HARD_OUT = {"i", "s", "u"}
+
+
+def parse_expected_return(news, today):
+    """The date inside a `news` note, or None when it names no usable date.
+
+    Returns the raw date the note mentions, with the year inferred: the API
+    omits it, and reading "2 Jan" literally in October would place the return
+    nine months in the past — turning an injury into an availability.
+    """
+    if not news:
+        return None
+    m = _RETURN_RE.search(str(news))
+    if not m:
+        return None
+    day = int(m.group(1))
+    month = _MONTHS.get(m.group(2).lower()[:3])
+    if not month:
+        return None
+    try:
+        when = dt.date(today.year, month, day)
+    except ValueError:
+        return None
+    if (today - when).days > _STALE_DAYS:
+        try:
+            when = dt.date(today.year + 1, month, day)
+        except ValueError:
+            return None
+    return when
+
+
+def _deadline_dates(bootstrap):
+    """{gw_number: deadline date}, or {} when the snapshot carries no events."""
+    out = {}
+    for e in bootstrap.get("events") or []:
+        raw = e.get("deadline_time")
+        if not raw:
+            continue
+        try:
+            out[int(e["id"])] = dt.date.fromisoformat(str(raw)[:10])
+        except (KeyError, TypeError, ValueError):
+            continue
+    return out
+
+
+def availability_mask(bootstrap, gws):
+    """{gw: {element_id: 1.0 | 0.0}} — is this player available that week?
+
+    Rules, all of them driven by what the API actually says:
+      * status `u` (transferred/unavailable)  -> out for the whole horizon.
+      * status `i`/`s` with no parseable date -> out for the whole horizon.
+      * status `i` with "Expected back D"     -> available from the first
+        deadline on or after D.
+      * status `s` with "Suspended until D"   -> available only AFTER D. The
+        note names the last match missed, not the first one back, so the same
+        date means the opposite of an injury note.
+      * anything else                          -> available.
+
+    Without an event calendar there is no way to compare dates, so a dated
+    return is treated like an undated one rather than handed a free pass.
+
+    Deadline dates are used as the comparison point, which is the right
+    convention for planning: a transfer must be made before the deadline, so
+    a player who returns after it is not a plan asset for that week.
+    """
+    deadlines = _deadline_dates(bootstrap)
+    # Anchor the year inference on the FIRST deadline being planned for, not
+    # on the wall clock: the forecast is always built just before that
+    # deadline, and using the clock would make the result depend on when the
+    # test (or the operator) happened to run it.
+    anchor = min((deadlines[gw] for gw in gws if gw in deadlines), default=None)
+
+    mask = {gw: {} for gw in gws}
+    for e in bootstrap.get("elements") or []:
+        try:
+            pid = int(e["id"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        status = e.get("status") or "a"
+        if status not in _HARD_OUT:
+            for gw in gws:
+                mask[gw][pid] = 1.0
+            continue
+
+        back = None
+        if status != "u" and anchor is not None:
+            back = parse_expected_return(e.get("news"), anchor)
+
+        for gw in gws:
+            if back is None:
+                mask[gw][pid] = 0.0
+                continue
+            dl = deadlines.get(gw)
+            if dl is None:
+                mask[gw][pid] = 0.0
+            elif status == "s":
+                mask[gw][pid] = 1.0 if dl > back else 0.0
+            else:
+                mask[gw][pid] = 1.0 if dl >= back else 0.0
+    return mask
+
+
+def apply_availability_guard(gw_vectors, bootstrap, gws):
+    """Zero the prediction of anyone ruled out for a given gameweek.
+
+    `chance_of_playing_next_round` only reaches GW+0. This closes the rest of
+    the horizon so an injured player cannot rank into the pool on the strength
+    of columns that were never discounted.
+    """
+    mask = availability_mask(bootstrap, gws)
+    out = dict(gw_vectors)
+    for gw in gws:
+        vec = out.get(gw)
+        if vec is None:
+            continue
+        keep = pd.Series(
+            [mask[gw].get(int(pid), 1.0) for pid in vec.index],
+            index=vec.index, dtype=float).fillna(1.0)
+        out[gw] = vec * keep
+    return out
 
 
 STRENGTH_COLS = {
@@ -419,6 +565,15 @@ def generate_forecast(bootstrap, fixtures_raw, next_gw, horizon,
         [chance_multiplier(chance.get(int(pid))) for pid in next_v.index],
         index=next_v.index).fillna(1.0)
     gw_vectors[next_gw] = next_v * mult
+
+    # ---- POST-HOC: availability across the REST of the horizon ----
+    # The multiplier above answers a one-week question, so GW+1 onward used to
+    # carry a full, undiscounted prediction for players the API had already
+    # ruled out — Saka scored 0.00 for GW8 and 5.26 for GW9, and was named
+    # vice-captain. This zeroes the weeks a player is known to miss; it never
+    # touches a `d` player (that is the multiplier's job) and never touches a
+    # positive prediction belonging to someone fit.
+    gw_vectors = apply_availability_guard(gw_vectors, bootstrap, gw_list)
 
     # ---- Wide table ----
     out = base[["element_id", "name", "position", "team_name", "value"]].copy()
